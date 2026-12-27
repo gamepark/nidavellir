@@ -29,7 +29,6 @@ import ClearCoin from './coins/clear-coin.jpg'
 import GreenCoin from './coins/green.jpg'
 import TokenBack from './coins/back.jpg'
 
-import PlayerBoard from './board/player-board.png'
 
 import Age1Back from './cards/age-card/age1-back.jpg'
 import Age2Back from './cards/age-card/age2-back.jpg'
@@ -175,7 +174,6 @@ const Images = {
   Gold25,
   ClearCoin,
   TokenBack,
-  PlayerBoard,
   Age1Back,
   Age2Back,
   LaughingGoblin,

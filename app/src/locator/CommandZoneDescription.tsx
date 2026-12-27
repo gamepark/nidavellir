@@ -1,13 +1,13 @@
-import { css } from '@emotion/react'
-import { DropAreaDescription } from '@gamepark/react-game'
-import { cardDescription } from '../material/DwarfCardDescription'
+import { DwarfType } from '@gamepark/nidavellir/cards/DwarfType'
+import { DropAreaDescription, MaterialContext } from '@gamepark/react-game'
+import { Location } from '@gamepark/rules-api'
+import { getColumnRect } from './TableLayout'
 
 export class CommandZoneDescription extends DropAreaDescription {
-  width = cardDescription.width + 0.4
-  height = 23.2
   borderRadius = 0.3
 
-  extraCss = css`
-    background: linear-gradient(180deg, rgba(128, 128, 128, 0.6) 0%, rgba(128, 128, 128, 0) 100%);
-  `
+  getLocationSize(_location: Location, context: MaterialContext) {
+    const { width, height } = getColumnRect(DwarfType.Neutral, context)
+    return { width, height }
+  }
 }

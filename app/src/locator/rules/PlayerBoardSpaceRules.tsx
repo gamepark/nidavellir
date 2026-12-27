@@ -7,7 +7,7 @@ import { LocationHelpProps, MaterialComponent, MaterialHelpProps, PlayMoveButton
 import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { FC } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { greyBackground } from '../../material/rules/ColumnButton'
+import { moveButtonCss } from '../../theme/moveButtonCss'
 
 export const PlayerBoardSpaceRules: FC<LocationHelpProps> = (props) => {
   const { location } = props
@@ -49,7 +49,7 @@ type PlaceCoinHereButtonProps = {
 export const PlaceCoinHereButton = (props: PlaceCoinHereButtonProps) => {
   const { move, item, closeDialog } = props
   return (
-    <PlayMoveButton move={move} css={moveAction} onPlay={closeDialog}>
+    <PlayMoveButton move={move} css={moveButtonCss} onPlay={closeDialog}>
       <Trans i18nKey="rule.coin.move.here" defaults="Place coin <0/> here">
         <MaterialComponent css={mini} type={MaterialType.Coin} itemId={item.id} />
       </Trans>
@@ -88,29 +88,12 @@ const getSpaceDescriptionKey = (space: PlayerBoardSpace) => {
 
 const buttonContainer = css`
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));
   grid-gap: 0.5em;
   margin-bottom: 1em;
 
   > button {
     text-align: left;
-  }
-`
-export const moveAction = css`
-  border: 0.1em solid black;
-  border-radius: 0.8em;
-  background-color: ${greyBackground};
-  font-family: 'Norse', 'Arial', serif;
-  font-weight: bold;
-  cursor: pointer;
-  padding: 0.5em 0.7em;
-  display: flex;
-  align-items: center;
-  justify-content: left;
-
-  &:hover,
-  &:active {
-    background-color: white;
   }
 `
 

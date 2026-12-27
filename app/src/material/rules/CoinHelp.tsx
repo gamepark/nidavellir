@@ -24,6 +24,9 @@ export const CoinHelp: FC<MaterialHelpProps> = (props) => {
   return (
     <>
       <h2 css={norse}>{t(`rule.coin`)}</h2>
+      <PlaceCoinMoves {...props} />
+      <TradeCoinsMoves {...props} />
+      <TransformCoinsMoves {...props} />
       <CoinLocationRule {...props} />
       {visible && (
         <p>
@@ -43,9 +46,6 @@ export const CoinHelp: FC<MaterialHelpProps> = (props) => {
         </>
       )}
       {huntingMaster && <p>{t('rule.coin.hunting-master')}</p>}
-      <PlaceCoinMoves {...props} />
-      <TradeCoinsMoves {...props} />
-      <TransformCoinsMoves {...props} />
     </>
   )
 }
@@ -61,14 +61,11 @@ const PlaceCoinMoves: FC<MaterialHelpProps> = (props) => {
   if (!placeCoins.length) return null
 
   return (
-    <>
-      <hr />
-      <div css={buttonContainer(placeCoins.length === 1 ? 1 : 2)}>
-        {placeCoins.map((move) => (
-          <PlaceCoinButton key={JSON.stringify(move)} move={move} {...props} />
-        ))}
-      </div>
-    </>
+    <div css={buttonContainer}>
+      {placeCoins.map((move) => (
+        <PlaceCoinButton key={JSON.stringify(move)} move={move} {...props} />
+      ))}
+    </div>
   )
 }
 
@@ -78,14 +75,11 @@ const TradeCoinsMoves: FC<MaterialHelpProps> = (props) => {
   if (!tradeCoins.length) return null
 
   return (
-    <>
-      <hr />
-      <div css={buttonContainer(tradeCoins.length === 1 ? 1 : 2)}>
-        {tradeCoins.map((move) => (
-          <TradeCoinButton key={JSON.stringify(move)} move={move} {...props} />
-        ))}
-      </div>
-    </>
+    <div css={buttonContainer}>
+      {tradeCoins.map((move) => (
+        <TradeCoinButton key={JSON.stringify(move)} move={move} {...props} />
+      ))}
+    </div>
   )
 }
 
@@ -102,14 +96,11 @@ const TransformCoinsMoves: FC<MaterialHelpProps> = (props) => {
   if (!transformCoins.length) return null
 
   return (
-    <>
-      <hr />
-      <div css={buttonContainer(transformCoins.length === 1 ? 1 : 2)}>
-        {transformCoins.map((move) => (
-          <TransformCoinButton key={JSON.stringify(move)} move={move} {...props} />
-        ))}
-      </div>
-    </>
+    <div css={buttonContainer}>
+      {transformCoins.map((move) => (
+        <TransformCoinButton key={JSON.stringify(move)} move={move} {...props} />
+      ))}
+    </div>
   )
 }
 
@@ -149,9 +140,9 @@ const CoinLocationRule: FC<MaterialHelpProps> = (props) => {
   return null
 }
 
-const buttonContainer = (columns: number = 2) => css`
+const buttonContainer = css`
   display: grid;
-  grid-template-columns: repeat(${columns}, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
   grid-gap: 0.5em;
   margin-bottom: 1em;
 

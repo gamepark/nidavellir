@@ -7,7 +7,10 @@ import { createRoot } from 'react-dom/client'
 import { nidavellirAnimations } from './animation/NidavellirAnimation'
 import App from './App'
 import { Locators } from './locator/Locators'
+import { NidavellirLog } from './log/NidavellirLog'
 import { material } from './material/Material'
+import { NidavellirScoring } from './score/NidavellirScoring'
+import { theme } from './theme/theme'
 import { Tutorial } from './tutorial/Tutorial'
 import { ai } from './tutorial/TutorialAi'
 
@@ -23,6 +26,10 @@ createRoot(document.getElementById('root')!).render(
       tutorial={new Tutorial()}
       animations={nidavellirAnimations}
       ai={ai}
+      theme={theme}
+      logs={new NidavellirLog()}
+      scoring={new NidavellirScoring()}
+      orientation="any"
     >
       <App />
     </GameProvider>

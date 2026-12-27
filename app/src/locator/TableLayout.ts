@@ -1,0 +1,145 @@
+import { DwarfType, dwarfTypes } from '@gamepark/nidavellir/cards/DwarfType'
+import { PlayerBoardSpace } from '@gamepark/nidavellir/material/PlayerBoardSpace'
+import { Tavern } from '@gamepark/nidavellir/material/Tavern'
+import { PlayerId } from '@gamepark/nidavellir/player/Player'
+import Army from '@gamepark/nidavellir/rules/helpers/Army'
+import { fitTableHeight, getScreen } from '@gamepark/react-game'
+import { landscapePlaces } from './landscapePlaces'
+import { cardRatio, Places, Point, Rect } from './places'
+import { getPortraitPlaces, portraitHeights, portraitWidth } from './portraitPlaces'
+import { countCoinChoices, getOpenTavern, getOpenView, getQueue, getSeats, getSelectedCoin, getShownPlayer, isArmyAsked, isChoosingCoin, isLateBidding, isOnlyPouch, isPlacingBids, isWholeArmy, TableContext } from './tableState'
+
+export * from './tableState'
+export { cardRatio, center, getGridPlace, heroPlaces } from './places'
+export type { Point, Rect } from './places'
+
+/** Kept: the same screen gives the same places */
+const portraitPlaces = new Map<number, Places>()
+
+/** The places for the screen as it is held now */
+export const getPlaces = (): Places => {
+  const screen = getScreen()
+  if (screen.orientation === 'landscape') return landscapePlaces
+  const height = fitTableHeight(screen, portraitWidth, portraitHeights)
+  if (!portraitPlaces.has(height)) portraitPlaces.set(height, getPortraitPlaces(height))
+  return portraitPlaces.get(height)!
+}
+
+/** On a vertical screen, the taverns give way to an army */
+export const isTavernHidden = (tavern: Tavern, context: TableContext) => !!getPlaces().getTavern(tavern, context).isHidden
+
+/** On a full line, the cards are centered. On the open tavern, the cards left stay where they are: nothing slides under the pointer */
+export const getTavernCardPosition = (tavern: Tavern, index: number, context: TableContext): Point => {
+  const { cards } = getPlaces().getTavern(tavern, context)
+  const line = Math.floor(index / cards.perLine)
+  const inLine = Math.min(cards.perLine, getSeats(context) - line * cards.perLine)
+  return { x: cards.x + ((index % cards.perLine) - (inLine - 1) / 2) * cards.gap.x, y: cards.y + line * cards.gap.y }
+}
+
+export const getQueueCoinPosition = (player: PlayerId, context: TableContext): Point | undefined => {
+  const { getQueue: getQueueRect, queueCoin } = getPlaces()
+  const rect = getQueueRect(context)
+  if (!rect) return
+  const queue = getQueue(context)
+  const cell = rect.width / queue.length
+  return { x: rect.x + (queue.indexOf(player) + 0.5) * cell, y: rect.y + queueCoin.top + queueCoin.size / 2 }
+}
+
+/** The coin lies in the medallion of the sign */
+export const getSignCoin = (tavern: Tavern, context: TableContext) => {
+  const { sign } = getPlaces().getTavern(tavern, context)
+  const size = sign.width * 0.6
+  return { x: sign.x + sign.width / 2, y: sign.y + sign.width * 0.29 + size / 2, size }
+}
+
+/** The five classes, then the neutral heroes */
+export const armyColumns = [...dwarfTypes, DwarfType.Neutral]
+export const pennantPoint = 2.7
+
+export const getColumnRect = (type: DwarfType, context: TableContext): Rect => {
+  const { x, y, bottom, columnWidth, columnGap, neutralGap } = getPlaces().getArmy(context)
+  const left = x + armyColumns.indexOf(type) * (columnWidth + columnGap)
+  return { x: type === DwarfType.Neutral ? left + neutralGap - columnGap : left, y, width: columnWidth, height: bottom - y }
+}
+
+/** The grades printed on a card are this far apart, for a width of 1 */
+const gradeRatio = 0.235
+
+/**
+ * The distance between two grades. It is the same in the five classes, at any time: a line of grades is a line on the screen.
+ * The neutral cards never make a line: they come closer when there is no room.
+ */
+export const getGradeStep = (type: DwarfType, count: number, context: TableContext) => {
+  const { y, bottom, header, cardWidth } = getPlaces().getArmy(context)
+  const step = cardWidth * gradeRatio
+  const isNeutral = type === DwarfType.Neutral
+  if (!isNeutral && !isWholeArmy(context)) return step
+  // At least the top of the last card is on the screen
+  const room = bottom - y - header - 0.5 - cardWidth * cardRatio * 0.42
+  return Math.min(step, room / Math.max(1, (isNeutral ? count : getLongestColumn(context)) - 1))
+}
+
+const getLongestColumn = (context: TableContext) => {
+  const army = new Army(context.rules.game, getShownPlayer(context))
+  return Math.max(...dwarfTypes.map((type) => army.countGradesOfType(type, true)))
+}
+
+/** The bottom of the grades, from the top of the column */
+export const getGradesHeight = (type: DwarfType, count: number, context: TableContext) => getPlaces().getArmy(context).header + 0.4 + count * getGradeStep(type, count, context)
+
+/** Where to click to see the whole army. A vertical screen only needs it when some grades are under its bottom */
+export const getWholeArmyButton = (context: TableContext): Rect | undefined => {
+  const { isPortrait, getArmy } = getPlaces()
+  const { y, bottom, isFolded } = getArmy(context)
+  const longest = getLongestColumn(context)
+  if (isFolded || isWholeArmy(context) || !longest) return
+  const neutral = getColumnRect(DwarfType.Neutral, context)
+  if (!isPortrait) return { x: neutral.x + neutral.width - 28, y: y - 3.7, width: 28, height: 3.7 }
+  if (y + getGradesHeight(DwarfType.Blacksmith, longest, context) <= bottom) return
+  return { x: neutral.x + neutral.width - 26, y: bottom - 5, width: 26, height: 4.4 }
+}
+
+/** The pennant of a class is as long as its cards */
+export const getPennantHeight = (type: DwarfType, count: number, context: TableContext) => {
+  const { y, bottom, header, cardWidth, isFolded } = getPlaces().getArmy(context)
+  if (isFolded) return bottom - y - 0.5
+  return Math.min(bottom - y, header + (count ? 0.4 + cardWidth * cardRatio + (count - 1) * getGradeStep(type, count, context) : 6) + pennantPoint + 1)
+}
+
+/** The center and the width of a card in its column. Under a folded army, the cards are behind the header */
+export const getArmyCardPlace = (type: DwarfType, index: number, count: number, context: TableContext): Point & { width: number } => {
+  const { header, cardWidth, isFolded } = getPlaces().getArmy(context)
+  const { x, y, width } = getColumnRect(type, context)
+  if (isFolded) return { x: x + width / 2, y: y + 2, width: 2 }
+  return { x: x + width / 2, y: y + header + 0.4 + (cardWidth * cardRatio) / 2 + index * getGradeStep(type, count, context), width: cardWidth }
+}
+
+export const isArmyFolded = (context: TableContext) => !!getPlaces().getArmy(context).isFolded
+
+export const getPouchPosition = (space: PlayerBoardSpace, context: TableContext) => getPlaces().getPouchCoin(space === PlayerBoardSpace.Pouch1 ? 0 : 1, context)
+
+/** What is laid out in front of the table, and the table steps back */
+export const stageDepth = 30
+
+/** What moves the pieces without moving them in the game: the locators depend on it */
+export const getLayoutKey = (context: TableContext) => {
+  const openTavern = getOpenTavern(context)
+  return [
+    getPlaces().table.yMax,
+    getPlaces().isPortrait,
+    context.rules.players.length,
+    openTavern,
+    isOnlyPouch(getShownPlayer(context), context),
+    getOpenView(context),
+    getShownPlayer(context),
+    isArmyAsked(context),
+    isWholeArmy(context) && getLongestColumn(context),
+    isChoosingCoin(context),
+    countCoinChoices(context),
+    isLateBidding(context),
+    isPlacingBids(context),
+    getSelectedCoin(context),
+    context.rules.game.rule?.id,
+    openTavern === undefined ? undefined : getQueue(context)
+  ]
+}

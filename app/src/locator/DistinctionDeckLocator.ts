@@ -1,52 +1,28 @@
 import { Distinction } from '@gamepark/nidavellir/material/Distinction'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
-import { ItemContext, ListLocator } from '@gamepark/react-game'
-import { Location, MaterialItem } from '@gamepark/rules-api'
+import { ItemContext } from '@gamepark/react-game'
+import { MaterialItem } from '@gamepark/rules-api'
 import { cardDescription } from '../material/DwarfCardDescription'
+import { PlacedLocator } from './PlacedLocator'
+import { center, getOpenView, getPlaces, stageDepth, View } from './TableLayout'
 
-export class DistinctionDeckLocator extends ListLocator {
-  getGap(_location: Location, { rules }: ItemContext) {
-    const players = rules.players.length
-    const y = cardDescription.height - (players > 3 ? 3 : 2)
-    return { y }
+/** The piece that comes with a distinction lies on its corner */
+const owners: Partial<Record<MaterialType, Distinction>> = {
+  [MaterialType.Gem]: Distinction.CrownJeweler,
+  [MaterialType.Card]: Distinction.KingsGreatArmorer,
+  [MaterialType.Coin]: Distinction.HuntingMaster
+}
+
+export class DistinctionDeckLocator extends PlacedLocator {
+  getPlace(item: MaterialItem, context: ItemContext) {
+    if (this.hide(item, context)) return { ...center(getPlaces().getViewButton(View.Distinctions, context)), z: 4, scale: 0.3 }
+    const owner = owners[context.type as MaterialType]
+    const { x, y, size } = getPlaces().stage.distinctions.getCard((owner ?? (item.id as Distinction)) - 1)
+    if (owner === undefined) return { x, y, z: stageDepth + 2, scale: size / cardDescription.width }
+    return { x: x + size * 0.32, y: y + size * 0.5, z: stageDepth + 4, scale: size * (context.type === MaterialType.Card ? 0.074 : 0.087) }
   }
 
-  getCoordinates(_location: Location, { rules }: ItemContext) {
-    const players = rules.players.length
-    const y = players > 3 ? -24 : -29
-    const x = players > 3 ? 57 : 33
-    return { x, y }
-  }
-
-  getItemIndex(item: MaterialItem, context: ItemContext): number {
-    const { type, rules } = context
-    if (type === MaterialType.Gem) {
-      return this.getItemIndex(rules.material(MaterialType.Distinction).id(Distinction.CrownJeweler).getItem()!, { ...context, type: MaterialType.Distinction })
-    }
-
-    if (type === MaterialType.Card) {
-      return this.getItemIndex(rules.material(MaterialType.Distinction).id(Distinction.KingsGreatArmorer).getItem()!, {
-        ...context,
-        type: MaterialType.Distinction
-      })
-    }
-
-    if (type === MaterialType.Coin) {
-      return this.getItemIndex(rules.material(MaterialType.Distinction).id(Distinction.HuntingMaster).getItem()!, {
-        ...context,
-        type: MaterialType.Distinction
-      })
-    }
-
-    return super.getItemIndex(item, context)
-  }
-
-  getHoverTransform(item: MaterialItem, _context: ItemContext) {
-    const transforms = ['translateZ(10em)', 'scale(2)']
-    if (item.location.x! === 0) {
-      transforms.push('translateY(25%)')
-    }
-
-    return transforms
+  hide(_item: MaterialItem, context: ItemContext) {
+    return getOpenView(context) !== View.Distinctions
   }
 }

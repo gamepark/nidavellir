@@ -1,34 +1,73 @@
-import { Coin } from '@gamepark/nidavellir/material/Coin'
 import { Coins } from '@gamepark/nidavellir/coins/Coins'
+import { Coin } from '@gamepark/nidavellir/material/Coin'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
-import { DropAreaDescription, HandLocator, ItemContext } from '@gamepark/react-game'
+import { DropAreaDescription, ItemContext, MaterialContext } from '@gamepark/react-game'
 import { Location, MaterialItem } from '@gamepark/rules-api'
 import { orderBy } from 'es-toolkit/compat'
 import { coinDescription } from '../material/CoinDescription'
-import { tableLocator } from './TableLocator'
+import { cardDescription } from '../material/DwarfCardDescription'
+import { getPanelPlace, PlacedLocator } from './PlacedLocator'
+import { center, getMe, getPlaces, isShown } from './TableLayout'
 
-export class PlayerHandLocator extends HandLocator {
-  locationDescription = new DropAreaDescription({ height: coinDescription.diameter + 1, width: 22, borderRadius: coinDescription.diameter / 2 })
-  radius = 200
-  maxAngle = 9
-  gapMaxAngle = 1.2
+/** Only a coin dropped here comes back in hand: a click on the area would say nothing about which one */
+class HandDescription extends DropAreaDescription {
+  borderRadius = 1.5
 
-  getCoordinates(location: Location, context: ItemContext) {
-    const { type, player } = context
-    const { x, y } = tableLocator.getCoordinates(location, context)
-    const isCard = type === MaterialType.Card && player === location.player
-    return { x: x + 20, y: y - (isCard ? 15 : 12), z: isCard ? 5 : 0 }
+  getLocationSize(_location: Location, context: MaterialContext) {
+    const { width, height } = getPlaces().getHand(context)
+    return { width, height }
   }
 
-  getItemIndex(item: MaterialItem, { player, rules, index, type }: ItemContext) {
-    if (type === MaterialType.Card) return item.location.x!
-    if (item.location.player === player) {
-      const coins = rules.material(MaterialType.Coin).location(LocationType.Hand).player(player)
-      const sorted = orderBy(coins.getIndexes(), [(c: number) => Coins[coins.getItem(c)!.id as Coin].value, (c: number) => coins.getItem(c)!.location.x])
-      return sorted.indexOf(index)
-    } else {
-      return item.location.x!
+  canLongClick() {
+    return false
+  }
+}
+
+/** The coins at the left of the army, by value. The cards drawn to choose one are in the middle of the screen */
+export class PlayerHandLocator extends PlacedLocator {
+  locationDescription = new HandDescription()
+
+  getLocations(context: MaterialContext) {
+    const player = getMe(context)
+    return isShown(player, context) && getPlaces().hasCoins(context) ? [{ type: LocationType.Hand, player }] : []
+  }
+
+  getLocationCoordinates(_location: Location, context: MaterialContext) {
+    return { ...center(getPlaces().getHand(context)), z: 0.2 }
+  }
+
+  getPlace(item: MaterialItem, context: ItemContext) {
+    const { player } = item.location
+    if (this.isHidden(item, context)) return getPanelPlace(player!, context)
+    if (context.type === MaterialType.Card) {
+      const { drawnCardWidth, getDrawnCards } = getPlaces()
+      const { x, y } = getDrawnCards(context)
+      return { x: x + (item.location.x! - (this.countItems(item.location, context) - 1) / 2) * (drawnCardWidth + 1.4), y, z: 6, scale: drawnCardWidth / cardDescription.width }
     }
+    const { x, y, size } = getPlaces().getHandCoin(this.getItemIndex(item, context), this.countItems(item.location, context), player, context)
+    // The one you have just touched rises from the others, until you touch its place
+    if (item.selected) return { x, y: y - size * 0.22, z: 3, scale: (size * 1.2) / coinDescription.diameter }
+    return { x, y, scale: size / coinDescription.diameter }
+  }
+
+  isHidden(item: MaterialItem, context: ItemContext) {
+    return context.type === MaterialType.Card ? item.location.player !== getMe(context) : !isShown(item.location.player, context) || !getPlaces().hasCoins(context)
+  }
+
+  hide(item: MaterialItem, context: ItemContext) {
+    return this.isHidden(item, context)
+  }
+
+  getItemIndex(item: MaterialItem, { player, rules, index }: ItemContext) {
+    // The coins of the others are hidden: their order must not tell anything
+    if (item.location.player !== player) return item.location.x!
+    const coins = rules.material(MaterialType.Coin).location(LocationType.Hand).player(player)
+    return orderBy(coins.getIndexes(), [(c) => Coins[coins.getItem(c)!.id as Coin].value, (c) => coins.getItem(c)!.location.x!], ['asc', 'asc']).indexOf(index)
+  }
+
+  getPositionDependencies(location: Location, context: ItemContext) {
+    const coins = context.rules.material(MaterialType.Coin).player(location.player)
+    return [super.getPositionDependencies(location, context), coins.location(LocationType.Hand).getIndexes(), coins.location(LocationType.PlayerBoard).getIndexes()]
   }
 }

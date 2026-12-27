@@ -4,24 +4,13 @@ import { LocationDescription, MaterialContext } from '@gamepark/react-game'
 import { Location } from '@gamepark/rules-api'
 import Images from '../images/Images'
 import { PlayerBoardSpaceRules } from './rules/PlayerBoardSpaceRules'
+import { getPlaces } from './TableLayout'
 
 export class TavernLocatorDescription extends LocationDescription {
   getLocationSize(location: Location, context: MaterialContext) {
-    if (!location.id) return this.getPlaceholderSize(context)
-    return { height: 8, width: 8 }
-  }
-
-  getPlaceholderSize({ rules }: MaterialContext) {
-    switch (rules.players.length) {
-      case 2:
-      case 3:
-        return { height: 28.5, width: 30 }
-      case 4:
-        return { height: 28.5, width: 37 }
-      case 5:
-      default:
-        return { height: 28.5, width: 43 }
-    }
+    if (!location.id) return { width: 146, height: 48 }
+    const { width, height } = getPlaces().getTavern(location.id, context).sign
+    return { width, height }
   }
 
   borderRadius = 0.5
@@ -32,11 +21,14 @@ export class TavernLocatorDescription extends LocationDescription {
     [Tavern.ShiningHorse]: Images.ShiningHorse
   }
 
-  getExtraCss(location: Location) {
-    if (location.id) return
+  getExtraCss(location: Location, context: MaterialContext) {
+    if (!location.id) return
     return css`
-      background: #faebd780;
-      pointer-events: none;
+      background-size: contain;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: drop-shadow(0 0.4em 0.4em #000a);
+      opacity: ${getPlaces().getTavern(location.id, context).isBehind ? 0.65 : 1};
     `
   }
 

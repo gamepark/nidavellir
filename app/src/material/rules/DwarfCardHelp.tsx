@@ -12,7 +12,8 @@ import { MaterialHelpProps, PlayMoveButton, useLegalMoves, usePlayerId, usePlaye
 import { isMoveItemType, MaterialItem } from '@gamepark/rules-api'
 import { FC } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { ColumnButton, moveAction } from './ColumnButton'
+import { ColumnButton } from './ColumnButton'
+import { moveButtonCss } from '../../theme/moveButtonCss'
 
 export const DwarfCardHelp = (props: MaterialHelpProps) => {
   const { item } = props
@@ -123,6 +124,12 @@ const DwarfRules = (props: MaterialHelpProps) => {
           {t(`dwarf-card.class.${dwarfClass}`)}
         </span>
       </h2>
+      {chooseDwarfCard && <ColumnButton move={chooseDwarfCard} {...props} />}
+      {discard && (
+        <PlayMoveButton move={discard} onPlay={closeDialog} css={moveButtonCss}>
+          {t('rule.card.moves.discard')}
+        </PlayMoveButton>
+      )}
       <CardLocationRule {...props} />
       {dwarfClass && (
         <p>
@@ -132,12 +139,6 @@ const DwarfRules = (props: MaterialHelpProps) => {
         </p>
       )}
       <ScoreRules {...props} />
-      {chooseDwarfCard && <ColumnButton move={chooseDwarfCard} {...props} />}
-      {discard && (
-        <PlayMoveButton move={discard} onPlay={closeDialog} css={moveAction()}>
-          {t('rule.card.moves.discard')}
-        </PlayMoveButton>
-      )}
     </>
   )
 }
@@ -161,6 +162,11 @@ const RoyalOfferingRules = (props: MaterialHelpProps) => {
           {t('royal-offering.name')}
         </span>
       </h2>
+      {discard && (
+        <PlayMoveButton move={discard} onPlay={closeDialog} css={moveButtonCss}>
+          {t('rule.card.moves.royal-offering')}
+        </PlayMoveButton>
+      )}
       <CardLocationRule {...props} />
       <p>
         <Trans
@@ -171,11 +177,6 @@ const RoyalOfferingRules = (props: MaterialHelpProps) => {
           <strong />
         </Trans>
       </p>
-      {discard && (
-        <PlayMoveButton move={discard} onPlay={closeDialog} css={moveAction()}>
-          {t('rule.card.moves.royal-offering')}
-        </PlayMoveButton>
-      )}
     </>
   )
 }
@@ -198,6 +199,7 @@ const HeroRules = (props: MaterialHelpProps) => {
           </Trans>
         </span>
       </h2>
+      <ChooseHeroMoves {...props} />
       <CardLocationRule {...props} />
       <p>{t('rule.recruitment')}</p>
       <hr />
@@ -209,7 +211,6 @@ const HeroRules = (props: MaterialHelpProps) => {
         </p>
       )}
       {visible && <ScoreRules {...props} />}
-      <ChooseHeroMoves {...props} />
     </>
   )
 }
@@ -233,14 +234,11 @@ const ChooseHeroMoves: FC<MaterialHelpProps> = (props) => {
   if (!chooseHeroMoves.length) return null
 
   return (
-    <>
-      <hr />
-      <div css={buttonContainer}>
-        {chooseHeroMoves.map((move) => (
-          <ColumnButton key={JSON.stringify(move)} move={move} {...props} />
-        ))}
-      </div>
-    </>
+    <div css={buttonContainer}>
+      {chooseHeroMoves.map((move) => (
+        <ColumnButton key={JSON.stringify(move)} move={move} {...props} />
+      ))}
+    </div>
   )
 }
 
@@ -366,7 +364,7 @@ export const isSameLocation = (item: Partial<MaterialItem>, other: MaterialItem)
 
 const buttonContainer = css`
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));
   grid-gap: 0.5em;
   margin-bottom: 1em;
 

@@ -1,0 +1,54 @@
+import { css } from '@emotion/react'
+import { usePlayerName } from '@gamepark/react-game'
+import { FC } from 'react'
+import { useTranslation } from 'react-i18next'
+import { getMe, getShownPlayer, isArmyAsked } from '../locator/TableLayout'
+import { displayFont, steelCss } from '../theme/theme'
+import { fitName } from './fitName'
+import { placeCss } from './placeCss'
+import { useChangeView, useTable } from './useTable'
+
+/** An army takes the place of the taverns, always on a vertical screen, or to see it whole: whose it is, and the way back */
+export const ArmyTitle: FC = () => {
+  const { t } = useTranslation()
+  const { player, context, places } = useTable()
+  const changeView = useChangeView()
+  const shown = getShownPlayer(context)
+  const name = usePlayerName(shown)
+  const rect = places.getArmyTitle(context)
+  if (!rect) return null
+  const title = shown === player ? t('view.army.mine') : t('view.army', { player: name })
+  return (
+    <div css={[placeCss(rect), steelCss, titleCss]}>
+      <h2 style={{ fontSize: `${fitName(title, 44, 3)}em` }}>{title}</h2>
+      {isArmyAsked(context) && (
+        <button aria-label={t('view.close')} onClick={() => changeView(getMe(context))}>
+          ×
+        </button>
+      )}
+    </div>
+  )
+}
+
+const titleCss = css`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 1.4em;
+
+  > h2 {
+    margin: 0;
+    font-family: ${displayFont};
+  }
+
+  > button {
+    align-self: stretch;
+    width: 2em;
+    border: 0;
+    background: #1c2026;
+    color: inherit;
+    font-size: 3.2em;
+    line-height: 1;
+    cursor: pointer;
+  }
+`

@@ -11,8 +11,6 @@ import { DistinctionDeckLocator } from './DistinctionDeckLocator'
 import { HeroDeckLocator } from './HeroDeckLocator'
 import { PlayerBoardSpaceLocator } from './PlayerBoardSpaceLocator'
 import { PlayerHandLocator } from './PlayerHandLocator'
-import { PlayerReminderLocator } from './PlayerReminderLocator'
-import { tableLocator } from './TableLocator'
 import { TavernLocator } from './TavernLocator'
 import { TreasureLocator } from './TreasureLocator'
 
@@ -28,12 +26,12 @@ export const Locators: Record<LocationType, Locator<PlayerId, MaterialType, Loca
   [LocationType.Discard]: new DiscardLocator(),
   [LocationType.Army]: new ArmyLocator(),
   [LocationType.CommandZone]: new CommandZoneLocator(),
-  [LocationType.Table]: tableLocator,
+  [LocationType.Table]: new Locator(),
   [LocationType.Coin]: new Locator({ parentItemType: MaterialType.Coin, locationDescription: new CoinLocationDescription() }),
   [LocationType.Grade]: new Locator({
     locationDescription: new LocationDescription({ width: 2, height: 1 }),
     parentItemType: MaterialType.Card,
     positionOnParent: { x: 16, y: 10 }
   }),
-  [LocationType.PlayerReminder]: new PlayerReminderLocator()
+  [LocationType.PlayerReminder]: new Locator()
 }

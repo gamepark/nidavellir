@@ -1,9 +1,9 @@
-import { css } from '@emotion/react'
 import { useTranslation } from 'react-i18next'
 import { DwarfType } from '@gamepark/nidavellir/cards/DwarfType'
 import Images from '../../images/Images'
 import { MoveItem } from '@gamepark/rules-api'
 import { MaterialHelpProps, PlayMoveButton } from '@gamepark/react-game'
+import { moveButtonCss, moveButtonIconCss } from '../../theme/moveButtonCss'
 
 type ColumnButtonProps = {
   move: MoveItem
@@ -14,8 +14,8 @@ export const ColumnButton = (props: ColumnButtonProps) => {
   const { move, closeDialog } = props
   const icon = getDwarfIcon(move)
   return (
-    <PlayMoveButton move={move} css={moveAction(true)} onPlay={closeDialog}>
-      <div css={iconStyle(icon)}></div>
+    <PlayMoveButton move={move} css={moveButtonCss} onPlay={closeDialog}>
+      <div css={moveButtonIconCss(icon)} />
       {t(getToColumnText(move))}
     </PlayMoveButton>
   )
@@ -54,28 +54,3 @@ const getDwarfIcon = (move: MoveItem) => {
       return Images.CommandIcon
   }
 }
-
-export const greyBackground = '#E9E3D8'
-export const moveAction = (icon: boolean = false) => css`
-  border: 0.1em solid black;
-  border-radius: 0.8em;
-  background-color: ${greyBackground};
-  font-family: 'Norse', 'Arial', serif;
-  font-weight: bold;
-  cursor: pointer;
-  padding: 0.5em 1em 0.5em ${icon ? 2 : 1}em;
-
-  &:hover,
-  &:active {
-    background-color: white;
-  }
-`
-
-const iconStyle = (icon: string) => css`
-  position: absolute;
-  transform: translate(-1.5em, 0);
-  width: 1.2em;
-  height: 1.2em;
-  background-image: url(${icon});
-  background-size: cover;
-`

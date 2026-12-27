@@ -1,4 +1,3 @@
-import { css } from '@emotion/react'
 import { useTranslation } from 'react-i18next'
 import Images from '../../images/Images'
 import { MoveItem } from '@gamepark/rules-api'
@@ -6,6 +5,7 @@ import { MaterialHelpProps, PlayMoveButton } from '@gamepark/react-game'
 import { Tavern } from '@gamepark/nidavellir/material/Tavern'
 import { PlayerBoardSpace } from '@gamepark/nidavellir/material/PlayerBoardSpace'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
+import { moveButtonCss, moveButtonIconCss } from '../../theme/moveButtonCss'
 
 type PlaceCoinButtonProps = {
   move: MoveItem
@@ -16,8 +16,8 @@ export const PlaceCoinButton = (props: PlaceCoinButtonProps) => {
   const { move, closeDialog } = props
   const icon = getSpaceIcon(move)
   return (
-    <PlayMoveButton move={move} css={moveAction(!!icon)} onPlay={closeDialog}>
-      {!!icon && <div css={iconStyle(icon)}></div>}
+    <PlayMoveButton move={move} css={moveButtonCss} onPlay={closeDialog}>
+      {!!icon && <div css={moveButtonIconCss(icon)} />}
       {t(getToColumnText(move))}
     </PlayMoveButton>
   )
@@ -59,28 +59,3 @@ const getSpaceIcon = (move: MoveItem) => {
       return Images.PouchIcon
   }
 }
-
-export const greyBackground = '#E9E3D8'
-export const moveAction = (icon: boolean) => css`
-  border: 0.1em solid black;
-  border-radius: 0.8em;
-  background-color: ${greyBackground};
-  font-family: 'Norse', 'Arial', serif;
-  font-weight: bold;
-  cursor: pointer;
-  padding: 0.5em 1em 0.5em ${icon ? 2 : 1}em;
-
-  &:hover,
-  &:active {
-    background-color: white;
-  }
-`
-
-const iconStyle = (icon: string) => css`
-  position: absolute;
-  transform: translate(-1.5em, 0);
-  width: 1.2em;
-  height: 1.2em;
-  background-image: url(${icon});
-  background-size: cover;
-`

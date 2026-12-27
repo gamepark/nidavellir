@@ -1,30 +1,23 @@
-import { LocationType } from '@gamepark/nidavellir/material/LocationType'
-import { FlexLocator, ItemContext } from '@gamepark/react-game'
-import { Location, MaterialItem } from '@gamepark/rules-api'
+import { ItemContext } from '@gamepark/react-game'
+import { MaterialItem } from '@gamepark/rules-api'
 import { cardDescription } from '../material/DwarfCardDescription'
-import { HeroDeckDescription } from './HeroDeckDescription'
+import { PlacedLocator } from './PlacedLocator'
+import { center, getGridPlace, getOpenView, getPlaces, stageDepth, View } from './TableLayout'
 
-export class HeroDeckLocator extends FlexLocator {
-  locationDescription = new HeroDeckDescription()
-  location = { type: LocationType.HeroesDeck }
-  lineSize = 7
-  maxLines = 3
-  gap = { x: cardDescription.width + 1 }
-  lineGap = { y: cardDescription.height + 1 }
-
-  getCoordinates(_location: Location, { rules }: ItemContext) {
-    const players = rules.players.length
-    const y = players > 3 ? -23 : -29
-    const x = players > 3 ? -15 : -33
-    return { x, y }
+/** The heroes come in front of the table when a hero can be recruited, or when someone asks to see them */
+export class HeroDeckLocator extends PlacedLocator {
+  getPlace(item: MaterialItem, context: ItemContext) {
+    if (this.hide(item, context)) return { ...center(getPlaces().getViewButton(View.Heroes, context)), z: 4, scale: 0.3 }
+    const { grid } = getPlaces().stage.heroes
+    return { ...getGridPlace(grid, item.location.x ?? 0), z: stageDepth + 2, scale: grid.size / cardDescription.width }
   }
 
-  getHoverTransform(item: MaterialItem, _context: ItemContext) {
-    const transforms = ['translateZ(10em)', 'scale(2)']
-    if (item.location.x! < 7) {
-      transforms.push('translateY(25%)')
-    }
+  hide(_item: MaterialItem, context: ItemContext) {
+    return getOpenView(context) !== View.Heroes
+  }
 
-    return transforms
+  /** The hero is read at the side: nothing has to grow over the others */
+  getHoverTransform() {
+    return []
   }
 }

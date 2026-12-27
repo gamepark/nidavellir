@@ -1,0 +1,122 @@
+:root{--gold:#e2a92b;--disp:'Norse','Changa',serif;--text:'Changa','Trebuchet MS',sans-serif;
+--c1:#4a3a9a;--c2:#0c7445;--c3:#d9741a;--c4:#2585c4;--c5:#a02c1d;--c6:#35333a}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:#e4e8ea;color:#17191c;font:400 17px/1.5 var(--text);overflow-x:clip}
+main{max-width:1500px;margin:auto;padding:34px 20px 80px}
+h1{font:700 54px/1 var(--disp)}h2{font:700 38px/1 var(--disp);margin:56px 0 12px}h3{font:700 25px/1.1 var(--disp);margin-bottom:6px}
+.lead{max-width:68ch;margin-top:12px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ctl{background:#e4e8ea;padding:12px 0;margin:18px 0 8px;display:flex;flex-wrap:wrap;gap:10px 26px;border-bottom:2px solid #17191c}
+.ctl div{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.ctl span{font-weight:600;margin-right:4px}
+.ctl button{padding:7px 13px;min-height:40px;background:#fff}.ctl button[aria-pressed=true]{background:#17191c;color:#fff}
+.now{max-width:75ch;margin:14px 0 18px;min-height:3em}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:26px;align-items:start}
+.box{position:relative;overflow:hidden;box-shadow:0 0 0 7px #17191c}.box.p{border-radius:26px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:26px}
+.before{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:22px;align-items:start}.before img{width:100%;display:block}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid #aab1b6;vertical-align:top}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.stage>:last-child{max-width:390px;width:100%;margin:auto}h1{font-size:42px}.ctl{position:static}.before{grid-template-columns:1fr}.before img:last-child{max-width:200px}}
+
+
+.hero{position:relative;height:min(46vw,470px);overflow:hidden;background:#fff}
+.hero i{position:absolute;inset:0;background:var(--scene) 50% 29%/max(1150px,86vw) no-repeat;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+.hero+main{margin-top:-70px;position:relative}
+
+/* Game screen: drawn at a fixed size, then scaled. Two moods, one layout. */
+.g{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;isolation:isolate;font:500 17px/1.15 var(--text);user-select:none;
+--ink:#1c2026;--on:#f7f8f8;--slab:#eceff1;--edge:#8d979f;--well:#1c202624;--line:#434b54;--txt:#17191c;--tint:.93;color:var(--txt);background:#fff}
+.g.dark{--slab:#2b3138;--edge:#0c0e11;--well:#0007;--line:#7b8590;--txt:#f0ede5;background:#0f1215}
+.scene{position:absolute;inset:0;z-index:-1;background:var(--scene) no-repeat}
+.L .scene{background-size:1720px;background-position:50% -165px}.P .scene{background-size:905px;background-position:50% -32px}
+.L{width:1600px;height:900px}.P{width:390px;height:844px}
+.abs,.pl,.slab{position:absolute}
+/* Slabs of chipped stone, as in the rulebook */
+.slab{isolation:isolate}
+.slab::before,.slab::after{content:'';position:absolute;inset:0;z-index:-1;clip-path:polygon(0 7px,9px 0,38% 0,38.6% 3px,41% 0,calc(100% - 15px) 0,100% 11px,100% 62%,calc(100% - 4px) 65%,100% 69%,100% calc(100% - 6px),calc(100% - 7px) 100%,24% 100%,23.2% calc(100% - 4px),21% 100%,14px 100%,0 calc(100% - 12px),0 44%,3px 42%,0 39%)}
+.slab::after{background:var(--stone),linear-gradient(color-mix(in srgb,var(--slab),#fff 12%),var(--slab) 30%,color-mix(in srgb,var(--slab),#5d6872 18%));background-blend-mode:soft-light;opacity:var(--tint)}
+.slab::before{inset:-2px -3px -4px -2px;background:var(--edge);z-index:-2;opacity:.8}
+.slab.gold::before{inset:-5px;background:linear-gradient(#ffdc7c,#d3951a);opacity:1}
+.head{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;gap:14px;color:var(--on);font:700 31px/1 var(--disp);text-align:center;background:var(--stone),linear-gradient(#343b43,#171a1f);background-blend-mode:soft-light;box-shadow:0 3px 10px #0009;z-index:30}
+.L .head{height:56px}.P .head{height:50px;font-size:19px;padding:0 50px;gap:7px}
+.cor{position:absolute;top:0;width:56px;height:56px;background:#0008;color:#fff;display:grid;place-items:center}.P .cor{width:46px;height:50px}.cor svg{width:26px}
+/* Gold = something you can play. Nothing else is ever gold, except the coins. */
+.act{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(#f9d777,#d3951a);color:#17120a;font:600 18px/1 var(--text);padding:10px 26px 10px 14px;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%);white-space:nowrap}
+.P .act{font-size:14px;padding:9px 19px 9px 10px}
+.card{display:block;background:#888 center/cover;border-radius:5%/3.4%;box-shadow:0 3px 7px #000a;flex:none}
+.can{outline:4px solid #f0b532;box-shadow:0 0 18px 5px #f0b93cd0}.P .can{outline-width:3px}
+.coin{border-radius:50%;background:center/cover;box-shadow:0 3px 6px #0009;flex:none;display:block}
+.pl{display:block;text-align:left;color:inherit}
+.nm{font:700 28px/1 var(--disp)}
+.flag{display:inline-flex;align-items:center;gap:4px;color:#fff;font:700 20px/1 var(--disp);height:26px;padding:0 11px 0 6px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%)}
+.flag svg{flex:none}
+.tav{display:flex;align-items:center}
+.sign{flex:none;background:center/contain no-repeat;filter:drop-shadow(0 4px 4px #000a)}
+.slot{flex:none;border-radius:50%;background:var(--well);box-shadow:inset 0 3px 8px #0009,0 0 0 2px var(--line);display:grid;place-items:center}
+.slot.can{box-shadow:inset 0 3px 8px #0009,0 0 18px 5px #f0b93cd0}
+.ttl{font:700 26px/1 var(--disp)}.P .ttl{font-size:18px}
+/* A class of the army is a pennant hanging from its head */
+.col{position:absolute;overflow:hidden}
+.col .bg{position:absolute;inset:0;background:var(--stone),linear-gradient(var(--c),color-mix(in srgb,var(--c),#000 38%));background-blend-mode:soft-light;clip-path:polygon(0 0,100% 0,100% calc(100% - 24px),50% 100%,0 calc(100% - 24px));opacity:.9}
+.P .col .bg{clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),50% 100%,0 calc(100% - 13px))}
+.ch{position:absolute;left:0;right:0;top:0;color:#fff;display:flex;align-items:center;font:700 26px/1 var(--disp);z-index:3;text-shadow:0 1px 3px #000a;border-bottom:2px solid #fff6}
+.ch svg{flex:none}.ch b{margin-left:auto}
+.x{position:absolute;right:0;top:0;width:52px;height:52px;background:var(--ink);color:#fff;font:26px/1 var(--text);z-index:2}.P .x{width:44px;height:44px}
+.veil{position:absolute;inset:0;background:#0b0d0fb0;z-index:19}
+.tool{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(#343b43,#1c2026);color:var(--on);font-weight:600}
+.led{table-layout:fixed}.led td,.led th{border-bottom:2px solid var(--line);padding:0 10px;text-align:center;color:inherit;vertical-align:middle}.led td{font:700 32px/1 var(--disp);height:60px}.led tr:last-child td{font-size:50px;height:84px;border:0}.led th{font:700 26px/1 var(--disp);height:52px}
+.P .led td{font-size:22px;height:47px;padding:0 2px}.P .led th{font-size:16px;padding:0 1px}.P .led tr:last-child td{font-size:29px;height:62px}
+
+/* The player board and what lies on the table */
+.brd .bi{position:absolute;inset:0;background:center/100% 100% no-repeat;filter:drop-shadow(0 7px 9px #000a)}
+.brd.cut .bi{-webkit-mask:linear-gradient(90deg,#000 60%,transparent 65%);mask:linear-gradient(90deg,#000 60%,transparent 65%)}
+.mark{position:absolute;border:3px solid #ffc83d;box-shadow:0 0 12px 3px #ffc83dcc}
+.row{display:flex;align-items:center}
+.row::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--wood) 0 0/auto 100%;border-radius:3px;box-shadow:0 5px 12px #000a,inset 0 0 0 2px #2b1c12,inset 0 0 26px #1a0f08b0}
+.row.on::before{box-shadow:0 0 0 4px #f0b532,0 0 26px 6px #f0b93c99,inset 0 0 26px #1a0f0880}
+.row.dim>*{opacity:.62}.row.dim::before{filter:brightness(.7)}
+.row{isolation:isolate}
+.hole{display:block;flex:none;background:#0004;border-radius:5%/3.4%;box-shadow:inset 0 2px 7px #0008}
+.rail{position:absolute;height:20px;background:var(--wood) 0 30%/500px;border-radius:3px;box-shadow:0 5px 8px #000a,inset 0 0 0 1.5px #2b1c12,inset 0 3px 3px #fff3}
+.P .rail{height:12px}
+.pan,.strip,.lab{background:linear-gradient(#2d343bf2,#171b20f2);color:var(--on);box-shadow:0 4px 10px #0008}
+.pan{padding:9px 12px}.pan.on{box-shadow:0 0 0 4px #f0b532,0 0 18px 4px #f0b93c99}
+.strip{display:flex;align-items:center;justify-content:space-around;padding:0 14px;font-weight:600}.P .strip{padding:0 7px}
+.lab{display:flex;justify-content:space-between;padding:4px 9px}
+.who{display:flex;align-items:center;gap:7px}.who b{font:700 1em/1 var(--disp)}.who.me b{color:#ffd15c}.who.me .coin{box-shadow:0 0 0 3px #ffc83d}
+.P .txt{display:block;padding:14px 10px}
+/* One screen, one decision */
+.lane{display:flex;align-items:center;border-radius:4px}
+.lane.cur::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--wood) 0 0/auto 100%;border-radius:4px;box-shadow:0 5px 14px #000a,inset 0 0 0 2px #2b1c12,inset 0 0 30px #1a0f08b0}
+.lane{isolation:isolate}
+.mini{display:flex;gap:6px}.P .mini{gap:3px}.mini small{font-size:.75em}
+.more,.queue,.needs{display:flex;gap:6px}.queue{align-items:center;justify-content:space-around;background:linear-gradient(#2d343bf2,#171b20f2);color:var(--on)}
+.who.done{opacity:.45}
+.needs{align-items:center;font-weight:600;background:#eceff1e0;padding:0 14px}.P .needs{font-size:14px;padding:0 8px}
+.txt{padding:10px 12px;background:linear-gradient(#2d343bf2,#171b20f2);color:var(--on)}.row0{display:flex;align-items:center;gap:22px;padding:0 16px}
+.txt .tool{background:#ffffff22}
+.pick{display:block;text-align:center;position:relative}.pick b{display:block;margin-top:9px;font:700 38px/1 var(--disp);color:#ffd15c}.P .pick b{font-size:26px}
+.rest{opacity:.78;transition:opacity .15s}.rest:hover{opacity:1}
+.col.aim .bg{filter:brightness(1.35)}.col.aim .ch{outline:4px solid #ffc83d;outline-offset:-4px}.plus{font-style:normal;color:#ffd15c;margin-left:8px}
+.L .pick:hover .card{transform:translateY(-6px);transition:transform .12s}
+@media(prefers-reduced-motion:reduce){.L .pick:hover .card{transform:none}}
+.g{--ground:#fff}
+/* Night: the same picture, lit by the taverns. White snow at the edges fades to black, cards and coins stay at full light. */
+.g.dark{--ground:#0b0e12;background:#0b0e12}
+.dark .scene::before{content:'';position:absolute;inset:0;background:#5d7388;mix-blend-mode:multiply}
+.dark .scene::after{content:'';position:absolute;inset:0;background:radial-gradient(75% 85% at 43% 42%,transparent 45%,#0b0e12 100%)}
+.dark .scene{filter:brightness(.82) contrast(1.12)}
+.dark .glow{position:absolute;inset:0;z-index:-1;mix-blend-mode:screen;background:radial-gradient(330px 300px at 232px 190px,#b8621d99,transparent),radial-gradient(330px 300px at 680px 190px,#b8621d99,transparent),radial-gradient(330px 300px at 1128px 190px,#b8621d99,transparent)}
+.P.dark .glow{background:radial-gradient(260px 240px at 60px 220px,#b8621d80,transparent),radial-gradient(260px 260px at 60px 520px,#b8621d80,transparent)}
+.L.dark .hung{position:relative;display:block}.L.dark .hung::before,.L.dark .hung::after{content:'';position:absolute;bottom:calc(100% - 9px);width:5px;height:60px;left:22%;background:repeating-linear-gradient(#0d0f12 0 4px,#a58a5c 4px 9px)}.L.dark .hung::after{left:auto;right:22%}
+.dark .needs{background:#171b20e6;color:var(--on)}
+.dark .rest{opacity:.62}.dark .rest:hover{opacity:1}
+.dark .back{filter:brightness(.35)}
+.dark .pan:not(.on),.dark .tool,.dark .queue{box-shadow:0 4px 10px #000a,inset 0 0 0 1px #a58a5c55}
+.now{margin-top:4px}
+.dark .sign .slot.can{background:#0002}
+.dark .dusk::before{content:'';position:absolute;inset:0;background:#7f8ea0;mix-blend-mode:multiply}
+.dark .dusk::after{content:'';position:absolute;inset:0;background:radial-gradient(44% 75% at 24% 52%,transparent 35%,#0b0e12)}
+.P.dark .dusk::after{background:linear-gradient(transparent 20%,#0b0e12 60%)}
+.dark .crown{filter:brightness(.6) contrast(1.1);-webkit-mask:radial-gradient(48% 42% at 50% 24%,#000 25%,transparent)!important;mask:radial-gradient(48% 42% at 50% 24%,#000 25%,transparent)!important}
+.P.dark .crown{-webkit-mask:radial-gradient(75% 40% at 50% 22%,#000 30%,transparent)!important;mask:radial-gradient(75% 40% at 50% 22%,#000 30%,transparent)!important}

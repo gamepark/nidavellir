@@ -1,19 +1,20 @@
-import { FlexLocator, ItemContext, MaterialContext } from '@gamepark/react-game'
-import { Location } from '@gamepark/rules-api'
+import { ItemContext } from '@gamepark/react-game'
+import { MaterialItem } from '@gamepark/rules-api'
 import { coinDescription } from '../material/CoinDescription'
+import { PlacedLocator } from './PlacedLocator'
+import { center, countCoinChoices, getGridPlace, getOpenView, getPlaces, stageDepth, View } from './TableLayout'
 
-export class TreasureLocator extends FlexLocator {
-  gap = { x: coinDescription.diameter + 1 }
-  lineGap = { y: coinDescription.diameter + 0.5 }
-  lineSize = 3
-
-  getCoordinates(_location: Location, { rules }: ItemContext) {
-    const players = rules.players.length
-    return { x: players > 3 ? 35 : 14, y: players > 3 ? -28 : -31 }
+/** One pile per value, in front of the table when you improve a coin, or when someone asks to see them */
+export class TreasureLocator extends PlacedLocator {
+  getPlace(item: MaterialItem, context: ItemContext) {
+    if (this.hide(item, context)) return { ...center(getPlaces().getViewButton(View.Treasure, context)), z: 4, scale: 0.5 }
+    const { x: value = 0, z = 0 } = item.location
+    const { grid } = getPlaces().stage.getTreasure(countCoinChoices(context))
+    const { x, y } = getGridPlace(grid, value)
+    return { x: x + z * grid.size * 0.08, y, z: stageDepth + 2 + z * 0.1, scale: grid.size / coinDescription.diameter }
   }
 
-  getLocationCoordinates(location: Location, context: MaterialContext, index?: number | undefined) {
-    const { x = 0, y = 0 } = super.getLocationCoordinates(location, context, index)
-    return { x: x + location.z! * 0.5, y, z: location.z! * 0.1 }
+  hide(_item: MaterialItem, context: ItemContext) {
+    return getOpenView(context) !== View.Treasure
   }
 }

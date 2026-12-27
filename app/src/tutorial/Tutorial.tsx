@@ -7,16 +7,45 @@ import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { PlayerBoardSpace } from '@gamepark/nidavellir/material/PlayerBoardSpace'
 import { Tavern } from '@gamepark/nidavellir/material/Tavern'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
-import { MaterialTutorial, TutorialStep } from '@gamepark/react-game'
-import { isMoveItemType } from '@gamepark/rules-api'
+import { MaterialTutorial, TutorialPopup, TutorialStep } from '@gamepark/react-game'
+import { isMoveItemType, MaterialGame, XYCoordinates } from '@gamepark/rules-api'
 import { Trans } from 'react-i18next'
+import { View } from '../locator/tableState'
 import { TutorialSetup } from './TutorialSetup'
 
 const me = 1
 const opponent = 2
 
+/** Where a popup is, in em from the center of the screen. It has the whole width of a vertical screen, so only its height is given there */
+const place = (position: XYCoordinates, portraitY: number, width?: number): Pick<TutorialPopup, 'position' | 'portrait' | 'size'> => ({
+  position,
+  portrait: { position: { y: portraitY }, size: {} },
+  ...(width !== undefined && { size: { width } })
+})
+
+/** Under the taverns, on the army */
+const low = place({ x: 5, y: 26 }, 32)
+/** Over the taverns: the army is what matters */
+const above = place({ x: -10, y: -16 }, 35)
+/** The coins are at the left of the army, or at the bottom of a vertical screen */
+const besideCoins = place({ x: 5, y: 36 }, 0)
+const firstSign = place({ x: 5, y: 36 }, 4)
+const secondSign = place({ x: 5, y: 36 }, 17)
+const thirdSign = place({ x: 5, y: 36 }, -15)
+/** On a vertical screen, the coins to exchange are at the top */
+const lowRight = place({ x: 5, y: 26 }, 28)
+/** Beside the column where the card goes */
+const recruitLeft = place({ x: 40, y: 30 }, -27, 50)
+const recruitRight = place({ x: -30, y: 30 }, -27, 50)
+
+/** The popups are placed over the whole table: it must not zoom on what a step shows. The table stops at its smallest scale */
+const keepWholeTable = (step: TutorialStep): TutorialStep => {
+  const { focus } = step
+  return focus ? { ...step, focus: (...args) => ({ ...focus(...args), scale: 0.01 }) } : step
+}
+
 export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationType> {
-  version = 5
+  version = 6
   options = { players: 2 }
   setup = new TutorialSetup()
 
@@ -35,7 +64,15 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     }
   ]
 
-  steps: TutorialStep[] = [
+  /** A coin that takes the place of the other one would send it back in hand, and the script would be stuck */
+  private isFreePouch(game: MaterialGame<PlayerId, MaterialType, LocationType>, space?: PlayerBoardSpace) {
+    return (
+      (space === PlayerBoardSpace.Pouch1 || space === PlayerBoardSpace.Pouch2) &&
+      !this.material(game, MaterialType.Coin).location(LocationType.PlayerBoard).player(me).locationId(space).length
+    )
+  }
+
+  private script: TutorialStep[] = [
     {
       popup: {
         text: () => (
@@ -61,7 +98,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        position: { x: 40, y: 10 },
+        ...low,
         text: () => (
           <Trans i18nKey="tuto.tavern" defaults="Here are some dwarves to recruit! They can be found in the <0>3 taverns</0> of the kingdom.">
             <strong />
@@ -71,13 +108,12 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       },
       focus: (game) => ({
         locations: [{ type: LocationType.Tavern }],
-        materials: [this.material(game, MaterialType.Card).location(LocationType.Tavern)],
-        margin: { right: 30 }
+        materials: [this.material(game, MaterialType.Card).location(LocationType.Tavern)]
       })
     },
     {
       popup: {
-        position: { x: 0, y: 30 },
+        ...besideCoins,
         text: () => (
           <Trans i18nKey="tuto.tresor" defaults="And there's your treasure. Thanks to these coins, you'll be able to convince the best dwarves to join you!">
             <strong />
@@ -86,13 +122,12 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
         )
       },
       focus: (game) => ({
-        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).player(me)],
-        scale: 0.4
+        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).player(me)]
       })
     },
     {
       popup: {
-        position: { x: 0, y: 30 },
+        ...besideCoins,
         text: () => (
           <Trans i18nKey="tuto.bid" defaults="Each round begins with the <0>Bids</0>: you must place 3 coins on the 3 taverns.">
             <strong />
@@ -105,13 +140,12 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           { type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.LaughingGoblin },
           { type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.DancingDragon },
           { type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.ShiningHorse }
-        ],
-        scale: 0.4
+        ]
       })
     },
     {
       popup: {
-        position: { x: 0, y: 30 },
+        ...firstSign,
         text: () => (
           <Trans i18nKey="tuto.coin" defaults="Place your coin of value {coin} here." values={{ coin: 4 }}>
             <strong />
@@ -121,8 +155,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       },
       focus: (game) => ({
         locations: [{ type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.LaughingGoblin }],
-        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).id(Coin.Coin4).player(me)],
-        scale: 0.4
+        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).id(Coin.Coin4).player(me)]
       }),
       move: {
         filter: (move, game) =>
@@ -133,7 +166,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        position: { x: 0, y: 30 },
+        ...secondSign,
         text: () => (
           <Trans i18nKey="tuto.coin" defaults="Place your coin of value {coin} here." values={{ coin: 0 }}>
             <strong />
@@ -143,8 +176,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       },
       focus: (game) => ({
         locations: [{ type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.DancingDragon }],
-        materials: [this.material(game, MaterialType.Coin).id(Coin.Coin0).player(me)],
-        scale: 0.4
+        materials: [this.material(game, MaterialType.Coin).id(Coin.Coin0).player(me)]
       }),
       move: {
         filter: (move, game) =>
@@ -154,8 +186,9 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       }
     },
     {
+      view: opponent,
       popup: {
-        position: { x: -30, y: 0 },
+        ...above,
         text: () => (
           <Trans i18nKey="tuto.coin.other" defaults="Your opponent places his pieces at the same time as you.">
             <strong />
@@ -164,9 +197,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
         )
       },
       focus: (game) => ({
-        staticItems: [{ type: MaterialType.PlayerBoard, item: { id: opponent, location: { id: opponent, type: LocationType.Table, player: opponent } } }],
-        materials: [this.material(game, MaterialType.Coin).player(opponent)],
-        scale: 0.4
+        materials: [this.material(game, MaterialType.Coin).player(opponent)]
       })
     },
     {
@@ -177,6 +208,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           move.location.id === PlayerBoardSpace.LaughingGoblin &&
           move.itemIndex === this.material(game, MaterialType.Coin).id(Coin.Coin5).player(opponent).getIndex()
       },
+      view: opponent,
       focus: (game, context) => this.steps[game.tutorial!.step - 1].focus!(game, context)
     },
     {
@@ -187,6 +219,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           move.location.id === PlayerBoardSpace.DancingDragon &&
           move.itemIndex === this.material(game, MaterialType.Coin).id(Coin.Coin2).player(opponent).getIndex()
       },
+      view: opponent,
       focus: (game, context) => this.steps[game.tutorial!.step - 2].focus!(game, context)
     },
     {
@@ -197,6 +230,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           move.itemIndex === this.material(game, MaterialType.Coin).id(Coin.Coin0).player(opponent).getIndex() &&
           move.location.id === PlayerBoardSpace.ShiningHorse
       },
+      view: opponent,
       focus: (game, context) => this.steps[game.tutorial!.step - 3].focus!(game, context)
     },
     {
@@ -207,6 +241,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           move.itemIndex === this.material(game, MaterialType.Coin).id(Coin.Coin3).player(opponent).getIndex() &&
           move.location.id === PlayerBoardSpace.Pouch1
       },
+      view: opponent,
       focus: (game, context) => this.steps[game.tutorial!.step - 4].focus!(game, context)
     },
     {
@@ -217,11 +252,12 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           move.itemIndex === this.material(game, MaterialType.Coin).id(Coin.Coin4).player(opponent).getIndex() &&
           move.location.id === PlayerBoardSpace.Pouch2
       },
+      view: opponent,
       focus: (game, context) => this.steps[game.tutorial!.step - 5].focus!(game, context)
     },
     {
       popup: {
-        position: { x: 0, y: 30 },
+        ...thirdSign,
         text: () => (
           <Trans i18nKey="tuto.coin" defaults="Place your coin of value {coin} here." values={{ coin: 2 }}>
             <strong />
@@ -231,8 +267,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       },
       focus: (game) => ({
         locations: [{ type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.ShiningHorse }],
-        materials: [this.material(game, MaterialType.Coin).id(Coin.Coin2).player(me)],
-        scale: 0.4
+        materials: [this.material(game, MaterialType.Coin).id(Coin.Coin2).player(me)]
       }),
       move: {
         filter: (move, game) =>
@@ -243,7 +278,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        position: { x: 0, y: 30 },
+        ...besideCoins,
         text: () => (
           <Trans i18nKey="tuto.pouch" defaults="Place the last two coins in your pouch.">
             <strong />
@@ -256,19 +291,18 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           { type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.Pouch1 },
           { type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.Pouch2 }
         ],
-        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).player(me)],
-        scale: 0.4
+        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).player(me)]
       }),
       move: {
         filter: (move, game) =>
           isMoveItemType(MaterialType.Coin)(move) &&
-          (move.location.id === PlayerBoardSpace.Pouch1 || move.location.id === PlayerBoardSpace.Pouch2) &&
+          this.isFreePouch(game, move.location.id) &&
           this.material(game, MaterialType.Coin).location(LocationType.Hand).player(me).getIndexes().includes(move.itemIndex)
       }
     },
     {
       popup: {
-        position: { x: 0, y: 30 },
+        ...besideCoins,
         text: () => (
           <Trans i18nKey="tuto.pouch" defaults="Place the last two coins in your pouch.">
             <strong />
@@ -280,12 +314,13 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       move: {
         filter: (move, game) =>
           isMoveItemType(MaterialType.Coin)(move) &&
-          (move.location.id === PlayerBoardSpace.Pouch1 || move.location.id === PlayerBoardSpace.Pouch2) &&
+          this.isFreePouch(game, move.location.id) &&
           this.material(game, MaterialType.Coin).location(LocationType.Hand).player(me).getIndexes().includes(move.itemIndex)
       }
     },
     {
       popup: {
+        ...low,
         text: () => (
           <Trans
             i18nKey="tuto.resolution.1"
@@ -297,12 +332,12 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
         )
       },
       focus: (game) => ({
-        materials: [this.material(game, MaterialType.Coin).location(LocationType.PlayerBoard).locationId(PlayerBoardSpace.LaughingGoblin)],
-        margin: { left: 5, right: 5 }
+        materials: [this.material(game, MaterialType.Coin).location(LocationType.PlayerBoard).locationId(PlayerBoardSpace.LaughingGoblin)]
       })
     },
     {
       popup: {
+        ...low,
         text: () => (
           <Trans i18nKey="tuto.revealed" defaults="The coins bet on this tavern are revealed, and the player who bet the highest-value coin recruits first!">
             <strong />
@@ -334,7 +369,9 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       }
     },
     {
+      view: opponent,
       popup: {
+        ...above,
         text: () => (
           <Trans i18nKey="tuto.warrior" defaults="Your opponent has recruited this warrior.">
             <strong />
@@ -348,13 +385,12 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
             .player(opponent)
             .location(LocationType.Army)
             .id<CardId>((id) => id.front === Card.WarriorGrade3_1)
-        ],
-        scale: 0.4
+        ]
       })
     },
     {
       popup: {
-        position: { x: 0, y: 10 },
+        ...recruitLeft,
         text: () => (
           <Trans i18nKey="tuto.hunter.me" defaults="Recruit this Huntress.">
             <strong />
@@ -383,6 +419,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
+        ...low,
         text: () => (
           <Trans i18nKey="tuto.resolution.2" defaults="After each player has recruited a dwarf, we solve the following tavern.">
             <strong />
@@ -394,8 +431,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
         materials: [
           this.material(game, MaterialType.Coin).location(LocationType.PlayerBoard).locationId(PlayerBoardSpace.DancingDragon),
           this.material(game, MaterialType.Card).location(LocationType.Tavern).locationId(Tavern.DancingDragon)
-        ],
-        margin: { left: 5, bottom: 5, right: 5 }
+        ]
       })
     },
     {
@@ -412,7 +448,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        position: { x: 10, y: 0 },
+        ...recruitLeft,
         text: () => (
           <Trans i18nKey="tuto.miner.me" defaults="Recruit this Miner.">
             <strong />
@@ -426,8 +462,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           this.material(game, MaterialType.Card)
             .location(LocationType.Tavern)
             .id<CardId>((id) => id.front === Card.MinerGrade0_1)
-        ],
-        margin: { top: 3 }
+        ]
       }),
       move: {
         player: me,
@@ -443,7 +478,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        position: { x: 20, y: 0 },
+        ...lowRight,
         text: () => (
           <Trans
             i18nKey="tuto.exchange-coin"
@@ -460,13 +495,12 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
             .location(LocationType.PlayerBoard)
             .player(me)
             .locationId((id) => (id as number) > PlayerBoardSpace.ShiningHorse || id === PlayerBoardSpace.DancingDragon)
-        ],
-        scale: 0.5
+        ]
       })
     },
     {
       popup: {
-        position: { x: 20, y: 0 },
+        ...lowRight,
         text: () => (
           <Trans
             i18nKey="tuto.exchange"
@@ -484,13 +518,13 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
             .player(me)
             .locationId((id) => (id as number) > PlayerBoardSpace.ShiningHorse || id === PlayerBoardSpace.DancingDragon),
           this.material(game, MaterialType.Coin).id(Coin.GoldCoin8)
-        ],
-        margin: { top: 3 }
+        ]
       }),
       move: {}
     },
     {
       popup: {
+        ...low,
         text: () => (
           <Trans i18nKey="tuto.resolution.3" defaults="Now it's time to resolve the last tavern. This time, you have the highest coin.">
             <strong />
@@ -502,13 +536,12 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
         materials: [
           this.material(game, MaterialType.Coin).location(LocationType.PlayerBoard).locationId(PlayerBoardSpace.ShiningHorse),
           this.material(game, MaterialType.Card).location(LocationType.Tavern).locationId(Tavern.ShiningHorse)
-        ],
-        margin: { left: 3, right: 3, bottom: 3, top: 3 }
+        ]
       })
     },
     {
       popup: {
-        position: { x: 20, y: 10 },
+        ...recruitRight,
         text: () => (
           <Trans
             i18nKey="tuto.royal-offering.me"
@@ -525,8 +558,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           this.material(game, MaterialType.Card)
             .location(LocationType.Tavern)
             .id<CardId>((id) => id.front === Card.RoyalOffering3)
-        ],
-        scale: 0.5
+        ]
       }),
       move: {
         player: me,
@@ -541,6 +573,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
+        ...lowRight,
         text: () => (
           <Trans i18nKey="tuto.transform" defaults="Now click on your coin of value 2 to trade it for a coin of value 5.">
             <strong />
@@ -555,8 +588,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
             .location(LocationType.Discard)
             .id<CardId>((id) => id.front === Card.RoyalOffering3),
           this.material(game, MaterialType.Coin).id(Coin.GoldCoin5)
-        ],
-        margin: { top: 2, left: 2, bottom: 2, right: 2 }
+        ]
       }),
       move: {
         player: me,
@@ -579,7 +611,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        position: { x: 35, y: 10 },
+        ...low,
         text: () => (
           <Trans i18nKey="tuto.endturn.1" defaults="The first round is over!\nAt the start of each round, the taverns fill up, and it's a new betting phase.">
             <strong />
@@ -588,13 +620,12 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
         )
       },
       focus: (game) => ({
-        materials: [this.material(game, MaterialType.Card).location(LocationType.Tavern)],
-        margin: { top: 1, bottom: 1, right: 25 }
+        materials: [this.material(game, MaterialType.Card).location(LocationType.Tavern)]
       })
     },
     {
       popup: {
-        position: { x: 5, y: 20 },
+        ...firstSign,
         text: () => (
           <Trans i18nKey="tuto.coin" defaults="Place your coin of value {coin} here." values={{ coin: 8 }}>
             <strong />
@@ -604,8 +635,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       },
       focus: (game) => ({
         locations: [{ type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.LaughingGoblin }],
-        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).id(Coin.GoldCoin8).player(me)],
-        scale: 0.4
+        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).id(Coin.GoldCoin8).player(me)]
       }),
       move: {
         filter: (move, game) =>
@@ -616,7 +646,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        position: { x: 5, y: 20 },
+        ...secondSign,
         text: () => (
           <Trans i18nKey="tuto.coin" defaults="Place your coin of value {coin} here." values={{ coin: 5 }}>
             <strong />
@@ -626,8 +656,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       },
       focus: (game) => ({
         locations: [{ type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.DancingDragon }],
-        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).id(Coin.GoldCoin5).player(me)],
-        scale: 0.4
+        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).id(Coin.GoldCoin5).player(me)]
       }),
       move: {
         filter: (move, game) =>
@@ -638,7 +667,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        position: { x: 5, y: 20 },
+        ...thirdSign,
         text: () => (
           <Trans i18nKey="tuto.coin" defaults="Place your coin of value {coin} here." values={{ coin: 3 }}>
             <strong />
@@ -648,8 +677,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       },
       focus: (game) => ({
         locations: [{ type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.ShiningHorse }],
-        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).id(Coin.Coin3).player(me)],
-        scale: 0.4
+        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).id(Coin.Coin3).player(me)]
       }),
       move: {
         filter: (move, game) =>
@@ -660,7 +688,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        position: { x: 5, y: 20 },
+        ...besideCoins,
         text: () => (
           <Trans i18nKey="tuto.pouch" defaults="Place the last two coins in your pouch.">
             <strong />
@@ -673,19 +701,18 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           { type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.Pouch1 },
           { type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.Pouch2 }
         ],
-        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).player(me)],
-        scale: 0.4
+        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).player(me)]
       }),
       move: {
         filter: (move, game) =>
           isMoveItemType(MaterialType.Coin)(move) &&
-          (move.location.id === PlayerBoardSpace.Pouch1 || move.location.id === PlayerBoardSpace.Pouch2) &&
+          this.isFreePouch(game, move.location.id) &&
           this.material(game, MaterialType.Coin).location(LocationType.Hand).player(me).getIndexes().includes(move.itemIndex)
       }
     },
     {
       popup: {
-        position: { x: 5, y: 20 },
+        ...besideCoins,
         text: () => (
           <Trans i18nKey="tuto.pouch" defaults="Place the last two coins in your pouch.">
             <strong />
@@ -697,7 +724,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       move: {
         filter: (move, game) =>
           isMoveItemType(MaterialType.Coin)(move) &&
-          (move.location.id === PlayerBoardSpace.Pouch1 || move.location.id === PlayerBoardSpace.Pouch2) &&
+          this.isFreePouch(game, move.location.id) &&
           this.material(game, MaterialType.Coin).location(LocationType.Hand).player(me).getIndexes().includes(move.itemIndex)
       }
     },
@@ -749,7 +776,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        position: { x: 0, y: 20 },
+        ...recruitLeft,
         text: () => (
           <Trans i18nKey="tuto.blacksmith.me" defaults="Recruit this Blacksmith.">
             <strong />
@@ -790,7 +817,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        position: { x: 0, y: 20 },
+        ...low,
         text: () => (
           <Trans i18nKey="tuto.tie" defaults="You played a coin of the same value as your opponent in the Dancing Dragon Tavern!">
             <strong />
@@ -799,13 +826,12 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
         )
       },
       focus: (game) => ({
-        materials: [this.material(game, MaterialType.Coin).location(LocationType.PlayerBoard).locationId(PlayerBoardSpace.DancingDragon)],
-        margin: { left: 2, right: 2 }
+        materials: [this.material(game, MaterialType.Coin).location(LocationType.PlayerBoard).locationId(PlayerBoardSpace.DancingDragon)]
       })
     },
     {
       popup: {
-        position: { x: 0, y: 20 },
+        ...low,
         text: () => (
           <Trans
             i18nKey="tuto.gem"
@@ -817,13 +843,12 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
         )
       },
       focus: (game) => ({
-        materials: [this.material(game, MaterialType.Gem).location(LocationType.PlayerBoard).locationId(PlayerBoardSpace.Gem)],
-        margin: { left: 2, right: 2 }
+        materials: [this.material(game, MaterialType.Gem).location(LocationType.PlayerBoard).locationId(PlayerBoardSpace.Gem)]
       })
     },
     {
       popup: {
-        position: { x: 20, y: -10 },
+        ...recruitRight,
         text: () => (
           <Trans i18nKey="tuto.warrior.me" defaults="Recruit this Warrior.">
             <strong />
@@ -876,7 +901,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        position: { x: 20, y: -10 },
+        ...recruitRight,
         text: () => (
           <Trans i18nKey="tuto.explorer.me" defaults="Recruit this Explorer.">
             <strong />
@@ -904,8 +929,9 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       }
     },
     {
+      view: View.MyArmy,
       popup: {
-        position: { x: 0, y: 30 },
+        ...above,
         text: () => (
           <Trans i18nKey="tuto.rank" defaults="Each dwarf has a rank here.">
             <strong />
@@ -922,8 +948,9 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       })
     },
     {
+      view: View.MyArmy,
       popup: {
-        position: { x: 0, y: 30 },
+        ...above,
         text: () => (
           <Trans
             i18nKey="tuto.recruitment"
@@ -938,7 +965,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        position: { x: 0, y: 35 },
+        ...low,
         text: () => (
           <Trans i18nKey="tuto.heroes" defaults="Meet the heroes. Every hero is unique.">
             <strong />
@@ -947,13 +974,12 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
         )
       },
       focus: (game) => ({
-        materials: [this.material(game, MaterialType.Card).location(LocationType.HeroesDeck)],
-        scale: 0.45
+        materials: [this.material(game, MaterialType.Card).location(LocationType.HeroesDeck)]
       })
     },
     {
       popup: {
-        position: { x: 0, y: 15 },
+        ...recruitRight,
         text: () => (
           <Trans i18nKey="tuto.aral" defaults="Recruit <0>Aral Eagle Claws</0>. This hunter-class hero has <0>2 ranks</0>.">
             <strong />
@@ -993,13 +1019,13 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
         )
       },
       focus: (game) => ({
-        materials: [this.material(game, MaterialType.Card).location(LocationType.Age1Deck)],
-        scale: 0.6
+        materials: [this.material(game, MaterialType.Card).location(LocationType.Age1Deck)]
       })
     },
     {
+      view: View.Distinctions,
       popup: {
-        position: { x: -30, y: 0 },
+        ...low,
         text: () => (
           <Trans i18nKey="tuto.distinctions" defaults="Here are the awards. For each class, the player with the most ranks wins the corresponding distinction.">
             <strong />
@@ -1008,8 +1034,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
         )
       },
       focus: (game) => ({
-        materials: [this.material(game, MaterialType.Distinction).location(LocationType.DistinctionsDeck)],
-        margin: { left: 20 }
+        materials: [this.material(game, MaterialType.Distinction).location(LocationType.DistinctionsDeck)]
       })
     },
     {
@@ -1020,16 +1045,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
             <em />
           </Trans>
         )
-      },
-      focus: (game) => ({
-        materials: [
-          this.material(game, MaterialType.Card)
-            .location(LocationType.Age2Deck)
-            .sort((item) => -item.location.x!)
-            .limit(10)
-        ],
-        scale: 0.6
-      })
+      }
     },
     {
       popup: {
@@ -1068,4 +1084,6 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       }
     }
   ]
+
+  steps = this.script.map(keepWholeTable)
 }

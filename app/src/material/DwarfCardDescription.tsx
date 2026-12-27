@@ -1,5 +1,11 @@
 import { Card, CardDeck } from '@gamepark/nidavellir/cards/Cards'
-import { CardDescription } from '@gamepark/react-game'
+import { css } from '@emotion/react'
+import { LocationType } from '@gamepark/nidavellir/material/LocationType'
+import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
+import { CardDescription, ItemContext } from '@gamepark/react-game'
+import { MaterialItem, MaterialMove, MaterialMoveBuilder } from '@gamepark/rules-api'
+import { getPlaces, getReadHero, View } from '../locator/TableLayout'
+import { goldCss } from '../theme/goldCss'
 import { DwarfCardHelp } from './rules/DwarfCardHelp'
 import Blacksmith1 from '../images/cards/age-card/blacksmith/Blacksmith1.jpg'
 import Blacksmith2 from '../images/cards/age-card/blacksmith/Blacksmith2.jpg'
@@ -155,6 +161,45 @@ export class DwarfCardDescription extends CardDescription {
   }
 
   help = DwarfCardHelp
+
+  getHighlightCss() {
+    return goldCss(0.13)
+  }
+
+  /** A hero is read first, then recruited with the button: the army is behind */
+  getShortClickLocalMove(context: ItemContext) {
+    return isHeroOnStage(context) ? MaterialMoveBuilder.changeView(View.Hero + context.index) : super.getShortClickLocalMove(context)
+  }
+
+  canLongClick(move: MaterialMove, context: ItemContext) {
+    return !isHeroOnStage(context) && super.canLongClick(move, context)
+  }
+
+  canDrag(move: MaterialMove, context: ItemContext) {
+    return !isHeroOnStage(context) && super.canDrag(move, context)
+  }
+
+  getItemExtraCss(item: MaterialItem, context: ItemContext) {
+    if (item.location.type === LocationType.HeroesDeck) return getReadHero(context) === context.index && readCss
+    // The taverns that are not being played step back
+    return item.location.type === LocationType.Tavern && getPlaces().getTavern(item.location.id, context).isBehind && dimCss
+  }
 }
+
+const isHeroOnStage = ({ rules, index }: ItemContext) => rules.material(MaterialType.Card).getItem(index)?.location.type === LocationType.HeroesDeck
+
+const readCss = css`
+  outline: 0.13em solid #fff;
+  outline-offset: 0.05em;
+`
+
+const dimCss = css`
+  opacity: 0.6;
+  transition: opacity 0.15s;
+
+  &:hover {
+    opacity: 1;
+  }
+`
 
 export const cardDescription = new DwarfCardDescription()
