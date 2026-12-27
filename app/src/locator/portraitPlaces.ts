@@ -33,9 +33,9 @@ export const portraitHeights = { min: 84, max: 122 }
 const yMin = 7
 const edge = 0.8
 const width = portraitWidth - 2 * edge
-const panels = { y: 7.9, height: 8.4, gap: 0.6 }
-const buttons = { y: 17.1, width: 14.6, height: 4.7, gap: 0.7 }
-const mainTop = 22.8
+const panels = { y: 7.9, height: 10.2, gap: 0.6 }
+const buttons = { y: 18.9, width: 14.6, height: 4.7, gap: 0.7 }
+const mainTop = 24.5
 /** From this height, there is room for a second line of coins */
 const tallHeight = 101
 

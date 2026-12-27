@@ -101,7 +101,9 @@ const getPouchPlace = (index: number, context: TableContext): Round => ({
   size: handCoinSize
 })
 
-const panels = { x: 152.9, y: 9.3, width: 23.1, height: 7.8, gap: 1.3 }
+const panels = { x: 152.9, y: 9.3, width: 23.1 }
+/** With five players, they are closer */
+const getPanelLine = (players: number) => (players === 5 ? { height: 8.9, gap: 0.7 } : { height: 9.6, gap: 1.2 })
 const viewButtons = [View.WholeArmy, View.Armies, View.Heroes, View.Treasure, View.Distinctions, View.Expansions]
 
 /** The deck and the discard, in the bottom right corner */
@@ -228,12 +230,16 @@ export const landscapePlaces: Places = {
 
   getArmyTitle: (context) => (isWholeArmy(context) ? { x: margin, y: 8.8, width: mainWidth, height: 5.6 } : undefined),
 
-  getPanel: (player, context) => ({ x: panels.x, y: panels.y + getSeat(player, context) * (panels.height + panels.gap), width: panels.width, height: panels.height }),
+  getPanel(player, context) {
+    const { height, gap } = getPanelLine(context.rules.players.length)
+    return { x: panels.x, y: panels.y + getSeat(player, context) * (height + gap), width: panels.width, height }
+  },
 
   gem: { x: 7, y: -2.2, scale: 0.52 },
 
   getViewButton(view, { rules }) {
-    const top = panels.y + rules.players.length * (panels.height + panels.gap) + 1.3
+    const { height, gap } = getPanelLine(rules.players.length)
+    const top = panels.y + rules.players.length * (height + gap) + 1
     // With five players, the buttons come closer to stay above the deck
     const step = Math.min(6, (piles.deck.y - (piles.cardWidth * cardRatio) / 2 - 0.6 - top) / viewButtons.length)
     return { x: panels.x, y: top + viewButtons.indexOf(view) * step, width: panels.width, height: step - 0.9 }
