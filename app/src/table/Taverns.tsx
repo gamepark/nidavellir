@@ -9,7 +9,7 @@ import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { CSSProperties, FC } from 'react'
 import canvas from '../images/table/canvas.jpg'
 import wood from '../images/table/wood.jpg'
-import { getMe, getNextBid, getOpenTavern, getQueue, getSelectedCoin, getSignCoin, getShownPlayer, isBidding, isRevealing, isTavernHidden } from '../locator/TableLayout'
+import { getMe, getNextBid, getOpenTavern, getQueue, getSelectedCoin, getSignCoin, getShownPlayer, isBidding, isOverTavernsAsked, isRevealing, isTavernHidden } from '../locator/TableLayout'
 import { useTranslation } from 'react-i18next'
 import { colors, displayFont, steelCss } from '../theme/theme'
 import { fitName } from './fitName'
@@ -46,7 +46,7 @@ export const Taverns: FC = () => {
               <div key={side} css={[placeCss({ x: sign.x + sign.width * side - 0.3, y: tableTop, width: 0.6, height: sign.y - tableTop + 1.2 }), chainCss]} />
             ))}
             {isLit && !places.isPortrait && <div css={[placeCss({ x: sign.x - sign.width, y: tableTop, width: sign.width * 3, height: sign.height * 2 }), lanternCss, !isCurrent(tavern) && dimCss]} />}
-            {(isLit || isCurrent(tavern)) && <div css={[placeCss(area), woodCss, isLit && targets.length > 0 && !isCurrent(tavern) && shadeCss]} />}
+            {(isLit || isCurrent(tavern)) && !isOverTavernsAsked(context) && <div css={[placeCss(area), woodCss, isLit && targets.length > 0 && !isCurrent(tavern) && shadeCss]} />}
           </div>
         )
       })}
