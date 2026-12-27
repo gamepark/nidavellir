@@ -2,7 +2,7 @@ import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { and, isRule, MaterialGameAnimations } from '@gamepark/react-game'
-import { isEndPlayerTurn, isMoveItem, isMoveItemType, isShuffle } from '@gamepark/rules-api'
+import { isEndPlayerTurn, isMoveItem, isMoveItemType, isShuffle, isStartPlayerTurn } from '@gamepark/rules-api'
 import { isChosenCard, isGivenCoin, isGreatGain, showcaseLocator, startLocator } from './showcase'
 import { sharpCss } from './sharpCss'
 
@@ -41,6 +41,11 @@ nidavellirAnimations
 nidavellirAnimations
   .configure(and(isRule(RuleId.Bids), (move, { rules, player }) => isEndPlayerTurn(move) && (move.player === player || rules.game.rule?.players?.length === 1)))
   .duration(600)
+
+// The last coin revealed can be read, then the coins and the names go to the order of the turn, all together
+nidavellirAnimations
+  .configure(and(isRule(RuleId.BidRevelation), isStartPlayerTurn))
+  .duration(400)
 
 // The two coins of an exchange turn over, one after the other: what matters is what they become
 nidavellirAnimations

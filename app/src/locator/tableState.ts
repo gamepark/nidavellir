@@ -208,21 +208,24 @@ export const getNextBid = ({ rules, player }: TableContext): PlayerBoardSpace | 
 export const getSelectedCoin = ({ rules, player }: TableContext): number | undefined =>
   rules.game.rule?.id === RuleId.Bids ? rules.material(MaterialType.Coin).location(LocationType.Hand).player(player).selected().getIndexes()[0] : undefined
 
-/** Before the first card is taken, then on each turn: the coins and the gems are the ones of the bids */
-const orderRules: (RuleId | undefined)[] = [RuleId.BidRevelation, RuleId.UlineBid, RuleId.ElvalandTurn]
+/** Some coins are still to be revealed, or the last one has just been: nothing moves until the first player can choose */
+export const isRevealing = ({ rules }: TableContext) => rules.game.rule?.id === RuleId.BidRevelation || rules.game.rule?.id === RuleId.UlineBid
 
 /** The last order of a turn that was sure, and the tavern it was for */
 let lastQueue: { key: string; queue: PlayerId[] } | undefined
 
 /**
- * The order of the turn once every coin is revealed, the order of the seats before.
+ * The order of the turn once every coin is revealed, even the late one of Uline. The order of the seats before.
  * It stays the same until the next tavern, although the coins are improved, the tied players trade their gems, and the coins go back in hand
  */
-export const getQueue = ({ rules }: TableContext): PlayerId[] => {
+export const getQueue = (context: TableContext): PlayerId[] => {
+  const { rules } = context
+  if (isRevealing(context)) return rules.players
   const tavern = rules.remind(Memory.Tavern)
   const key = [rules.players, rules.remind(Memory.Round), tavern].join()
   const coins = rules.material(MaterialType.Coin).location(LocationType.PlayerBoard).locationId(tavern)
-  const isSure = orderRules.includes(rules.game.rule?.id) && coins.length === rules.players.length
+  // On each turn, the coins and the gems are the ones of the bids
+  const isSure = rules.game.rule?.id === RuleId.ElvalandTurn && coins.length === rules.players.length
   if (!isSure && lastQueue?.key === key) return lastQueue.queue
   const isRevealed = coins.getItems().every((item) => item.id !== undefined && item.location.rotation)
   if (!isRevealed) return rules.players

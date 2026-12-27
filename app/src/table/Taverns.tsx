@@ -9,7 +9,7 @@ import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { CSSProperties, FC } from 'react'
 import canvas from '../images/table/canvas.jpg'
 import wood from '../images/table/wood.jpg'
-import { getMe, getNextBid, getOpenTavern, getQueue, getSelectedCoin, getSignCoin, getShownPlayer, isBidding, isTavernHidden } from '../locator/TableLayout'
+import { getMe, getNextBid, getOpenTavern, getQueue, getSelectedCoin, getSignCoin, getShownPlayer, isBidding, isRevealing, isTavernHidden } from '../locator/TableLayout'
 import { useTranslation } from 'react-i18next'
 import { colors, displayFont, steelCss } from '../theme/theme'
 import { fitName } from './fitName'
@@ -57,9 +57,15 @@ export const Taverns: FC = () => {
         ))}
       {tray && <div css={[placeCss(tray), steelCss, trayCss, getShownPlayer(context) === getMe(context) && myTrayCss]} />}
       {queueRect && (
-        <div css={[placeCss(queueRect), steelCss, queueCss]} style={{ '--coin': `${places.queueCoin.size}em`, '--top': `${places.queueCoin.top}em` } as CSSProperties}>
-          {queue.map((player, index) => (
-            <QueuePlayer key={player} player={player} isDone={index < queue.indexOf(rules.getActivePlayer()!)} width={queueRect.width / rules.players.length - 1} />
+        <div css={[placeCss(queueRect), steelCss]} style={{ '--coin': `${places.queueCoin.size}em`, '--top': `${places.queueCoin.top}em` } as CSSProperties}>
+          {rules.players.map((player) => (
+            <QueuePlayer
+              key={player}
+              player={player}
+              index={queue.indexOf(player)}
+              isDone={!isRevealing(context) && queue.indexOf(player) < queue.indexOf(rules.getActivePlayer()!)}
+              width={queueRect.width / rules.players.length}
+            />
           ))}
         </div>
       )}
@@ -93,12 +99,12 @@ const getMedallion = (tavern: Tavern, context: Parameters<typeof getSignCoin>[1]
   return { x: x - size / 2, y: y - size / 2, width: size, height: size }
 }
 
-const QueuePlayer: FC<{ player: PlayerId; isDone: boolean; width: number }> = ({ player, isDone, width }) => {
+const QueuePlayer: FC<{ player: PlayerId; index: number; isDone: boolean; width: number }> = ({ player, index, isDone, width }) => {
   const rules = useRules<NidavellirRules>()!
   const name = usePlayerName(player)
   return (
-    <div css={[queuePlayerCss, rules.getActivePlayer() === player && activeCss, isDone && doneCss]}>
-      <span style={{ fontSize: `${fitName(name, width, 2.4)}em` }}>{name}</span>
+    <div css={[queuePlayerCss, rules.getActivePlayer() === player && activeCss, isDone && doneCss]} style={{ width: `${width}em`, transform: `translateX(${index * width}em)` }}>
+      <span style={{ fontSize: `${fitName(name, width - 1, 2.4)}em` }}>{name}</span>
     </div>
   )
 }
@@ -166,10 +172,6 @@ const myTrayCss = css`
     inset 0 0 3em #000a;
 `
 
-const queueCss = css`
-  display: flex;
-`
-
 const doneCss = css`
   opacity: 0.5;
 `
@@ -183,9 +185,14 @@ const targetCss = css`
     0 0 0 0.65em #1d1506;
 `
 
-/** The name is whole, under the coin */
+/** The name is whole, under the coin. It slides with it when the order changes: same duration as the pieces of the framework */
 const queuePlayerCss = css`
-  flex: 1;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  box-sizing: border-box;
+  transition: transform 0.2s ease-in-out;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -198,7 +205,6 @@ const queuePlayerCss = css`
 
 /** A ring around the coin of the player who is choosing */
 const activeCss = css`
-  position: relative;
   color: ${colors.gold};
 
   &:before {
