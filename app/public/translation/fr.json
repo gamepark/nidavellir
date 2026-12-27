@@ -536,7 +536,7 @@
   "log.capture": "{player} pose <0/> sous <1/>",
   "log.power": "Pouvoir : {card}",
   "log.power.for": "contre",
-  "log.odin": "{player} rend ce héros pour en recruter un autre",
+  "log.odin": "{player} rend ce héros",
   "log.frigg": "{player} remplace cette carte",
   "log.loki": "{player} réserve cette carte",
   "log.freya": "{player} échange",

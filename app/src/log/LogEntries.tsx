@@ -371,6 +371,7 @@ const powerCss = css`
   > div {
     display: grid;
     gap: 0.2em;
+    min-width: 0;
     margin: 0 0.1em;
     line-height: 1.1;
   }
