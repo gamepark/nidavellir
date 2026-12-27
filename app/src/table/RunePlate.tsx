@@ -1,10 +1,11 @@
 import { FC, useId } from 'react'
 
-/** Carved in the plate: the rune of Tyr upside down, for what goes in your army, two arrows for an exchange, a flame for what is discarded */
+/** Carved in the plate: the rune of Tyr upside down, for what goes in your army, two arrows for an exchange, a flame for what is discarded, a tick to confirm */
 const runes = {
   army: 'M28 12V41M17.5 29.5 28 41 38.5 29.5',
   exchange: 'M16 21H38M31 13.5 38.5 21 31 28.5M40 35H18M25 27.5 17.5 35 25 42.5',
-  discard: 'M28 11 37.5 24.5 34 29 37 34 32.5 42H23.5L18.5 34.5 22 25.5 25.5 29.5Z'
+  discard: 'M30 10 28.6 18.5 36 25 34.6 19.6 40 28.5V34.5L36 41 31.5 44H24.5L20 41 16 34.5V29L20.5 21 21.6 27 25.5 22 24.8 15.5ZM28 28 23 35.5 25.5 40.5H30.5L33 35.5Z',
+  confirm: 'M16.5 27.5 25 36.5 40 17'
 }
 
 /** A plate of dark steel with a golden edge: what you can play on the table */
@@ -30,8 +31,8 @@ export const RunePlate: FC<{ rune?: keyof typeof runes }> = ({ rune = 'army' }) 
       <path d="M5.2 5.2H50.8V36L28 53.6 5.2 36Z" fill={`url(#${id}steel)`} />
       <path d="M8.5 8.5H47.5V34.3L28 49.4 8.5 34.3Z" fill="none" stroke="#c08f3a" strokeWidth="0.8" opacity="0.7" />
       {/* Its dark side first, as if it was carved */}
-      {['#05070a', `url(#${id}gold)`].map((stroke, index) => (
-        <path key={index} d={runes[rune]} transform={`translate(0 ${index ? 0 : 1.2})`} fill="none" stroke={stroke} strokeWidth={rune === 'army' ? 4.6 : 3.8} strokeLinecap="square" strokeLinejoin="miter" />
+      {['#05070a', `url(#${id}gold)`].map((color, index) => (
+        <path key={index} d={runes[rune]} transform={`translate(0 ${index ? 0 : 1.2})`} {...(rune === 'discard' ? { fill: color, fillRule: 'evenodd' } : { fill: 'none', stroke: color, strokeWidth: rune === 'exchange' ? 3.8 : 4.8, strokeLinecap: 'square', strokeLinejoin: 'miter' })} />
       ))}
       {[12, 44].map((x) => (
         <circle key={x} cx={x} cy="12" r="2" fill={`url(#${id}gold)`} stroke="#0d1013" strokeWidth="0.7" />

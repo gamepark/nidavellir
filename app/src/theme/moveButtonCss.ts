@@ -27,13 +27,3 @@ export const moveButtonIconCss = (icon: string) => css`
   height: 1.4em;
   background: url(${icon}) center / contain no-repeat;
 `
-
-/** The decision of the moment */
-export const recruitButtonCss = css`
-  ${plateCss};
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.6em;
-  padding: 0.5em 1.1em;
-  font: bold 1.15em/1.1 ${displayFont};
-`
