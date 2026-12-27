@@ -6,7 +6,7 @@ import { getItemFromContext, ItemContext, Locator, MaterialContext } from '@game
 import { isMoveItemType, Location, MaterialItem, MaterialMove, MaterialRules } from '@gamepark/rules-api'
 import { coinDescription } from '../material/CoinDescription'
 import { cardDescription } from '../material/DwarfCardDescription'
-import { getPlaces, isTavernHidden, stageDepth } from '../locator/TableLayout'
+import { getPlaces, isShown, isTavernHidden, stageDepth } from '../locator/TableLayout'
 
 type Rules = Pick<MaterialRules, 'material' | 'game'>
 
@@ -50,6 +50,15 @@ export const isDealtOutOfSight = (move: MaterialMove, context: ItemContext | Mat
   const { getTavern, getCamp } = getPlaces()
   if (type === LocationType.Tavern) return isTavernHidden(id, context) || !!getTavern(id, context).isSignOnly
   return type === LocationType.Camp && !getCamp(context)?.area
+}
+
+/** The coins another player bids, or takes back in hand, while you do not look at this player. An exchange is shown to everybody */
+export const isCoinOutOfSight = (move: MaterialMove, context: ItemContext | MaterialContext) => {
+  if (!isMoveItemType(MaterialType.Coin)(move)) return false
+  const { location } = context.rules.material(MaterialType.Coin).getItem(move.itemIndex)
+  if (location.player === context.player || isShown(location.player, context)) return false
+  if (move.location.type === LocationType.Hand) return location.type === LocationType.PlayerBoard
+  return context.rules.game.rule?.id === RuleId.Bids && location.type === LocationType.Hand
 }
 
 const getOrigin = (index: number, rules: Rules): LocationType | undefined => rules.material(MaterialType.Card).getItem(index)?.location.type

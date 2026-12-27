@@ -4,7 +4,7 @@ import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { and, isRule, MaterialGameAnimations, MaterialTutorial } from '@gamepark/react-game'
 import { AnimationStep } from '@gamepark/react-client'
 import { isEndPlayerTurn, isMoveItem, isMoveItemType, isSetTutorialStep, isShuffle, isStartPlayerTurn, isStartRule } from '@gamepark/rules-api'
-import { getLanding, isChosenCard, isDealtOutOfSight, isGivenCoin, isGreatGain, showcaseLocator, startLocator } from './showcase'
+import { getLanding, isChosenCard, isCoinOutOfSight, isDealtOutOfSight, isGivenCoin, isGreatGain, showcaseLocator, startLocator } from './showcase'
 import { sharpCss } from './sharpCss'
 
 /** In seconds, before and after the table goes to the next tavern: time to see what the last player took, then to look at the new coins before they turn over */
@@ -50,6 +50,7 @@ nidavellirAnimations.configure(isShuffle).skip()
 
 // While you look at an army on a vertical screen, the taverns and the camp are not there: nothing to watch, and no time to wait
 nidavellirAnimations.configure(isDealtOutOfSight).skip()
+nidavellirAnimations.configure(isCoinOutOfSight).skip()
 
 nidavellirAnimations
   .configure((move) => isMoveItemType(MaterialType.Card)(move) && move.location.type === LocationType.Tavern)
