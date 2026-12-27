@@ -64,8 +64,14 @@ const browseCss = css`
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   width: 124em;
-  height: 66em;
+  height: 72em;
   overflow-y: auto;
+
+  &&& > div {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+  }
 `
 
 const portraitBrowseCss = css`
