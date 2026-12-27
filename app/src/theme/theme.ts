@@ -29,13 +29,6 @@ export const slateCss = css`
   color: ${colors.text};
 `
 
-/** The light on the edges of a cut stone */
-export const bevelCss = css`
-  box-shadow:
-    inset 0.15em 0.15em 0 #ffffff40,
-    inset -0.15em -0.15em 0 #0007;
-`
-
 /** The corners of the screen: as dark as the header */
 const cornerCss = css`
   background: #14171b;
@@ -109,7 +102,7 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
     color: colors.text,
     container: css`
       ${slateCss};
-      ${bevelCss};
+      box-shadow: inset 0 0 0 0.1em #ffffff1f;
       border-radius: 0;
       clip-path: polygon(0 0, 7em 0, 7.7em 1.3em, 8em 0, 100% 0, 100% calc(100% - 3em), calc(100% - 1em) 100%, 0 100%, 0 42%, 1.6em 41.4%, 0 40.6%);
     `,
@@ -130,23 +123,22 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       background: #0b0e1580;
 
       && > button {
-        min-height: 2.6em;
-        padding: 0.3em 1.1em;
+        min-height: 1.9em;
+        padding: 0.2em 0.8em;
         border: 0;
         border-radius: 0;
-        background: #4a5163;
-        color: ${colors.text};
-        ${bevelCss};
+        ${steelCss};
+        font: bold 1.35em/1 ${displayFont};
 
         &:hover:not(:disabled) {
-          background: #5d667a;
+          background: linear-gradient(#3d4650, #242a31);
         }
 
         /* Large enough for a finger, even on a phone held sideways */
         @media (pointer: coarse) {
           min-height: 38px;
           padding: 0.3em 0.7em;
-          font-size: max(0.78em, 14px);
+          font-size: max(1.05em, 18px);
         }
       }
 

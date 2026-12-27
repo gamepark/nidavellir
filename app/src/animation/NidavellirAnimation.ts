@@ -2,7 +2,7 @@ import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { and, isRule, MaterialGameAnimations } from '@gamepark/react-game'
-import { isMoveItem, isMoveItemType, isShuffle } from '@gamepark/rules-api'
+import { isEndPlayerTurn, isMoveItem, isMoveItemType, isShuffle } from '@gamepark/rules-api'
 import { isChosenCard, isGivenCoin, isGreatGain, showcaseLocator, startLocator } from './showcase'
 import { sharpCss } from './sharpCss'
 
@@ -36,6 +36,11 @@ nidavellirAnimations
 nidavellirAnimations
   .configure(and(isRule(RuleId.Bids), isMoveItemType(MaterialType.Coin)))
   .duration(300)
+
+// The table changes when you are done, and when the first tavern opens: your last coin, or the one of the last player, lands before
+nidavellirAnimations
+  .configure(and(isRule(RuleId.Bids), (move, { rules, player }) => isEndPlayerTurn(move) && (move.player === player || rules.game.rule?.players?.length === 1)))
+  .duration(600)
 
 // The two coins of an exchange turn over, one after the other: what matters is what they become
 nidavellirAnimations

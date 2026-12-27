@@ -181,16 +181,19 @@ export const getFullPouchCells = (player: PlayerId | undefined, { rules }: Table
     .getItems()
     .map(({ location }): number => (location.id === PlayerBoardSpace.Pouch1 ? 0 : 1))
 
+/** Until the end of the turn: the last coin has time to land in the pouch before the table changes */
+const isStillBidding = (player: PlayerId | undefined, { rules }: TableContext) => player !== undefined && rules.game.rule?.id === RuleId.Bids && rules.isTurnToPlay(player)
+
 /** Once the three bids are placed, only the two coins of the pouch are left */
 export const isOnlyPouch = (player: PlayerId | undefined, context: TableContext) =>
+  !isStillBidding(player, context) &&
   context.rules.material(MaterialType.Coin).player(player).location(LocationType.Hand).length + getFullPouchCells(player, context).length <= 2
 
 /** Until the bids of the player displayed are placed, their coins are what matters */
 export const isPlacingBids = (context: TableContext) => {
   const { rules } = context
   if (rules.game.rule?.id === RuleId.EnterDwarves) return true
-  const player = getShownPlayer(context)
-  return rules.game.rule?.id === RuleId.Bids && rules.isTurnToPlay(player) && rules.material(MaterialType.Coin).location(LocationType.Hand).player(player).length > 0
+  return isStillBidding(getShownPlayer(context), context)
 }
 
 /** A line of cards per tavern, for 3 players even when there are only 2 */
