@@ -13,16 +13,26 @@ type PanelDialogProps = {
   className?: string
 }
 
+/** Where an element of the table is on the screen when the table is not zoomed */
+const getUnzoomedRect = (element: HTMLElement) => {
+  const { left, top, width, height } = element.getBoundingClientRect()
+  const content = element.closest('.react-transform-component')
+  if (!content) return { left, top, width, height }
+  const { a: zoom, e: x, f: y } = new DOMMatrix(getComputedStyle(content).transform)
+  const origin = content.parentElement!.getBoundingClientRect()
+  return { left: origin.left + (left - origin.left - x) / zoom, top: origin.top + (top - origin.top - y) / zoom, width: width / zoom, height: height / zoom }
+}
+
 /** The same dialog, on a part of the table only, and without a veil: the rest of the table can still be played */
 export const PanelDialog: FC<PropsWithChildren<PanelDialogProps>> = ({ rect, close, className, children }) => {
   const { places } = useTable()
   const place = useRef<HTMLDivElement>(null)
   const [box, setBox] = useState<{ left: number; top: number; width: number; height: number }>()
-  // The table can be zoomed and moved at any time: the panel follows it
+  // It stays where it was placed when the table is zoomed and moved: no window of the game ever zooms
   useEffect(() => {
     let frame = 0
     const follow = () => {
-      const { left, top, width, height } = place.current!.getBoundingClientRect()
+      const { left, top, width, height } = getUnzoomedRect(place.current!)
       setBox((box) => (box && Math.abs(box.left - left) + Math.abs(box.top - top) + Math.abs(box.width - width) + Math.abs(box.height - height) < 0.5 ? box : { left, top, width, height }))
       frame = requestAnimationFrame(follow)
     }
