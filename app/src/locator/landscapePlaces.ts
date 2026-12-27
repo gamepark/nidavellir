@@ -1,3 +1,4 @@
+import { Tavern, taverns } from '@gamepark/nidavellir/material/Tavern'
 import { campSignRatio, cardRatio, getSignOnly, Places, Round, signRatio } from './places'
 import {
   getFullPouchCells,
@@ -104,6 +105,24 @@ const viewButtons = [View.WholeArmy, View.Armies, View.Heroes, View.Treasure, Vi
 /** The deck and the discard, in the bottom right corner */
 const piles = { deck: { x: 159, y: 91.6 }, discard: { x: 170, y: 91.6 }, cardWidth: 8.6 }
 
+/**
+ * The open tavern is always in the middle of the screen, or of the room the camp leaves, and the other two are at its sides.
+ * From a tavern to the next one, two of them change places and the third does not move
+ */
+const getTavernColumn = (tavern: Tavern, open: Tavern | undefined, mainX: number, allWidth: number, isNarrow: boolean) => {
+  if (open === undefined) {
+    const width = (allWidth - 2 * tavernGap) / 3
+    return { x: mainX + (tavern - 1) * (width + tavernGap), width }
+  }
+  const smallWidth = isNarrow ? 14.6 : 20
+  const right = mainX + allWidth - smallWidth - tavernGap
+  const middle = isNarrow ? mainX + allWidth / 2 : trayCenter
+  const openWidth = 2 * (right - middle)
+  if (tavern === open) return { x: right - openWidth, width: openWidth }
+  const isLeft = tavern === taverns.find((other) => other !== open)
+  return { x: isLeft ? right - openWidth - tavernGap - smallWidth : right + tavernGap, width: smallWidth }
+}
+
 export const landscapePlaces: Places = {
   isPortrait: false,
   table,
@@ -123,14 +142,11 @@ export const landscapePlaces: Places = {
     const isNarrow = hasCamp(context)
     const mainX = getMainX(context)
     const allWidth = margin + mainWidth - mainX
-    const smallWidth = isNarrow ? 14.6 : 29.5
-    const widths = [1, 2, 3].map((t) => (open === undefined ? (allWidth - 2 * tavernGap) / 3 : t === open ? allWidth - 2 * (smallWidth + tavernGap) : smallWidth))
-    const x = mainX + widths.slice(0, tavern - 1).reduce((sum, width) => sum + width + tavernGap, 0)
-    const width = widths[tavern - 1]
+    const { x, width } = getTavernColumn(tavern, open, mainX, allWidth, isNarrow)
     const signWidth = closed ? closed.sign : isOpen ? 12.4 : 10.2
     const sign = { x: isOpen ? x : x + (width - signWidth) / 2, y: signY, width: signWidth, height: signWidth * signRatio }
     const openCard = Math.min(seats === 5 ? 15.3 : 19.2, (width - 1.6) / seats - 1.6)
-    const cardWidth = closed ? closed.card : isOpen ? openCard : isNarrow ? 6.5 : seats === 4 ? 10.8 : 8.6
+    const cardWidth = closed ? closed.card : isOpen ? openCard : isNarrow ? 6.5 : 8.6
     const perLine = isOpen ? seats : isBehind ? 2 : seats === 5 || (isNarrow && seats === 4) ? 3 : seats
     const gap = { x: cardWidth + (isOpen ? 1.6 : 1), y: cardWidth * cardRatio + (isBehind ? 1 : 0.8) }
     const top = sign.y + sign.height + (closed ? closed.top : 2.6)
