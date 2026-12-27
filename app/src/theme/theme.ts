@@ -88,6 +88,13 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       border-radius: 50%;
       background: linear-gradient(#4a545f, #14181d) padding-box, linear-gradient(135deg, #ffe3a0, #c08f3a) border-box;
     `,
+    dismissButton: css`
+      background: linear-gradient(#4a545f, #14181d);
+      color: #ffe08a;
+      box-shadow:
+        0 0 0 0.08em #c08f3a,
+        0 0.15em 0.35em #000a;
+    `,
     chatBar: css`
       ${steelCss};
     `
