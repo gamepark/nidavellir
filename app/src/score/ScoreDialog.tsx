@@ -11,6 +11,7 @@ import { useChangeView, useTable } from '../table/useTable'
 import { colors, displayFont } from '../theme/theme'
 import { ClassCards } from './ClassCards'
 import { getCalculation } from './getCalculation'
+import { linkCss } from './linkCss'
 import { ScoreLabel } from './ScoreLabel'
 
 /** Where the points of a player come from, with the calculation of each class */
@@ -153,14 +154,4 @@ const portraitCss = css`
   td {
     padding-left: 0.6em;
   }
-`
-
-const linkCss = css`
-  width: 100%;
-  padding: 0.7em;
-  border: 0;
-  background: #0b0e1599;
-  color: ${colors.gold};
-  font: bold 1.2em/1 ${displayFont};
-  cursor: pointer;
 `
