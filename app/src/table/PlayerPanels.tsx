@@ -2,7 +2,7 @@ import { css } from '@emotion/react'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import { Avatar, PlayerTimer, usePlayerName } from '@gamepark/react-game'
 import { FC } from 'react'
-import { getMe, getOpenView, getShownPlayer, isArmyAsked, isTreasureBeside, isWholeArmy, View } from '../locator/TableLayout'
+import { getMe, getOpenView, getShownPlayer, isArmyAsked, isWholeArmy, View } from '../locator/TableLayout'
 import { colors, displayFont, steelCss } from '../theme/theme'
 import { fitName } from './fitName'
 import { placeCss } from './placeCss'
@@ -10,9 +10,7 @@ import { useChangeView, useTable } from './useTable'
 
 /** Each player: their avatar, their gem, their name, their points and their time. A click shows their army, whole if you were already looking at a whole one */
 export const PlayerPanels: FC = () => {
-  const { rules, context, places } = useTable()
-  // On a wide screen, the treasure takes their place
-  if (!places.isPortrait && isTreasureBeside(context)) return null
+  const { rules } = useTable()
   return (
     <>
       {rules.players.map((player) => (

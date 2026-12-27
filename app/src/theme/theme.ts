@@ -17,22 +17,10 @@ export const slateCss = css`
   color: ${colors.text};
 `
 
-/** The buttons in the corners of the screen: round, inside the header */
+/** The buttons in the corners of the screen: only the corner on the side of the table is round, as the framework does */
 const cornerCss = css`
-  margin: 0.25em;
-  width: 2em;
-  height: 2em;
-  padding: 0;
-  border-radius: 50%;
   background: #353d4c;
-  box-shadow: 0 0.06em 0.15em #0009;
-
-  /* A finger can also touch around */
-  &::before {
-    content: '';
-    position: absolute;
-    inset: -0.25em;
-  }
+  box-shadow: none;
 `
 
 export const theme: ComponentProps<typeof GameProvider>['theme'] = {
@@ -58,9 +46,6 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
     mainButton: cornerCss,
     popButton: css`
       ${cornerCss};
-      margin: 0.35em;
-      width: 1.8em;
-      height: 1.8em;
       color: ${colors.text};
     `
   },

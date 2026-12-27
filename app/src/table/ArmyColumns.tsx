@@ -6,7 +6,7 @@ import Army from '@gamepark/nidavellir/rules/helpers/Army'
 import { Score } from '@gamepark/nidavellir/rules/helpers/Score'
 import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { armyColumns, getColumnRect, getGradesHeight, getPennantHeight, getShownPlayer, getWholeArmyButton, pennantPoint, View } from '../locator/TableLayout'
+import { armyColumns, getColumnRect, getGradesHeight, getPennantHeight, getShownPlayer, getWholeArmyButton, isTreasureBeside, pennantPoint, View } from '../locator/TableLayout'
 import { armyClasses } from '../score/armyClasses'
 import { ScoreDialog } from '../score/ScoreDialog'
 import { displayFont, steelCss } from '../theme/theme'
@@ -34,11 +34,14 @@ export const ArmyColumns: FC = () => {
   const first = getColumnRect(armyColumns[0], context)
   const last = getColumnRect(dwarfTypes[dwarfTypes.length - 1], context)
   const width = last.x + last.width - first.x
-  const button = getWholeArmyButton(context)
+  // On a wide screen, the treasure lies over the column of the heroes: nothing under it can take its clicks
+  const isUnderTreasure = !places.isPortrait && isTreasureBeside(context)
+  const columns = isUnderTreasure ? dwarfTypes : armyColumns
+  const button = !isUnderTreasure && getWholeArmyButton(context)
   const lineY = first.y + getGradesHeight(DwarfType.Blacksmith, lines, context)
   return (
     <>
-      {armyColumns.map((type) => (
+      {columns.map((type) => (
         <div
           key={type}
           css={[

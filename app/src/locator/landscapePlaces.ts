@@ -1,5 +1,5 @@
 import { cardRatio, center, getSignOnly, Places, Round, signRatio } from './places'
-import { getFullPouchCells, getOpenTavern, getSeat, getSeats, getShownPlayer, isBiddingFromArmy, isOnlyPouch, isPlacingBids, isTreasureBeside, isWholeArmy, TableContext, View } from './tableState'
+import { getFullPouchCells, getOpenTavern, getSeat, getSeats, getShownPlayer, isBiddingFromArmy, isOnlyPouch, isPlacingBids, isWholeArmy, TableContext, View } from './tableState'
 
 /** The table is the whole screen in 16/9: 1em is 1% of its height, and the header takes the first 7em */
 const table = { xMin: 0, xMax: 177.8, yMin: 7, yMax: 100 }
@@ -66,9 +66,6 @@ const viewButtons = [View.Heroes, View.Treasure, View.Distinctions]
 
 /** The deck and the discard, in the bottom right corner */
 const piles = { deck: { x: 159, y: 91.6 }, discard: { x: 170, y: 91.6 }, cardWidth: 8.6 }
-
-/** The treasure takes the place of the panels of the players, and the buttons are always under it */
-const besideBottom = 9.3 + 5 * 9.1
 
 export const landscapePlaces: Places = {
   isPortrait: false,
@@ -159,9 +156,9 @@ export const landscapePlaces: Places = {
 
   gem: { x: 7, y: -2.2, scale: 0.52 },
 
-  getViewButton: (view, context) => ({
+  getViewButton: (view, { rules }) => ({
     x: panels.x,
-    y: (isTreasureBeside(context) ? besideBottom : panels.y + context.rules.players.length * (panels.height + panels.gap)) + 1.3 + viewButtons.indexOf(view) * 6,
+    y: panels.y + rules.players.length * (panels.height + panels.gap) + 1.3 + viewButtons.indexOf(view) * 6,
     width: panels.width,
     height: 5.1
   }),
@@ -184,12 +181,13 @@ export const landscapePlaces: Places = {
     },
     getTreasure(choices) {
       if (!choices) {
-        const slab = { x: panels.x - 0.6, y: 8.4, width: panels.width + 1.2, height: besideBottom - 8.4 }
+        // Over the heroes of the army, under the taverns
+        const slab = { x: margin + mainWidth - 23.6, y: 61.4, width: 23.6, height: 37.8 }
         return {
           slab,
           choices: { ...slab, perLine: 1 },
           title: slab.y,
-          grid: { x: slab.x + 4.5, y: slab.y + 8.7, size: 5.3, perLine: 3, gap: { x: 7.6, y: 5.6 } },
+          grid: { x: slab.x + 3.4, y: slab.y + 9, size: 4.7, perLine: 4, gap: { x: 5.6, y: 5.1 } },
           isBeside: true
         }
       }
