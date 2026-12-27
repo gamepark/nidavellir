@@ -46,7 +46,7 @@ const belowCoins = place({ x: 5, y: 38 }, 45)
 const onHeroes = place({ x: -16, y: 27 }, 26)
 const besideAral = place({ x: -30, y: 30 }, 15, 50)
 /** Above the distinctions */
-const aboveDialog = place({ x: 0, y: -38 }, -41)
+const aboveDialog = place({ x: 0, y: -38 }, -44)
 
 /** The popups are placed over the whole table: it must not zoom on what a step shows. The table stops at its smallest scale */
 const keepWholeTable = (step: TutorialStep): TutorialStep => {
