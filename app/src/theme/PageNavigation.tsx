@@ -45,7 +45,7 @@ const barCss = css`
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 0.6em;
-  padding: 0.6em 0.8em;
+  padding: max(0.6em, 9px) 0.8em;
   border-top: 1px solid #ffffff26;
   background: #0b0e1580;
   font-size: 2.2em;
@@ -57,8 +57,8 @@ const buttonCss = css`
   display: flex;
   align-items: center;
   gap: 0.4em;
-  min-height: 1.8em;
-  padding: 0.2em 0.7em;
+  /* Always the same room around the text, whatever its size */
+  padding: 0.35em 0.7em;
   border: 0;
   font: bold 1.15em/1 ${displayFont};
   white-space: nowrap;
@@ -77,11 +77,13 @@ const buttonCss = css`
     cursor: default;
   }
 
-  /* Large enough for a finger, even on a phone held sideways */
-  @media (pointer: coarse) {
-    min-width: 44px;
-    min-height: 38px;
-    justify-content: center;
+  /* A finger can touch all the height of the bar, although the button follows the text */
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -9px;
   }
 
   /* The words of some languages do not fit in a narrow dialog: the arrows are enough */

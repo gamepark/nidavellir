@@ -82,7 +82,7 @@ const browseCss = css`
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   width: 124em;
-  height: min(78em, 90dvh - 52px);
+  height: min(78em, 90dvh - 50px);
   overflow-y: auto;
 
   &&& > div {
