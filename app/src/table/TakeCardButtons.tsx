@@ -68,10 +68,9 @@ const getButton = ({ type, id, x = 0 }: Location, context: TableContext): Rect |
 
 /** Not the usual choice: it uses the power of Frigg */
 const replaceCss = css`
-  background: linear-gradient(#cfe3f5, #7fa6c8);
-
-  &:hover,
-  &:focus-visible {
-    background: linear-gradient(#e3f0fb, #94b9d9);
+  > span,
+  > span:hover {
+    color: #cfe8ff;
+    filter: hue-rotate(165deg) saturate(0.7);
   }
 `

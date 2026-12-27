@@ -1,5 +1,5 @@
 import { css } from '@emotion/react'
-import { colors, displayFont, steelCss } from '../theme/theme'
+import { colors, displayFont, plateCss, steelCss } from '../theme/theme'
 
 /**
  * 1em is 1% of the height of the screen, or of the table for a panel: on a phone held sideways, a text must not follow it that far.
@@ -30,29 +30,18 @@ export const smallTitleCss = css`
 /** The decision of the moment */
 export const goldButtonCss = css`
   && {
+    ${plateCss};
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.4em;
     min-height: 2.3em;
-    padding: 0.3em 1em;
-    border: 0;
-    border-radius: 0.2em;
-    background: linear-gradient(#ffd982, #e2a42c);
-    box-shadow: 0 0.1em 0.3em #000a;
-    color: #1d1506;
+    padding: 0.3em 1.1em;
     font: bold max(calc(2.8em * var(--text, 1)), 14px) / 1.1 ${displayFont};
-    cursor: pointer;
-
-    &:hover:not(:disabled),
-    &:focus-visible {
-      background: linear-gradient(#ffe6a8, #f0b532);
-      color: #1d1506;
-    }
 
     &:disabled {
-      opacity: 0.45;
-      filter: grayscale(0.7);
+      opacity: 0.5;
+      filter: grayscale(0.8);
       cursor: default;
     }
   }
