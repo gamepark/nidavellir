@@ -16,7 +16,7 @@ import {
   getRoomAboveArmy,
   isArmyAsked,
   plate,
-  isBiddingFromArmy,
+  hasArmySigns,
   isCampOpen,
   isOverTavernsAsked,
   isWholeArmy,
@@ -129,7 +129,7 @@ export const getPortraitPlaces = (height: number): Places => {
 
   const armyCoinsY = mainTop + 6 + 4.2
 
-  // Bidding from your army: the three signs below the coins
+  // The three signs, with the bids, below the coins of the pouch
   const armySign = 14
   const armySignsY = armyCoinsY + 5.6
 
@@ -262,7 +262,7 @@ export const getPortraitPlaces = (height: number): Places => {
       case Mode.Coins:
         return { ...army, y: room + coinsRow + 8.4 }
       case Mode.Army:
-        return { ...army, y: room + (isBiddingFromArmy(context) ? armySignsY + armySign * signRatio + 1.4 : armyCoinsY + 5.4) }
+        return { ...army, y: room + (hasArmySigns(context) ? armySignsY + armySign * signRatio + 1.4 : armyCoinsY + 5.4) }
     }
   }
 
@@ -273,7 +273,7 @@ export const getPortraitPlaces = (height: number): Places => {
     getTavern(tavern, context) {
       const mode = getMode(context)
       if (mode === Mode.Coins) return getCoinSign(tavern)
-      if (mode === Mode.Army && isBiddingFromArmy(context)) return getSignOnly({ x: portraitWidth / 2 + (tavern - 2) * 18.4 - armySign / 2, y: armySignsY, width: armySign, height: armySign * signRatio })
+      if (mode === Mode.Army && hasArmySigns(context)) return getSignOnly({ x: portraitWidth / 2 + (tavern - 2) * 18.4 - armySign / 2, y: armySignsY, width: armySign, height: armySign * signRatio })
       const open = mode === Mode.Choice ? getOpenTavern(context) : undefined
       if (open === tavern) return getOpen(context)
       if (open !== undefined) return getWaiting(tavern, open, context)

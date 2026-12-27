@@ -10,7 +10,7 @@ import { armyClasses } from '../score/armyClasses'
 import { colors, displayFont, steelCss } from '../theme/theme'
 import { fitName } from './fitName'
 import { placeCss } from './placeCss'
-import { useChangeView, useTable } from './useTable'
+import { useChangeView, useCloseView, useTable } from './useTable'
 
 /** Each player: their avatar, their gem, their name, their points, their time and their ranks in each class. A click shows their army, whole if you were already looking at a whole one */
 export const PlayerPanels: FC = () => {
@@ -27,6 +27,7 @@ export const PlayerPanels: FC = () => {
 const Panel: FC<{ player: PlayerId }> = ({ player }) => {
   const { rules, context, places } = useTable()
   const changeView = useChangeView()
+  const closeView = useCloseView()
   const name = usePlayerName(player)
   const me = getMe(context)
   const { isPortrait } = places
@@ -37,7 +38,7 @@ const Panel: FC<{ player: PlayerId }> = ({ player }) => {
     <button
       css={[placeCss(rect), steelCss, panelCss, isPortrait && portraitPanelCss, shown && shownCss, rules.isTurnToPlay(player) && activeCss]}
       aria-pressed={shown}
-      onClick={() => changeView(shown ? me : isWholeArmy(context) ? View.WholeArmy + player : player === me ? View.MyArmy : player)}
+      onClick={() => shown ? closeView() : changeView(isWholeArmy(context) ? View.WholeArmy + player : player === me ? View.MyArmy : player)}
     >
       <Avatar playerId={player} css={[avatarCss, isPortrait && portraitAvatarCss]} speechBubble={!isPortrait} />
       <span css={nameCss} style={{ fontSize: `${isPortrait ? fitName(name, rect.width - 1, 1.9) : fitName(name, 13.5, 2.3)}em` }}>

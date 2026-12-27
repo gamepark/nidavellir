@@ -44,7 +44,7 @@ export class PlayerBoardSpaceLocator extends PlacedLocator {
     if (isTavern(id)) {
       const inQueue = getOpenTavern(context) === id && getQueueCoinPosition(player!, context)
       if (inQueue) return { ...inQueue, scale: getPlaces().queueCoin.size / coinDescription.diameter }
-      if (player === getMe(context) && !isTavernHidden(id, context)) {
+      if (isShown(player, context) && !isTavernHidden(id, context)) {
         const { x, y, size } = getSignCoin(id, context)
         return { x, y, scale: size / coinDescription.diameter }
       }
@@ -59,6 +59,6 @@ export class PlayerBoardSpaceLocator extends PlacedLocator {
     const { id, player } = item.location
     if (context.type === MaterialType.Gem) return false
     if (!isTavern(id)) return !isShown(player, context) || !getPlaces().hasCoins(context)
-    return isTavernHidden(id, context) || ((getOpenTavern(context) !== id || !getQueueCoinPosition(player!, context)) && player !== getMe(context))
+    return isTavernHidden(id, context) || ((getOpenTavern(context) !== id || !getQueueCoinPosition(player!, context)) && !isShown(player, context))
   }
 }

@@ -9,7 +9,7 @@ import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { CSSProperties, FC } from 'react'
 import canvas from '../images/table/canvas.jpg'
 import wood from '../images/table/wood.jpg'
-import { getMe, getNextBid, getOpenTavern, getQueue, getSelectedCoin, getSignCoin, getShownPlayer, isBidding, isOverTavernsAsked, isRevealing, isTavernHidden } from '../locator/TableLayout'
+import { getMe, getNextBid, getOpenTavern, getQueue, getSelectedCoin, getSignCoin, getShownPlayer, isBidding, isOverTavernsAsked, isRevealing, isShown, isTavernHidden } from '../locator/TableLayout'
 import { useTranslation } from 'react-i18next'
 import { colors, displayFont, steelCss } from '../theme/theme'
 import { fitName } from './fitName'
@@ -27,7 +27,8 @@ export const Taverns: FC = () => {
   const isTarget = (tavern: Tavern) =>
     (isSelecting || !rules.material(MaterialType.Coin).location(LocationType.PlayerBoard).player(player).locationId(tavern).length) &&
     (!rules.game.tutorial || moves.some(({ location }) => location.id === tavern))
-  const targets = open === undefined && getNextBid(context) !== undefined ? taverns.filter(isTarget) : []
+  // The signs hold the coins of the player displayed
+  const targets = open === undefined && isShown(player, context) && getNextBid(context) !== undefined ? taverns.filter(isTarget) : []
   const isCurrent = (tavern: Tavern) => tavern === open || targets.includes(tavern)
   // Until the first tavern opens, the three tables are there, and lit on a wide screen: the gold rings say where to bid
   const isLit = open === undefined && isBidding(context)

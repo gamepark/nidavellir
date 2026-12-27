@@ -12,12 +12,12 @@ import { useTable } from './useTable'
 
 /** The next tavern opens: its sign and its name pass in the middle of the screen, before the coins are revealed */
 export const TavernAnnouncement: FC = () => {
-  const { context } = useTable()
+  const { context, places } = useTable()
   const open = getOpenTavern(context)
   // Nothing to announce when the page is loaded in the middle of a round
   const [last, setLast] = useState({ tavern: open, isShown: false })
   if (last.tavern !== open) setLast({ tavern: open, isShown: open !== undefined })
-  if (!last.isShown || open === undefined || last.tavern !== open || isTavernHidden(open, context)) return null
+  if (!last.isShown || open === undefined || last.tavern !== open || isTavernHidden(open, context) || places.getTavern(open, context).isSignOnly) return null
   return <Announcement key={open} tavern={open} close={() => setLast({ tavern: open, isShown: false })} />
 }
 

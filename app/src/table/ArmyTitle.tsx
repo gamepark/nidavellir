@@ -3,18 +3,18 @@ import { usePlay, usePlayerName } from '@gamepark/react-game'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal, openModal } from '../locator/Modal'
-import { getMe, getShownPlayer, isArmyAsked } from '../locator/TableLayout'
+import { getShownPlayer, isArmyAsked } from '../locator/TableLayout'
 import { displayFont, steelCss } from '../theme/theme'
 import { fitName } from './fitName'
 import { placeCss } from './placeCss'
 import { swipeCss, useArmySwipe } from './useArmySwipe'
-import { useChangeView, useTable } from './useTable'
+import { useCloseArmy, useTable } from './useTable'
 
 /** An army takes the place of the taverns, always on a vertical screen, or to see it whole: whose it is, and the way back */
 export const ArmyTitle: FC = () => {
   const { t } = useTranslation()
   const { player, context, places } = useTable()
-  const changeView = useChangeView()
+  const closeArmy = useCloseArmy()
   const play = usePlay()
   const swipe = useArmySwipe()
   const shown = getShownPlayer(context)
@@ -31,7 +31,7 @@ export const ArmyTitle: FC = () => {
         </button>
       )}
       {isArmyAsked(context) && (
-        <button aria-label={t('view.close')} onClick={() => changeView(getMe(context))}>
+        <button aria-label={t('view.close')} onClick={closeArmy}>
           ×
         </button>
       )}

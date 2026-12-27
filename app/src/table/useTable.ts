@@ -2,7 +2,7 @@ import { NidavellirRules } from '@gamepark/nidavellir/NidavellirRules'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import { getGameView, usePlay, usePlayerId, useRules, useScreen } from '@gamepark/react-game'
 import { MaterialMoveBuilder } from '@gamepark/rules-api'
-import { getMe, getNeededView, getPlaces, View } from '../locator/TableLayout'
+import { getMe, getNeededView, getPlaces, getShownPlayer, isWholeArmy, View } from '../locator/TableLayout'
 
 /** What the elements around the pieces need: the game, and the places for the screen as it is held now */
 export const useTable = () => {
@@ -24,6 +24,15 @@ export const useCloseView = () => {
   const { context } = useTable()
   const changeView = useChangeView()
   return () => changeView(getNeededView(context) === undefined ? getMe(context) : View.MyArmy)
+}
+
+/** From the army of someone else, or a whole one, back to yours: what the game asks for does not open. From yours, the table follows the game again */
+export const useCloseArmy = () => {
+  const { context } = useTable()
+  const changeView = useChangeView()
+  const closeView = useCloseView()
+  const me = getMe(context)
+  return () => (isWholeArmy(context) || getShownPlayer(context) !== me ? closeView() : changeView(me))
 }
 
 /** Closes the window someone opened to look at something, or the sheet of a piece */

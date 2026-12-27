@@ -63,7 +63,7 @@ const getPlateWidth = (isCamp: boolean) => (getPlaces().isPortrait ? (isCamp ? 5
 const getButton = ({ type, id, x = 0 }: Location, context: TableContext): Rect | undefined => {
   const places = getPlaces()
   const isCamp = type === LocationType.Camp
-  if (!isCamp && isTavernHidden(id, context)) return
+  if (!isCamp && (isTavernHidden(id, context) || places.getTavern(id, context).isSignOnly)) return
   const position = isCamp ? getCampCardPosition(x, context) : getTavernCardPosition(id, x, context)
   const cardWidth = isCamp ? places.getCamp(context)?.cardWidth : places.getTavern(id, context).cardWidth
   if (!position || !cardWidth) return

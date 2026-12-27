@@ -1,7 +1,7 @@
 import { css } from '@emotion/react'
 import { MouseEvent, PointerEvent, useRef } from 'react'
-import { getMe, getShownPlayer, getWholeArmyButton, isArmyAsked, View } from '../locator/TableLayout'
-import { useChangeView, useTable } from './useTable'
+import { getShownPlayer, getWholeArmyButton, isArmyAsked, View } from '../locator/TableLayout'
+import { useChangeView, useCloseArmy, useTable } from './useTable'
 
 /** In pixels: less than that is a touch */
 const minDistance = 24
@@ -10,10 +10,11 @@ const minDistance = 24
 export const useArmySwipe = () => {
   const { context, places } = useTable()
   const changeView = useChangeView()
+  const closeArmy = useCloseArmy()
   const hasSwiped = useRef(false)
 
   const swipe = (isUp: boolean) => {
-    if (!isUp) return isArmyAsked(context) && changeView(getMe(context))
+    if (!isUp) return isArmyAsked(context) && closeArmy()
     if (places.getArmy(context).isFolded) changeView(View.MyArmy)
     else if (!isArmyAsked(context) || getWholeArmyButton(context)) changeView(View.WholeArmy + getShownPlayer(context))
   }

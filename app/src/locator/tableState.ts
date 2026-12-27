@@ -288,6 +288,7 @@ export const countCoinChoices = (context: TableContext) => {
   return count > 2 ? (count * (count - 1)) / 2 : 0
 }
 
+const isTavern = (space?: PlayerBoardSpace) => space !== undefined && !isPouch(space)
 const isPouch = (space?: PlayerBoardSpace) => space === PlayerBoardSpace.Pouch1 || space === PlayerBoardSpace.Pouch2
 
 /** The places of the pouch that hold a coin: 0 and 1 */
@@ -308,8 +309,12 @@ export const isOnlyPouch = (player: PlayerId | undefined, context: TableContext)
   !isStillBidding(player, context) &&
   context.rules.material(MaterialType.Coin).player(player).location(LocationType.Hand).length + getFullPouchCells(player, context).length <= 2
 
-/** You can also bid while you look at your army: the signs of the taverns are above it */
-export const isBiddingFromArmy = (context: TableContext) => isStillBidding(context.player, context) && isShown(context.player, context) && isArmyAsked(context)
+/** With an army, the signs of the taverns hold the bids of its player: all their coins are in sight. You can also bid from there */
+export const hasArmySigns = (context: TableContext) => {
+  if (!isArmyAsked(context)) return false
+  const player = getShownPlayer(context)
+  return isStillBidding(player, context) || context.rules.material(MaterialType.Coin).location(LocationType.PlayerBoard).player(player).locationId(isTavern).length > 0
+}
 
 /** Until the bids of the player displayed are placed, their coins are what matters */
 export const isPlacingBids = (context: TableContext) => {
