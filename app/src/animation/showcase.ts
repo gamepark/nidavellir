@@ -3,7 +3,7 @@ import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { getItemFromContext, ItemContext, Locator } from '@gamepark/react-game'
-import { isMoveItemType, MaterialItem, MaterialMove, MaterialRules } from '@gamepark/rules-api'
+import { isMoveItemType, Location, MaterialItem, MaterialMove, MaterialRules } from '@gamepark/rules-api'
 import { coinDescription } from '../material/CoinDescription'
 import { cardDescription } from '../material/DwarfCardDescription'
 import { getPlaces, stageDepth } from '../locator/TableLayout'
@@ -45,6 +45,25 @@ export const isChosenCard = (move: MaterialMove, rules: Rules) => {
 
 const getOrigin = (index: number, rules: Rules): LocationType | undefined => rules.material(MaterialType.Card).getItem(index)?.location.type
 
+/** A coin that is exchanged never turns over on its way, even when it was hidden or will be */
+const faceUp = (transforms: string[]) => transforms.filter((transform) => !transform.startsWith('rotateY'))
+
+/** Where the new coin of another player arrives. It is hidden once it is there */
+class LandingLocator extends Locator<PlayerId, MaterialType, LocationType> {
+  constructor(private target: Partial<Location<PlayerId, LocationType>>) {
+    super()
+  }
+
+  placeItem(_item: MaterialItem<PlayerId, LocationType>, context: ItemContext<PlayerId, MaterialType, LocationType>) {
+    const item = getItemFromContext(context)
+    const [, ...transforms] = context.material[context.type]!.getItemTransform({ ...item, location: this.target as Location<PlayerId, LocationType> }, context)
+    return faceUp(transforms)
+  }
+}
+
+export const getLanding = (move: MaterialMove, player?: PlayerId) =>
+  isMoveItemType(MaterialType.Coin)(move) && move.location.player !== player ? [{ at: 1, locator: new LandingLocator(move.location) }] : []
+
 /** Where the card is before it goes. The one you choose in a dialog comes from there, in the middle of the screen */
 class StartLocator extends Locator<PlayerId, MaterialType, LocationType> {
   placeItem(_item: MaterialItem<PlayerId, LocationType>, context: ItemContext<PlayerId, MaterialType, LocationType>) {
@@ -53,7 +72,7 @@ class StartLocator extends Locator<PlayerId, MaterialType, LocationType> {
       return showcaseLocator.placeItem(item, context)
     }
     const [, ...transforms] = context.material[context.type]!.getItemTransform(item, context)
-    return transforms
+    return context.type === MaterialType.Coin ? faceUp(transforms) : transforms
   }
 }
 

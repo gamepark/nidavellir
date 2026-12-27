@@ -1,3 +1,5 @@
+import { LocationType } from '@gamepark/nidavellir/material/LocationType'
+import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { DwarfType, dwarfTypes } from '@gamepark/nidavellir/cards/DwarfType'
 import { PlayerBoardSpace } from '@gamepark/nidavellir/material/PlayerBoardSpace'
 import { Tavern } from '@gamepark/nidavellir/material/Tavern'
@@ -104,8 +106,12 @@ export const getGradesHeight = (type: DwarfType, count: number, context: TableCo
 export const getWholeArmyButton = (context: TableContext): Rect | undefined => {
   const { isPortrait, getArmy } = getPlaces()
   const { y, bottom, isFolded } = getArmy(context)
+  if (isFolded || isWholeArmy(context)) return
   const longest = getLongestColumn(context)
-  if (isFolded || isWholeArmy(context) || !longest) return
+  // The heroes and what comes with the expansions count too, even without a single dwarf
+  const player = getShownPlayer(context)
+  const hasCommand = [MaterialType.Card, MaterialType.Distinction].some((type) => context.rules.material(type).location(LocationType.CommandZone).player(player).length > 0)
+  if (!longest && !hasCommand) return
   const neutral = getColumnRect(DwarfType.Neutral, context)
   if (!isPortrait) return { x: neutral.x + neutral.width - 28, y: y - 3.7, width: 28, height: 3.7 }
   if (y + getGradesHeight(DwarfType.Blacksmith, longest, context) <= bottom) return

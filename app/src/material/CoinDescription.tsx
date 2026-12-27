@@ -1,3 +1,4 @@
+import { css } from '@emotion/react'
 import { Coin } from '@gamepark/nidavellir/material/Coin'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
@@ -86,6 +87,11 @@ export class CoinDescription extends RoundTokenDescription {
     return [{ type: LocationType.Coin, parent: index }]
   }
 
+  /** During an exchange, the coins are shown and hidden again at once */
+  getItemExtraCss(item: MaterialItem, context: ItemContext) {
+    return [super.getItemExtraCss(item, context), context.rules.game.rule?.id === RuleId.TradeCoin && stillCss]
+  }
+
   isFlippedOnTable(item: MaterialItem, context: ItemContext) {
     if (this.isFlipped(item, context)) return true
     const { rules, player } = context
@@ -95,6 +101,10 @@ export class CoinDescription extends RoundTokenDescription {
     return item.location.type === LocationType.PlayerBoard && !item.location.rotation && !isTransform && item.location.player !== player
   }
 }
+
+const stillCss = css`
+  transition: none !important;
+`
 
 /** Every tavern has its coin */
 const isOnlyPouchLeft = (context: ItemContext) => (getNextBid(context) ?? 0) > PlayerBoardSpace.ShiningHorse

@@ -85,11 +85,11 @@ const getCoinCell = (cell: number, context: TableContext): Round => ({
   size: handCoinSize
 })
 
-const getTrayCenter = (context: TableContext) => (getMainX(context) + margin + mainWidth) / 2
+const trayCenter = (table.xMin + table.xMax) / 2
 
-/** On the tray, between the taverns and the army */
-const getTrayCoin = (index: number, count: number, { tray, coin }: (typeof bids)[3], context: TableContext): Round => ({
-  x: getTrayCenter(context) + (index - (count - 1) / 2) * (coin + 2.6),
+/** On the tray, between the taverns and the army, always in the middle of the screen */
+const getTrayCoin = (index: number, count: number, { tray, coin }: (typeof bids)[3]): Round => ({
+  x: trayCenter + (index - (count - 1) / 2) * (coin + 2.6),
   y: tray.y + tray.height / 2,
   size: coin
 })
@@ -189,7 +189,7 @@ export const landscapePlaces: Places = {
 
   getHandCoin(index, count, player, context) {
     const bid = getBids(context)
-    if (bid) return getTrayCoin(index, count, bid, context)
+    if (bid) return getTrayCoin(index, count, bid)
     const pouch = getFullPouchCells(player, context)
     if (isOnlyPouch(player, context)) return getOnlyPouchCoin([0, 1].filter((cell) => !pouch.includes(cell))[index] ?? 1, context)
     const cells = [0, 1, 2, 3, 4, 5].filter((cell) => !pouch.includes(cell - 4))
@@ -202,7 +202,7 @@ export const landscapePlaces: Places = {
     const bid = getBids(context)
     if (!bid) return
     const width = 5 * (bid.coin + 2.6) + 4
-    return { x: getTrayCenter(context) - width / 2, y: bid.tray.y, width, height: bid.tray.height }
+    return { x: trayCenter - width / 2, y: bid.tray.y, width, height: bid.tray.height }
   },
 
   getPouchLabel: (context) => ({
@@ -244,13 +244,13 @@ export const landscapePlaces: Places = {
       const width = 102
       const height = open === undefined ? Math.min(24.4, area.height + 2.5) : 24.4
       const y = open === undefined ? area.y + Math.max(0, area.height - height) / 2 : area.y - 0.6
-      return { x: Math.min(getTrayCenter(context), margin + mainWidth - width / 2) - width / 2, y, width, height }
+      return { x: Math.min(trayCenter, margin + mainWidth - width / 2) - width / 2, y, width, height }
     },
 
     getUnderTaverns(context) {
       const { tray, army } = getClosed(context)
       const width = 106
-      return { x: getTrayCenter(context) - width / 2, y: tray.y - 0.4, width, height: army - tray.y - 0.4 }
+      return { x: trayCenter - width / 2, y: tray.y - 0.4, width, height: army - tray.y - 0.4 }
     },
 
     getOverTaverns: (context) => ({ x: margin, y: 8.4, width: mainWidth, height: getArmyTop(context) - 9.6 })

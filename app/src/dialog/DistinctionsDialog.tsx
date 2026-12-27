@@ -1,18 +1,19 @@
 import { css } from '@emotion/react'
 import { Distinctions } from '@gamepark/nidavellir/cards/Distinctions'
 import { Distinction, distinctions } from '@gamepark/nidavellir/material/Distinction'
+import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import { usePlayerName } from '@gamepark/react-game'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import crown from '../images/table/crown.jpg'
 import { getMe } from '../locator/TableLayout'
-import { distinctionDescription } from '../material/DistinctionCardDescription'
 import { armyClasses } from '../score/armyClasses'
 import { useTable } from '../table/useTable'
 import { displayFont } from '../theme/theme'
 import { smallTitleCss, textCss } from './dialogCss'
 import { GameDialog } from './GameDialog'
+import { Piece } from './Piece'
 import { DistinctionWinner, useDistinction } from './useDistinction'
 import { useDialogSize } from './useDialogSize'
 
@@ -39,7 +40,7 @@ const Plaque: FC<{ distinction: Distinction }> = ({ distinction }) => {
   const cardWidth = isPortrait ? Math.min(11, (height - 34) / 5 / 1.52) : Math.min(21, (width - 24) / 5, (height - 50) / 1.48)
   return (
     <section css={[plaqueCss, isPortrait && lineCss, winner !== undefined && wonCss]}>
-      <img src={distinctionDescription.images[distinction]} alt="" style={{ width: `${cardWidth}em` }} />
+      <Piece type={MaterialType.Distinction} itemId={distinction} width={cardWidth} />
       <div>
         <h3 css={smallTitleCss}>
           <img src={armyClasses[Distinctions[distinction].majorityOf].icon} alt="" css={iconCss} />
@@ -92,13 +93,7 @@ const plaqueCss = css`
   background: #0f1218b0;
   text-align: center;
 
-  > img {
-    flex: none;
-    border-radius: 5% / 3.4%;
-    box-shadow: 0 0.3em 0.8em #000a;
-  }
-
-  > div {
+  > div:last-child {
     display: grid;
     gap: 0.7em;
   }

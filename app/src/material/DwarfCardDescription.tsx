@@ -10,6 +10,8 @@ import { sharpCss } from '../animation/sharpCss'
 import { getOpenTavern, getPlaces, getSwappedCard, View } from '../locator/TableLayout'
 import { goldCss } from '../theme/goldCss'
 import { expansionBacks, expansionImages } from './expansionImages'
+import { getCaptured } from './captured'
+import { CardHelpDisplay } from './rules/CardHelpDisplay'
 import { DwarfCardHelp } from './rules/DwarfCardHelp'
 import Blacksmith1 from '../images/cards/age-card/blacksmith/Blacksmith1.jpg'
 import Blacksmith2 from '../images/cards/age-card/blacksmith/Blacksmith2.jpg'
@@ -87,6 +89,13 @@ export class DwarfCardDescription extends CardDescription {
   width = 5.4
   height = 8
   borderRadius = 0.3
+
+  helpDisplay = CardHelpDisplay
+
+  /** A giant leaves some room for the card under him */
+  getHelpDisplayExtraCss(_item: MaterialItem, { rules, index }: ItemContext) {
+    return getCaptured(index, rules) && (getPlaces().isPortrait ? smallerCss : besideCss)
+  }
 
   backImages = {
     [CardDeck.Age1]: Age1Back,
@@ -212,6 +221,14 @@ export class DwarfCardDescription extends CardDescription {
     return getPlaces().getTavern(item.location.id, context).isBehind ? dimCss : getOpenTavern(context) === item.location.id && sharpCss
   }
 }
+
+const besideCss = css`
+  font-size: 6.2em;
+`
+
+const smallerCss = css`
+  font-size: min(3.4vh, 8vw);
+`
 
 const isAwaitedByGiant = ({ rules, player, index }: ItemContext) =>
   player !== undefined && !!rules.remind(Memory.Idavoll) && rules.getLegalMoves(player).some((move) => isMoveItemType(MaterialType.Card)(move) && move.itemIndex === index && move.location.type === LocationType.Captured)

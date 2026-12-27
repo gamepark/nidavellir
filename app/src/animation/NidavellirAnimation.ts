@@ -2,15 +2,30 @@ import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { and, isRule, MaterialGameAnimations } from '@gamepark/react-game'
-import { isEndPlayerTurn, isMoveItem, isMoveItemType, isShuffle, isStartPlayerTurn } from '@gamepark/rules-api'
-import { isChosenCard, isGivenCoin, isGreatGain, showcaseLocator, startLocator } from './showcase'
+import { AnimationStep } from '@gamepark/react-client'
+import { isEndPlayerTurn, isMoveItem, isMoveItemType, isShuffle, isStartPlayerTurn, isStartRule } from '@gamepark/rules-api'
+import { getLanding, isChosenCard, isGivenCoin, isGreatGain, showcaseLocator, startLocator } from './showcase'
 import { sharpCss } from './sharpCss'
 
+/** In seconds, before and after the table goes to the next tavern: time to see what the last player took, then to look at the new coins before they turn over */
+const nextTavern = { before: 0.6, after: 0.8 }
+
 class NidavellirAnimations extends MaterialGameAnimations {
+  getDuration(...[move, context]: Parameters<MaterialGameAnimations['getDuration']>) {
+    if (isStartRule(move) && move.id === RuleId.BidRevelation) {
+      if (context.step === AnimationStep.BEFORE_MOVE) return nextTavern.before
+      return context.step === AnimationStep.AFTER_MOVE ? nextTavern.after : 0
+    }
+    return super.getDuration(move, context)
+  }
+
   getItemAnimation(...[context, animation, action, boundaries]: Parameters<MaterialGameAnimations['getItemAnimation']>) {
-    const css = super.getItemAnimation(context, animation, action, boundaries)
     const { move } = animation
-    const isShowcased = isMoveItem(move) && move.itemType === context.type && move.itemIndex === context.index && [isGreatGain, isChosenCard, isGivenCoin].some((isShown) => isShown(move, context.rules))
+    const isMoving = isMoveItem(move) && move.itemType === context.type && move.itemIndex === context.index
+    // The rest of the table, pieces included, goes to its new place all together, once the piece that moves is there
+    if (isMoveItem(move) && !isMoving && context.rules.material(context.type).getItem(context.index)?.location.parent === undefined) return undefined
+    const css = super.getItemAnimation(context, animation, action, boundaries)
+    const isShowcased = isMoving && [isGreatGain, isChosenCard, isGivenCoin].some((isShown) => isShown(move, context.rules))
     return css && isShowcased ? [css, sharpCss] : css
   }
 }
@@ -47,17 +62,19 @@ nidavellirAnimations
   .configure(and(isRule(RuleId.BidRevelation), isStartPlayerTurn))
   .duration(400)
 
-// The two coins of an exchange turn over, one after the other: what matters is what they become
+// The two coins of an exchange do not turn over, neither to be shown nor to be hidden again: what matters is the one that leaves, then the one that comes
 nidavellirAnimations
   .configure(and(isRule(RuleId.TradeCoin), (move, { rules }) => isMoveItemType(MaterialType.Coin)(move) && move.location.type === rules.material(MaterialType.Coin).getItem(move.itemIndex)?.location.type))
-  .duration(350)
+  .skip()
 
 // A card grows in the middle of the screen, stops there, then goes to its place
 nidavellirAnimations
   .configure((move, { rules }) => isGreatGain(move, rules))
   .duration(2400)
-  .flat()
-  .through({ at: 0, locator: startLocator }, { at: 0.22, locator: showcaseLocator }, { at: 0.72, locator: showcaseLocator })
+  .trajectory(({ player }, move) => ({
+    elevation: false,
+    waypoints: [{ at: 0, locator: startLocator }, { at: 0.22, locator: showcaseLocator }, { at: 0.72, locator: showcaseLocator }, ...getLanding(move, player)]
+  }))
 
 // The cards of the taverns come all the time, and a coin given back is only half of the exchange: the same, faster
 nidavellirAnimations

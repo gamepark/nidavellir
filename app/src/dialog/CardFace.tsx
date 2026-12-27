@@ -1,9 +1,10 @@
 import { css } from '@emotion/react'
 import { Card } from '@gamepark/nidavellir/cards/Cards'
 import { FC, PropsWithChildren } from 'react'
-import { cardDescription } from '../material/DwarfCardDescription'
+import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { useCardTexts } from '../material/useCardTexts'
 import { useOpenCard } from './CardPages'
+import { Piece } from './Piece'
 
 type CardFaceProps = {
   card: Card
@@ -32,7 +33,7 @@ export const CardFace: FC<PropsWithChildren<CardFaceProps>> = ({ card, width, is
       aria-pressed={onClick && isSelected}
       onClick={onClick ?? (() => openCard(card))}
     >
-      <img src={cardDescription.images[card]} alt="" />
+      <Piece type={MaterialType.Card} itemId={{ front: card }} width={width} />
       {children}
     </button>
   )
@@ -53,13 +54,6 @@ const cardCss = css`
     cursor: pointer;
   }
 
-  > img:first-of-type {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: inherit;
-  }
-
   @media (hover: hover) {
     &:hover {
       filter: brightness(1.08);
@@ -67,18 +61,17 @@ const cardCss = css`
   }
 `
 
-/** Like the cards on the table: only what is drawn grows, the neighbours are still under the mouse */
+/** The hover of the cards on the table: only what is drawn grows, the neighbours are still under the mouse */
 const hoverCss = ({ scale, origin }: { scale: number; origin: string }) => css`
   @media (hover: hover) {
     &&:hover {
       z-index: 3;
       filter: none;
 
-      > img:first-of-type {
+      > div:first-of-type > * > * {
         pointer-events: none;
         transform-origin: ${origin};
         transform: scale(${scale});
-        box-shadow: 0 0.2em 0.8em #000c;
       }
     }
   }

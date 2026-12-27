@@ -9,11 +9,11 @@ import { Score } from '@gamepark/nidavellir/rules/helpers/Score'
 import { usePlayerName } from '@gamepark/react-game'
 import { FC, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { distinctionDescription } from '../material/DistinctionCardDescription'
 import { CardTokens } from '../material/tokens/CardTokens'
 import { useTable } from '../table/useTable'
 import { colors, displayFont } from '../theme/theme'
 import { CardFace } from './CardFace'
+import { Piece } from './Piece'
 import { smallTitleCss, textCss } from './dialogCss'
 import { GameDialog } from './GameDialog'
 import { useDialogSize } from './useDialogSize'
@@ -73,7 +73,7 @@ export const CommandDialog: FC<{ player: PlayerId; close: () => void }> = ({ pla
                 })}
                 {own.map(({ id }) => (
                   <Place key={id}>
-                    <img src={distinctionDescription.images[id]} alt={t(`distinction.title.${id}`)} css={distinctionCss} style={{ width: `${cardWidth}em` }} />
+                    <Piece type={MaterialType.Distinction} itemId={id} width={cardWidth} role="img" aria-label={t(`distinction.title.${id}`)} />
                   </Place>
                 ))}
               </div>
@@ -132,10 +132,4 @@ const capturedCss = css`
     right: -0.5em;
     top: 9em;
   }
-`
-
-const distinctionCss = css`
-  display: block;
-  border-radius: 5% / 3.4%;
-  box-shadow: 0 0.3em 0.9em #0009;
 `

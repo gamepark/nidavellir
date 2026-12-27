@@ -11,7 +11,6 @@ import { MaterialMove } from '@gamepark/rules-api'
 import { FC, Fragment } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { countCoinChoices } from '../locator/TableLayout'
-import { coinDescription } from '../material/CoinDescription'
 import { useCloseView, useTable } from '../table/useTable'
 import { displayFont } from '../theme/theme'
 import { CardLink } from './CardLink'
@@ -20,6 +19,7 @@ import { CoinOption, getCoinOptions, isCoinChoice } from './coinOptions'
 import { smallTitleCss } from './dialogCss'
 import { GameDialog } from './GameDialog'
 import { PanelDialog } from './PanelDialog'
+import { Piece } from './Piece'
 import { useDialogSize } from './useDialogSize'
 
 /** The coins of the treasure: over the taverns when you only look at them, below the ones you can choose when you have to */
@@ -103,7 +103,7 @@ const Treasure: FC<{ perLine: number; size: number }> = ({ perLine, size }) => {
           <span key={id} css={[pileCss, !count && emptyCss]} style={{ width: `${size}em`, height: `${size}em` }}>
             {Array.from({ length: Math.max(1, count) }, (_, index) => (
               <Fragment key={index}>
-                <img src={coinDescription.images[id]} alt={index ? '' : `${Coins[id].value}`} style={{ left: `${(index * size) / 10}em` }} />
+                <Piece type={MaterialType.Coin} itemId={id} width={size} role={index ? undefined : 'img'} aria-label={index ? undefined : `${Coins[id].value}`} style={{ left: `${(index * size) / 10}em` }} />
               </Fragment>
             ))}
           </span>
@@ -120,7 +120,7 @@ const fitCoins = (width: number, height: number) => {
   return sizes.reduce((best, fit) => (fit.size > best.size ? fit : best))
 }
 
-export const CoinPicture: FC<{ id: Coin; size: number }> = ({ id, size }) => <img src={coinDescription.images[id]} alt={`${Coins[id].value}`} css={coinCss} style={{ width: `${size}em`, height: `${size}em` }} />
+export const CoinPicture: FC<{ id: Coin; size: number }> = ({ id, size }) => <Piece type={MaterialType.Coin} itemId={id} width={size} role="img" aria-label={`${Coins[id].value}`} />
 
 const panelCss = css`
   display: grid;
@@ -191,12 +191,6 @@ const optionCss = css`
   }
 `
 
-const coinCss = css`
-  flex: none;
-  border-radius: 50%;
-  box-shadow: 0 0.3em 0.6em #0009;
-`
-
 const treasureCss = (perLine: number) => css`
   display: grid;
   grid-template-columns: repeat(${perLine}, auto);
@@ -207,12 +201,8 @@ const treasureCss = (perLine: number) => css`
 const pileCss = css`
   position: relative;
 
-  > img {
+  > div {
     position: absolute;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    box-shadow: 0 0.2em 0.5em #0009;
   }
 `
 

@@ -12,6 +12,10 @@ export const placeCss = ({ x, y, width, height }: Rect) => css`
   width: ${width}em;
   height: ${height}em;
   transform: translate(0);
+  /* With the pieces that lie on it: the framework gives them the same time */
+  transition-property: left, top, width, height;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-in-out;
 `
 
 /** All that is under the header, even on a screen longer than the table: there is a gap between the header and the table */

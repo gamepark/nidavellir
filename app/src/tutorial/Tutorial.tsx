@@ -45,7 +45,7 @@ const keepWholeTable = (step: TutorialStep): TutorialStep => {
 }
 
 export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationType> {
-  version = 6
+  version = 7
   options = { players: 2 }
   setup = new TutorialSetup()
 
@@ -315,7 +315,9 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
         filter: (move, game) =>
           isMoveItemType(MaterialType.Coin)(move) &&
           this.isFreePouch(game, move.location.id) &&
-          this.material(game, MaterialType.Coin).location(LocationType.Hand).player(me).getIndexes().includes(move.itemIndex)
+          this.material(game, MaterialType.Coin).location(LocationType.Hand).player(me).getIndexes().includes(move.itemIndex),
+        // The coins wait for the next popup to turn over
+        interrupt: (move) => isMoveItemType(MaterialType.Coin)(move) && move.location.rotation === true
       }
     },
     {
@@ -333,7 +335,8 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       },
       focus: (game) => ({
         materials: [this.material(game, MaterialType.Coin).location(LocationType.PlayerBoard).locationId(PlayerBoardSpace.LaughingGoblin)]
-      })
+      }),
+      move: {}
     },
     {
       popup: {
