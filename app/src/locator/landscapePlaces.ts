@@ -179,15 +179,21 @@ export const landscapePlaces: Places = {
       detail: { x: 134.7, y: 17.4, width: 32.2, height: 77.4 },
       card: { x: 150.8, y: 41.3, size: 32.2 }
     },
-    getTreasure(choices) {
+    getTreasure(choices, context) {
       if (!choices) {
-        // Over the heroes of the army, under the taverns
-        const slab = { x: margin + mainWidth - 23.6, y: 61.4, width: 23.6, height: 37.8 }
+        // On top of the taverns, that stay in sight around it: their signs, the coins, and the buttons that take a card are not covered
+        const open = getOpenTavern(context)
+        const { area } = landscapePlaces.getTavern(open ?? 1, context)
+        const width = 102
+        const height = open === undefined ? Math.min(24.4, area.height + 2.5) : 24.4
+        const line = (height - 8) / 2
+        const y = open === undefined ? area.y + Math.max(0, area.height - height) / 2 : area.y - 0.6
+        const slab = { x: trayCenter - width / 2, y, width, height }
         return {
           slab,
           choices: { ...slab, perLine: 1 },
           title: slab.y,
-          grid: { x: slab.x + 3.4, y: slab.y + 9, size: 4.7, perLine: 4, gap: { x: 5.6, y: 5.1 } },
+          grid: { x: slab.x + 6.5, y: slab.y + 7.3 + line / 2, size: line - 0.8, perLine: 11, gap: { x: 8.9, y: line } },
           isBeside: true
         }
       }

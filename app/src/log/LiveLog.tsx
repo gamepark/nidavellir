@@ -1,7 +1,7 @@
 import { css } from '@emotion/react'
 import { LiveLogContainer } from '@gamepark/react-game'
 import { FC } from 'react'
-import { getOpenView, stageDepth } from '../locator/TableLayout'
+import { isTableCovered, stageDepth } from '../locator/TableLayout'
 import { placeCss } from '../table/placeCss'
 import { useTable } from '../table/useTable'
 
@@ -10,7 +10,7 @@ export const LiveLog: FC = () => {
   const { rules, context, places } = useTable()
   const { xMin, xMax, yMax } = places.table
   // Nothing in front of what you are reading, nor of the steps of the tutorial
-  if (rules.game.tutorial || getOpenView(context) !== undefined) return null
+  if (rules.game.tutorial || isTableCovered(context)) return null
   const height = places.isPortrait ? 16 : 34
   const width = places.isPortrait ? xMax - xMin - 9 : 48
   return (
