@@ -2,17 +2,18 @@ import { css } from '@emotion/react'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
-import { useLegalMoves, usePlay } from '@gamepark/react-game'
+import { ItemMenuButton, useLegalMoves, usePlay } from '@gamepark/react-game'
 import { DeleteItem, isDeleteItemType, isMoveItemType, Location, MaterialMove, MoveItem } from '@gamepark/rules-api'
 import { uniqBy } from 'es-toolkit'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cardRatio, getCampCardPosition, getOpenView, getPlaces, getSeats, getTavernCardPosition, isTableCovered, isTavernHidden, Rect, TableContext, View } from '../locator/TableLayout'
+import { cardRatio, getCampCardPosition, getOpenView, getPlaces, getTavernCardPosition, isTableCovered, isTavernHidden, plate, Rect, TableContext, View } from '../locator/TableLayout'
 import { placeCss } from './placeCss'
-import { narrowTakeButtonCss, takeButtonCss } from './takeButtonCss'
+import { runeButtonCss } from './runeButtonCss'
+import { RunePlate } from './RunePlate'
 import { useChangeView, useTable } from './useTable'
 
-/** Under each card you can take: the button that takes it. The points it would bring are for the player to work out */
+/** On each card you can take: the plate that takes it. The points it would bring are for the player to work out */
 export const TakeCardButtons: FC = () => {
   const { t } = useTranslation()
   const { rules, player, context, places } = useTable()
@@ -23,7 +24,6 @@ export const TakeCardButtons: FC = () => {
   if (player === undefined || (rule !== RuleId.ElvalandTurn && rule !== RuleId.CampDiscard) || isTableCovered(context)) return null
   const cards = rules.material(MaterialType.Card)
   const isReplacing = getOpenView(context) === View.Frigg
-  const isNarrow = places.isPortrait && getSeats(context) > 3
   const getLabel = () => {
     if (rule === RuleId.CampDiscard) return 'rule.card.moves.discard'
     return isReplacing ? 'frigg.replace' : 'tavern.card.take'
@@ -37,13 +37,11 @@ export const TakeCardButtons: FC = () => {
         if (!rect) return null
         const hasGiant = moves.some((other) => isMoveItemType(MaterialType.Card)(other) && other.itemIndex === move.itemIndex && other.location.type === LocationType.Captured)
         return (
-          <button
-            key={move.itemIndex}
-            css={[placeCss(rect), takeButtonCss, (isNarrow || rect.width < 11) && narrowTakeButtonCss, isReplacing && replaceCss]}
-            onClick={() => (hasGiant && !isReplacing ? changeView(View.Giant + move.itemIndex) : play(move))}
-          >
-            <span>{t(getLabel())}</span>
-          </button>
+          <div key={move.itemIndex} css={[placeCss(rect), frontCss, isReplacing && replaceCss]}>
+            <ItemMenuButton x={0} y={0} css={runeButtonCss} aria-label={t(getLabel())} title={t(getLabel())} onClick={() => (hasGiant && !isReplacing ? changeView(View.Giant + move.itemIndex) : play(move))}>
+              <RunePlate rune={rune === RuleId.CampDiscard ? 'discard' : isReplacing ? 'exchange' : 'army'} />
+            </ItemMenuButton>
+          </div>
         )
       })}
     </>
@@ -55,7 +53,10 @@ const isCardMove = (move: MaterialMove): move is MoveItem | DeleteItem => isMove
 /** Frigg puts the card under the deck */
 const isFriggMove = (move: MaterialMove) => isMoveItemType(MaterialType.Card)(move) && (move.location.type === LocationType.Age1Deck || move.location.type === LocationType.Age2Deck)
 
-/** Under the card, in a tavern or at the camp */
+/** Large enough for a finger, on a phone */
+const getPlateWidth = (isCamp: boolean) => (getPlaces().isPortrait ? (isCamp ? 5.8 : 6.4) : isCamp ? 4.6 : 5.6)
+
+/** At the bottom of the card, in a tavern or at the camp */
 const getButton = ({ type, id, x = 0 }: Location, context: TableContext): Rect | undefined => {
   const places = getPlaces()
   const isCamp = type === LocationType.Camp
@@ -63,14 +64,17 @@ const getButton = ({ type, id, x = 0 }: Location, context: TableContext): Rect |
   const position = isCamp ? getCampCardPosition(x, context) : getTavernCardPosition(id, x, context)
   const cardWidth = isCamp ? places.getCamp(context)?.cardWidth : places.getTavern(id, context).cardWidth
   if (!position || !cardWidth) return
-  return { x: position.x - cardWidth / 2, y: position.y + (cardWidth * cardRatio) / 2 + (places.isPortrait ? 0.5 : 0.4), width: cardWidth, height: places.isPortrait ? (isCamp ? 4.5 : 4.8) : isCamp ? 3.6 : 3.9 }
+  const width = getPlateWidth(isCamp)
+  const height = width * plate.ratio
+  // A little on the card: nothing is printed at its very bottom
+  return { x: position.x - width / 2, y: position.y + (cardWidth * cardRatio) / 2 - cardWidth * 0.11, width, height }
 }
 
 /** Not the usual choice: it uses the power of Frigg */
 const replaceCss = css`
-  > span,
-  > span:hover {
-    color: #cfe8ff;
-    filter: hue-rotate(165deg) saturate(0.7);
-  }
+  filter: hue-rotate(165deg) saturate(0.7);
+`
+
+const frontCss = css`
+  transform: translateZ(3em);
 `

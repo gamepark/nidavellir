@@ -1,7 +1,14 @@
 import { FC, useId } from 'react'
 
-/** A plate of dark steel with a golden edge, above a column, engraved with a rune that points down to it */
-export const RunePlate: FC = () => {
+/** Carved in the plate: the rune of Tyr upside down, for what goes in your army, two arrows for an exchange, a flame for what is discarded */
+const runes = {
+  army: 'M28 12V41M17.5 29.5 28 41 38.5 29.5',
+  exchange: 'M16 21H38M31 13.5 38.5 21 31 28.5M40 35H18M25 27.5 17.5 35 25 42.5',
+  discard: 'M28 11 37.5 24.5 34 29 37 34 32.5 42H23.5L18.5 34.5 22 25.5 25.5 29.5Z'
+}
+
+/** A plate of dark steel with a golden edge: what you can play on the table */
+export const RunePlate: FC<{ rune?: keyof typeof runes }> = ({ rune = 'army' }) => {
   const id = useId()
   return (
     <svg viewBox="0 0 56 60" aria-hidden>
@@ -22,9 +29,9 @@ export const RunePlate: FC = () => {
       <path d="M4 4H52V36.5L28 55.2 4 36.5Z" fill="#0d1013" />
       <path d="M5.2 5.2H50.8V36L28 53.6 5.2 36Z" fill={`url(#${id}steel)`} />
       <path d="M8.5 8.5H47.5V34.3L28 49.4 8.5 34.3Z" fill="none" stroke="#c08f3a" strokeWidth="0.8" opacity="0.7" />
-      {/* The rune of Tyr, upside down: its dark side first, as if it was carved */}
+      {/* Its dark side first, as if it was carved */}
       {['#05070a', `url(#${id}gold)`].map((stroke, index) => (
-        <path key={index} d="M28 12V41M17.5 29.5 28 41 38.5 29.5" transform={`translate(0 ${index ? 0 : 1.2})`} fill="none" stroke={stroke} strokeWidth="4.6" strokeLinecap="square" strokeLinejoin="miter" />
+        <path key={index} d={runes[rune]} transform={`translate(0 ${index ? 0 : 1.2})`} fill="none" stroke={stroke} strokeWidth={rune === 'army' ? 4.6 : 3.8} strokeLinecap="square" strokeLinejoin="miter" />
       ))}
       {[12, 44].map((x) => (
         <circle key={x} cx={x} cy="12" r="2" fill={`url(#${id}gold)`} stroke="#0d1013" strokeWidth="0.7" />

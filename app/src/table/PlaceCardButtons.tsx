@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { useChoose } from '../dialog/ChoiceButton'
 import { getColumnRect, isChoosingColumn, plate } from '../locator/TableLayout'
 import { placeCss } from './placeCss'
+import { runeButtonCss } from './runeButtonCss'
 import { RunePlate } from './RunePlate'
 import { useTable } from './useTable'
 
@@ -34,7 +35,7 @@ export const PlaceCardButtons: FC = () => {
         const column = getColumnRect(type, context)
         return (
           <div key={type} css={[placeCss({ x: column.x + (column.width - width) / 2, y: column.y - height + 0.4, width, height }), frontCss]}>
-            <ItemMenuButton x={0} y={0} css={plateCss} aria-label={`${label} : ${t(`class.${type}`)}`} onClick={() => choose(move)}>
+            <ItemMenuButton x={0} y={0} css={runeButtonCss} aria-label={`${label} : ${t(`class.${type}`)}`} onClick={() => choose(move)}>
               <RunePlate />
             </ItemMenuButton>
           </div>
@@ -46,27 +47,4 @@ export const PlaceCardButtons: FC = () => {
 
 const frontCss = css`
   transform: translateZ(12em);
-`
-
-const plateCss = css`
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  filter: drop-shadow(0 0.4em 0.5em #000c);
-
-  &:hover,
-  &:focus-visible {
-    filter: brightness(1.35) drop-shadow(0 0 0.8em #ffd15cc0);
-  }
-
-  > svg {
-    width: 100%;
-    height: 100%;
-  }
 `
