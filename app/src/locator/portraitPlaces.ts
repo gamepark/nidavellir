@@ -327,7 +327,7 @@ export const getPortraitPlaces = (height: number): Places => {
       return { x: edge + getSeat(player, context) * (panelWidth + panels.gap), y: panels.y, width: panelWidth, height: panels.height }
     },
 
-    gem: { x: 4.8, y: -1.4, scale: 0.4 },
+    gem: { x: 4.8, y: -3.3, scale: 0.4 },
 
     getViewButton(view, context) {
       const index = viewButtons.indexOf(view)

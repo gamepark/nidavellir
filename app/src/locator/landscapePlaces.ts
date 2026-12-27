@@ -235,7 +235,7 @@ export const landscapePlaces: Places = {
     return { x: panels.x, y: panels.y + getSeat(player, context) * (height + gap), width: panels.width, height }
   },
 
-  gem: { x: 7, y: -2.2, scale: 0.52 },
+  gem: { x: 7, y: -4.3, scale: 0.5 },
 
   getViewButton(view, { rules }) {
     const { height, gap } = getPanelLine(rules.players.length)
