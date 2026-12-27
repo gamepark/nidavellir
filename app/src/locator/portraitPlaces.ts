@@ -90,21 +90,23 @@ export const getPortraitPlaces = (height: number): Places => {
   const queueHeight = queueSign * signRatio + 0.9
   /** Around the cards of the open tavern, and of the camp under it: the edges, the buttons that take them, the title of the camp */
   const boardMargin = 6.2
-  const campMargin = 14.1
-  // On a short screen, the cards of both are smaller: the top of the army stays in sight, and nothing covers their buttons
-  const armyTop = 9
-  const campScale = Math.min(1, (yMax - armyTop - mainTop - queueHeight - boardMargin - campMargin - 1.8) / cardRatio / (14 + 9.7))
-  const getChoiceCard = (context: TableContext, seats = getSeats(context)) => Math.min(hasCamp(context) ? 14 * campScale : 17, (width - 2 - (seats - 1) * 1.1) / seats)
+  const campHeader = isTall ? 7.7 : 5.6
+  const campMargin = campHeader + 6.4
+  // Nothing is ever missing: on a short screen, the cards are smaller, and the top of the army stays in sight
+  const armyTop = isTall ? 9 : 7.5
+  const campScale = Math.min(1, (yMax - armyTop - mainTop - waitingHeight - queueHeight - boardMargin - campMargin - 1.8) / cardRatio / (14 + 9.7))
+  /** Without a camp, some lines of grades and a card */
+  const armyRoom = 20
+  const largestCard = Math.min(17, (yMax - armyRoom - mainTop - waitingHeight - queueHeight - boardMargin - 1) / cardRatio)
+  const getChoiceCard = (context: TableContext, seats = getSeats(context)) => Math.min(hasCamp(context) ? 14 * campScale : largestCard, (width - 2 - (seats - 1) * 1.1) / seats)
   const getBoardHeight = (context: TableContext) => getChoiceCard(context) * cardRatio + boardMargin
 
   /** While the first player can go there, the camp is under the tavern */
   const campCard = 9.7 * campScale
-  const getCampTop = (context: TableContext) => getBoardTop(context) + getBoardHeight(context) + 1
+  const getCampTop = (context: TableContext) => boardTop + getBoardHeight(context) + 1
   const campHeight = campCard * cardRatio + campMargin
+  const campSign = (campHeader + 0.1) / campSignRatio
 
-  /** They only give way when they would push the army out of the screen: some lines of grades and a card must stay in sight */
-  const armyRoom = 22
-  const hasWaiting = (context: TableContext) => isTall || (!hasCamp(context) && mainTop + waitingHeight + queueHeight + getBoardHeight(context) + 1 + armyRoom <= yMax)
   /** On a tall screen the camp stays there once it is closed, until the last tavern: nothing moves. Below this, the army needs its room */
   const isCampFixed = yMax - (mainTop + waitingHeight + queueHeight + 14 * cardRatio + boardMargin + 1 + campHeight + 0.8) >= 17
   const isCampUnfolded = (context: TableContext) => {
@@ -114,8 +116,8 @@ export const getPortraitPlaces = (height: number): Places => {
     const { rule } = context.rules.game
     return isCampFixed || (rule?.id === RuleId.ElvalandTurn && rule.player === getQueue(context)[0])
   }
-  const getQueueTop = (context: TableContext) => mainTop + (hasWaiting(context) ? waitingHeight : 0)
-  const getBoardTop = (context: TableContext) => getQueueTop(context) + queueHeight
+  const queueTop = mainTop + waitingHeight
+  const boardTop = queueTop + queueHeight
 
   /** With Uline, your coins come between the cards and your army */
   const lateCoin = 9
@@ -154,10 +156,10 @@ export const getPortraitPlaces = (height: number): Places => {
     const seats = getSeats(context)
     const cardWidth = getChoiceCard(context)
     return {
-      area: { x: edge, y: getBoardTop(context), width, height: getBoardHeight(context) },
-      sign: { x: edge, y: getQueueTop(context), width: queueSign, height: queueSign * signRatio },
+      area: { x: edge, y: boardTop, width, height: getBoardHeight(context) },
+      sign: { x: edge, y: queueTop, width: queueSign, height: queueSign * signRatio },
       cardWidth,
-      cards: { x: portraitWidth / 2, y: getBoardTop(context) + 1 + (cardWidth * cardRatio) / 2, perLine: seats, gap: { x: cardWidth + 1.1, y: 0 } },
+      cards: { x: portraitWidth / 2, y: boardTop + 1 + (cardWidth * cardRatio) / 2, perLine: seats, gap: { x: Math.max(cardWidth + 1.1, 7.2), y: 0 } },
       isOpen: true,
       isBehind: false
     }
@@ -185,16 +187,25 @@ export const getPortraitPlaces = (height: number): Places => {
     if (isCampUnfolded(context)) {
       const y = getCampTop(context)
       return {
-        area: { x: edge, y: y + 7.7, width, height: campHeight - 7.7 },
-        sign: { x: edge, y, width: 11, height: 11 * campSignRatio },
-        title: isCampOpen(context) ? { x: 13.2, y: y + 1.6, width: 30, height: 4.6 } : undefined,
+        area: { x: edge, y: y + campHeader, width, height: campHeight - campHeader },
+        sign: { x: edge, y, width: campSign, height: campSign * campSignRatio },
+        title: isCampOpen(context) ? { x: edge + campSign + 1.4, y: y + (campHeader - 4.5) / 2, width: 30, height: 4.6 } : undefined,
         cardWidth: campCard,
-        cards: { x: portraitWidth / 2, y: y + 8.8 + (campCard * cardRatio) / 2, perLine: count, gap: { x: campCard + 0.9, y: 0 } }
+        cards: { x: portraitWidth / 2, y: y + campHeader + 1.1 + (campCard * cardRatio) / 2, perLine: count, gap: { x: Math.max(campCard + 0.9, 6.9), y: 0 } }
       }
     }
-    if (!hasWaiting(context)) return
-    const sign = { x: edge + 2 * (17.6 + 0.8) + 3, y: mainTop + 0.6, width: 10, height: 10 * campSignRatio }
-    return { sign, cardWidth: 2, cards: { x: sign.x + 5, y: sign.y + 3.5, perLine: count, gap: { x: 0, y: 0 } } }
+    // Closed, it waits beside the taverns, like them: its sign and its cards
+    const x = edge + 2 * (17.6 + 0.8)
+    const signWidth = 6.2
+    const gap = 0.3
+    const cardWidth = (17.6 - signWidth - 1.6 - (count - 1) * gap) / count
+    const area = { x: x + signWidth + 0.4, y: mainTop + 1.9, width: 17.6 - signWidth - 0.4, height: 4.2 }
+    return {
+      area,
+      sign: { x, y: mainTop + 4 - (signWidth * campSignRatio) / 2, width: signWidth, height: signWidth * campSignRatio },
+      cardWidth,
+      cards: { x: area.x + area.width / 2, y: mainTop + 4, perLine: count, gap: { x: cardWidth + gap, y: 0 } }
+    }
   }
 
   /** The two other taverns, side by side, in the order of the taverns */
@@ -211,8 +222,7 @@ export const getPortraitPlaces = (height: number): Places => {
       cardWidth,
       cards: { x: x + signWidth + 0.6 + (half - signWidth - 0.6) / 2, y: mainTop + 4, perLine: seats, gap: { x: cardWidth + 0.3, y: 0 } },
       isOpen: false,
-      isBehind: true,
-      isHidden: !hasWaiting(context)
+      isBehind: true
     }
   }
 
@@ -272,7 +282,7 @@ export const getPortraitPlaces = (height: number): Places => {
 
     getCamp,
 
-    getQueue: (context) => (getMode(context) === Mode.Choice ? { x: edge + queueSign + 1, y: getQueueTop(context) + 0.3, width: width - queueSign - 1, height: 9.6 } : undefined),
+    getQueue: (context) => (getMode(context) === Mode.Choice ? { x: edge + queueSign + 1, y: queueTop + 0.3, width: width - queueSign - 1, height: 9.6 } : undefined),
 
     queueCoin: { size: 5.6, top: 0.7 },
 
@@ -351,7 +361,7 @@ export const getPortraitPlaces = (height: number): Places => {
       const armyTop = getChoiceBottom(context)
       if (context.rules.game.rule?.id === RuleId.ElvalandTurn) return { x: edge, y: armyTop, width, height: yMax - armyTop }
       return getMode(context) === Mode.Choice
-        ? { x: edge, y: getBoardTop(context), width, height: getBoardHeight(context) }
+        ? { x: edge, y: boardTop, width, height: getBoardHeight(context) }
         : { x: edge, y: panels.y, width, height: mainTop - panels.y }
     },
 

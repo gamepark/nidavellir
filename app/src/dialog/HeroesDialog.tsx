@@ -79,7 +79,8 @@ const HeroDetail: FC<HeroDetailProps> = ({ card, width, height, moves, label, is
   const type: DwarfType = location?.type === LocationType.Army ? location.id : DwarfType.Neutral
   return (
     <div css={[detailCss, isPortrait && portraitDetailCss]} style={isPortrait ? { height: `${height}em` } : { width: `${width}em`, height: `${height}em` }}>
-      <CardFace card={card} width={cardWidth} />
+      {/* Without the room to see it, the one selected among the others is enough */}
+      {cardWidth >= 9 && <CardFace card={card} width={cardWidth} />}
       <div css={infoCss}>
         <h3 css={titleCss}>{getName(card)}</h3>
         <p key={card} css={[textCss, scrollCss]} tabIndex={0}>
@@ -123,15 +124,19 @@ const gridCss = (perLine: number, width: number) => css`
 
 const detailCss = css`
   flex: none;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 1.8em;
+
+  > :last-child {
+    flex: 1;
+  }
 `
 
 const portraitDetailCss = css`
-  grid-template: minmax(0, 1fr) / auto 1fr;
-  justify-items: stretch;
+  flex-direction: row;
+  align-items: stretch;
   box-sizing: border-box;
   margin: 0 -1.6em -2em;
   padding: 1.6em;
