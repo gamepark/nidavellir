@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { CommandDialog } from '../dialog/CommandDialog'
 import { armyColumns, getColumnRect, getGradesHeight, getPennantHeight, getShownPlayer, getWholeArmyButton, hasExpansion, isCommandZoneWide, pennantPoint, View } from '../locator/TableLayout'
 import { armyClasses } from '../score/armyClasses'
-import { ScoreDialog } from '../score/ScoreDialog'
+import { ColumnDialog } from '../score/ColumnDialog'
 import { displayFont, steelCss } from '../theme/theme'
 import { placeCss } from './placeCss'
 import { swipeCss, useArmySwipe } from './useArmySwipe'
@@ -25,7 +25,7 @@ export const ArmyColumns: FC = () => {
   const { rules, context, places } = useTable()
   const changeView = useChangeView()
   const swipe = useArmySwipe()
-  const [isScoreOpen, setScoreOpen] = useState(false)
+  const [openColumn, setOpenColumn] = useState<DwarfType>()
   const [isCommandOpen, setCommandOpen] = useState(false)
   const { isFolded } = places.getArmy(context)
   const player = getShownPlayer(context)
@@ -57,7 +57,7 @@ export const ArmyColumns: FC = () => {
             css={[headerCss, places.isPortrait && [portraitHeaderCss, swipeCss]]}
             {...swipe}
             aria-label={t(`dwarf-card.class.${type}`)}
-            onClick={() => (isFolded ? changeView(View.MyArmy) : type === DwarfType.Neutral && hasExpansion(context) ? setCommandOpen(true) : setScoreOpen(true))}
+            onClick={() => (isFolded ? changeView(View.MyArmy) : type === DwarfType.Neutral && hasExpansion(context) ? setCommandOpen(true) : setOpenColumn(type))}
           >
             <img src={armyClasses[type].icon} alt="" css={type !== DwarfType.Neutral && whiteCss} />
             {type !== DwarfType.Neutral && <small css={army.countGradesOfType(type) > 9 && places.isPortrait && longCountCss}>×{army.countGradesOfType(type)}</small>}
@@ -75,7 +75,7 @@ export const ArmyColumns: FC = () => {
         </button>
       )}
       {isCommandOpen && <CommandDialog player={player} close={() => setCommandOpen(false)} />}
-      {isScoreOpen && <ScoreDialog player={player} close={() => setScoreOpen(false)} />}
+      {openColumn !== undefined && <ColumnDialog type={openColumn} player={player} close={() => setOpenColumn(undefined)} />}
     </>
   )
 }
