@@ -15,11 +15,12 @@ import { CardFace } from '../dialog/CardFace'
 import { GameDialog } from '../dialog/GameDialog'
 import { Piece } from '../dialog/Piece'
 import { useDialogSize } from '../dialog/useDialogSize'
-import { armyColumns, cardRatio, getMe, getSeat } from '../locator/TableLayout'
+import { armyColumns, cardRatio, getMe, getSeat, pennantPoint } from '../locator/TableLayout'
+import { columnCss, columnHeaderCss, narrowHeaderCss } from '../table/columnCss'
+import { ColumnHeader } from '../table/ColumnHeader'
 import { fitName } from '../table/fitName'
 import { useTable } from '../table/useTable'
 import { colors, displayFont } from '../theme/theme'
-import { armyClasses } from './armyClasses'
 
 /** In em, between two armies and between two columns */
 const armyGap = 3.6
@@ -35,22 +36,24 @@ export const ArmiesDialog: FC = () => {
   const players: PlayerId[] = [...rules.players].sort((a, b) => getSeat(a, context) - getSeat(b, context))
   const perLine = isPortrait ? 1 : players.length === 4 ? 2 : Math.min(3, players.length)
   const armyWidth = Math.min(isPortrait ? 100 : 66, (width - (perLine - 1) * armyGap) / perLine)
-  const cardWidth = (armyWidth - 5 * columnGap) / 6
+  const columnWidth = (armyWidth - 5 * columnGap) / 6
   const most = new Map(dwarfTypes.map((type) => [type, Math.max(1, ...players.map((player) => new Army(rules.game, player).countGradesOfType(type)))]))
   return (
     <GameDialog title={t('view.armies.title')} hint={t('view.armies.help')}>
       <div css={armiesCss} style={{ gridTemplateColumns: `repeat(${perLine}, ${armyWidth}em)` }}>
         {players.map((player) => (
-          <PlayerArmy key={player} player={player} cardWidth={cardWidth} most={most} />
+          <PlayerArmy key={player} player={player} columnWidth={columnWidth} most={most} />
         ))}
       </div>
     </GameDialog>
   )
 }
 
-type PlayerArmyProps = { player: PlayerId; cardWidth: number; most: Map<DwarfType, number> }
+type PlayerArmyProps = { player: PlayerId; columnWidth: number; most: Map<DwarfType, number> }
 
-const PlayerArmy: FC<PlayerArmyProps> = ({ player, cardWidth, most }) => {
+const PlayerArmy: FC<PlayerArmyProps> = ({ player, columnWidth, most }) => {
+  // As on the table: the class is seen on both sides of its cards
+  const cardWidth = columnWidth - 1
   const { t } = useTranslation()
   const { rules, context } = useTable()
   const name = usePlayerName(player)
@@ -79,17 +82,16 @@ const PlayerArmy: FC<PlayerArmyProps> = ({ player, cardWidth, most }) => {
         <span style={{ fontSize: `${fitName(name, 40, 3.4)}em` }}>{name}</span>
         <b>{score.score}</b>
       </h3>
-      <div css={columnsCss} style={{ gridTemplateColumns: `repeat(6, ${cardWidth}em)` }}>
+      <div css={columnsCss} style={{ gridTemplateColumns: `repeat(6, ${columnWidth}em)` }}>
         {armyColumns.map((type) => {
           const ranks = army.countGradesOfType(type)
           const pieces = getPieces(type)
           const height = pieces.length ? (Math.max(...pieces.map(({ step }) => step)) * gradeStep + cardRatio) * cardWidth : 0
           return (
-            <div key={type} style={{ background: `color-mix(in srgb, ${armyClasses[type].color} 45%, transparent)` }}>
-              <header css={[headerCss, ranks === most.get(type) && mostCss]} style={{ background: armyClasses[type].color }}>
-                <img src={armyClasses[type].icon} alt={t(`dwarf-card.class.${type}`)} css={type !== DwarfType.Neutral && whiteCss} />
-                {type !== DwarfType.Neutral && <small>×{ranks}</small>}
-                <b>{type === DwarfType.Neutral ? score.get(type) + score.artefacts + score.mythology : score.get(type)}</b>
+            <div key={type}>
+              <div css={[columnCss(type), clothCss]} />
+              <header css={[columnHeaderCss, narrowHeaderCss, ranks === most.get(type) && mostCss]}>
+                <ColumnHeader type={type} ranks={ranks} points={type === DwarfType.Neutral ? score.get(type) + score.artefacts + score.mythology : score.get(type)} isNarrow />
               </header>
               <div css={cardsCss} style={{ height: `${height}em` }}>
                 {pieces.map(({ step, piece }, index) => (
@@ -138,49 +140,31 @@ const columnsCss = css`
   align-items: start;
 
   > div {
-    min-height: 9em;
-    padding-bottom: 0.5em;
+    position: relative;
+    padding-bottom: ${pennantPoint + 0.6}em;
   }
 `
 
-const headerCss = css`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 3.2em;
-  padding: 0 0.4em;
-  font-family: ${displayFont};
-  color: white;
-
-  > img {
-    height: 2em;
-  }
-
-  > small {
-    font-size: 1.7em;
-  }
-
-  > b {
-    font-size: 2.3em;
-  }
+/** Behind the cards, for the one under the mouse to grow out of its column */
+const clothCss = css`
+  position: absolute;
+  inset: 0;
 `
 
 /** The most ranks of this class */
 const mostCss = css`
+  position: relative;
   box-shadow: inset 0 0 0 0.3em ${colors.gold};
-`
-
-const whiteCss = css`
-  filter: brightness(0) invert(1);
 `
 
 const cardsCss = css`
   position: relative;
   margin-top: 0.4em;
+  min-height: 2.6em;
 
   > div {
     position: absolute;
-    left: 0;
+    left: 0.5em;
   }
 
   /* Most cards are under the next ones */
