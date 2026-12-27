@@ -69,6 +69,15 @@ export const isCoinOutOfSight = (move: MaterialMove, context: ItemContext | Mate
   return context.rules.game.rule?.id === RuleId.Bids && location.type === LocationType.Hand
 }
 
+/** You choose the coin, or the order of the coins. Khrad, on the other hand, chooses by itself: its coin is still shown */
+const improveRules: (RuleId | undefined)[] = [RuleId.TransformCoin, RuleId.Grid, RuleId.Vidofnir, RuleId.Hrungnir]
+
+/** What you have just chosen yourself: you know what it is, it goes straight to its place. The coin you improve too: the panel told you what it becomes. The rest is still shown: a distinction, the coins of an exchange */
+export const isMyChoice = (move: MaterialMove, rules: Rules & Pick<MaterialRules, 'getActivePlayer'>, player?: PlayerId) =>
+  player !== undefined &&
+  rules.getActivePlayer() === player &&
+  (isChosenCard(move, rules) || (improveRules.includes(rules.game.rule?.id) && (isGivenCoin(move, rules) || isGainedCoin(move, rules))))
+
 const getOrigin = (index: number, rules: Rules): LocationType | undefined => rules.material(MaterialType.Card).getItem(index)?.location.type
 
 /** A coin that is exchanged never turns over on its way, even when it was hidden or will be */

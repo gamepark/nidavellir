@@ -4,7 +4,7 @@ import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { and, isRule, MaterialGameAnimations, MaterialTutorial } from '@gamepark/react-game'
 import { AnimationStep } from '@gamepark/react-client'
 import { isEndPlayerTurn, isMoveItem, isMoveItemType, isSetTutorialStep, isShuffle, isStartPlayerTurn, isStartRule, isStartSimultaneousRule, MaterialMove } from '@gamepark/rules-api'
-import { getLanding, isChosenCard, isCoinOutOfSight, isDealtOutOfSight, isDrawnToChoose, isGivenCoin, isGreatGain, showcaseLocator, startLocator } from './showcase'
+import { getLanding, isChosenCard, isCoinOutOfSight, isDealtOutOfSight, isDrawnToChoose, isGivenCoin, isGreatGain, isMyChoice, showcaseLocator, startLocator } from './showcase'
 import { sharpCss } from './sharpCss'
 import { tavernAnnouncement } from '../table/announcement'
 
@@ -103,9 +103,16 @@ nidavellirAnimations
   .configure(and(isRule(RuleId.TradeCoin), (move, { rules }) => isMoveItemType(MaterialType.Coin)(move) && move.location.type === rules.material(MaterialType.Coin).getItem(move.itemIndex)?.location.type))
   .skip()
 
+// Your own choice, straight to its place
+nidavellirAnimations
+  .configure((move, { rules, player }) => isMyChoice(move, rules, player))
+  .duration(600)
+  .flat()
+  .through({ at: 0, locator: startLocator })
+
 // A card grows in the middle of the screen, stops there, then goes to its place
 nidavellirAnimations
-  .configure((move, { rules }) => isGreatGain(move, rules))
+  .configure((move, { rules, player }) => isGreatGain(move, rules) && !isMyChoice(move, rules, player))
   .duration(2400)
   .trajectory(({ player }, move) => ({
     elevation: false,
@@ -114,7 +121,7 @@ nidavellirAnimations
 
 // The cards of the taverns come all the time, and a coin given back is only half of the exchange: the same, faster
 nidavellirAnimations
-  .configure((move, { rules }) => isChosenCard(move, rules) || isGivenCoin(move, rules))
+  .configure((move, { rules, player }) => (isChosenCard(move, rules) || isGivenCoin(move, rules)) && !isMyChoice(move, rules, player))
   .duration(1400)
   .flat()
   .through({ at: 0, locator: startLocator }, { at: 0.28, locator: showcaseLocator }, { at: 0.62, locator: showcaseLocator })
