@@ -14,7 +14,7 @@ import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { MaterialLogProps, usePlayerName } from '@gamepark/react-game'
 import { CreateItem, CustomMove, DeleteItem, isMoveItemType, isStartPlayerTurn, isStartRule, MaterialGame, MoveItem } from '@gamepark/rules-api'
 import { merge, orderBy } from 'es-toolkit/compat'
-import { FC, ReactNode } from 'react'
+import { FC, Fragment, ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { getNotch } from '../material/tokens/tracks'
 import { useCardTexts } from '../material/useCardTexts'
@@ -60,18 +60,24 @@ const ClassIcon: FC<{ type: DwarfType }> = ({ type }) => {
   )
 }
 
-/** A power is used: who gives it comes first, then what it does */
-const PowerSentence: FC<{ power: Card; i18nKey: string; player?: PlayerId; pictures?: ReactNode[] }> = ({ power, ...props }) => {
+/** A power is used: who gives it, what it does, then the cards it moves. All of them are centered on the same line */
+const PowerSentence: FC<{ power: Card; i18nKey: string; player?: PlayerId; pictures?: ReactNode[] }> = ({ power, pictures = [], ...props }) => {
   const { t } = useTranslation()
   const { getName } = useCardTexts()
   return (
-    <span css={powerCss}>
+    <div css={powerCss}>
       <CardPicture id={{ front: power } as CardId} />
-      <span>
+      <div>
         <b css={titleCss}>{t('log.power', { card: getName(power) })}</b>
         <Sentence {...props} />
-      </span>
-    </span>
+      </div>
+      {pictures.map((picture, index) => (
+        <Fragment key={index}>
+          {index > 0 && <i>⇄</i>}
+          {picture}
+        </Fragment>
+      ))}
+    </div>
   )
 }
 
@@ -360,7 +366,24 @@ const titleCss = css`
 const powerCss = css`
   display: flex;
   align-items: center;
-  gap: 0.7em;
+  gap: 0.5em;
+
+  > div {
+    flex: 1;
+    display: grid;
+    gap: 0.25em;
+    margin-left: 0.2em;
+    line-height: 1.1;
+  }
+
+  > button {
+    flex: none;
+  }
+
+  > i {
+    font-style: normal;
+    color: ${colors.gold};
+  }
 `
 
 const tavernCss = css`
