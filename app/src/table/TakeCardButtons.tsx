@@ -16,7 +16,7 @@ import { useChangeView, useTable } from './useTable'
 /** On each card you can take: the plate that takes it. The points it would bring are for the player to work out */
 export const TakeCardButtons: FC = () => {
   const { t } = useTranslation()
-  const { rules, player, context, places } = useTable()
+  const { rules, player, context } = useTable()
   const play = usePlay()
   const changeView = useChangeView()
   const moves = useLegalMoves<MaterialMove>()
@@ -39,7 +39,7 @@ export const TakeCardButtons: FC = () => {
         return (
           <div key={move.itemIndex} css={[placeCss(rect), frontCss, isReplacing && replaceCss]}>
             <ItemMenuButton x={0} y={0} css={runeButtonCss} aria-label={t(getLabel())} title={t(getLabel())} onClick={() => (hasGiant && !isReplacing ? changeView(View.Giant + move.itemIndex) : play(move))}>
-              <RunePlate rune={rune === RuleId.CampDiscard ? 'discard' : isReplacing ? 'exchange' : 'army'} />
+              <RunePlate rune={rule === RuleId.CampDiscard ? 'discard' : isReplacing ? 'exchange' : 'army'} />
             </ItemMenuButton>
           </div>
         )
