@@ -538,7 +538,7 @@
   "log.odin": "{player} rend <0/> pour recruter un autre héros",
   "log.frigg": "{player} remplace <0/> par une autre carte",
   "log.loki": "{player} réserve <0/>",
-  "log.freya": "{player} échange <0/> et <1/> entre deux tavernes",
+  "log.freya": "{player} échange <0/> et <1/>",
   "log.thor": "{player} ne perd pas de carte",
   "log.olrun": "{player} choisit la classe d’Ölrun",
   "log.valkyrie": "{valkyrie} rapporte maintenant {points, plural, =0{0 point} one{# point} other{# points}} à {player}",

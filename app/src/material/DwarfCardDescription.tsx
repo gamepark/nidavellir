@@ -93,8 +93,9 @@ export class DwarfCardDescription extends CardDescription {
   helpDisplay = CardHelpDisplay
 
   /** A giant leaves some room for the card under him */
-  getHelpDisplayExtraCss(_item: MaterialItem, { rules, index }: ItemContext) {
-    return getCaptured(index, rules) && (getPlaces().isPortrait ? smallerCss : besideCss)
+  getHelpDisplayExtraCss(item: MaterialItem, context: ItemContext) {
+    // The usual css turns over a card that is face down
+    return [super.getHelpDisplayExtraCss(item, context), getCaptured(context.index, context.rules) && (getPlaces().isPortrait ? smallerCss : besideCss)]
   }
 
   backImages = {
