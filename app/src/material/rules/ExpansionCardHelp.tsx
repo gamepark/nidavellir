@@ -9,6 +9,7 @@ import { FC } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { CardLink } from '../../dialog/CardLink'
 import { CardText } from '../../dialog/CardText'
+import { usePowers } from '../../table/usePowers'
 import { useTable } from '../../table/useTable'
 import { moveButtonCss } from '../../theme/moveButtonCss'
 import { getCardFamily, useCardTexts } from '../useCardTexts'
@@ -26,6 +27,7 @@ export const ExpansionCardHelp: FC<MaterialHelpProps> = (props) => {
   const { t } = useTranslation()
   const { rules } = useTable()
   const { getName, getText } = useCardTexts()
+  const power = usePowers().find(({ index }) => index === itemIndex)
   const card = (item.id as CardId).front!
   const family = getCardFamily(card)
   const moves = useLegalMoves<MaterialMove>(
@@ -67,6 +69,17 @@ export const ExpansionCardHelp: FC<MaterialHelpProps> = (props) => {
         </FullRule>
       )}
       <HelpActions>
+        {power && (
+          <button
+            css={moveButtonCss}
+            onClick={() => {
+              closeDialog()
+              power.use()
+            }}
+          >
+            {power.label}
+          </button>
+        )}
         {places.map((move) => (
           <ColumnButton key={JSON.stringify(move)} move={move} only={places.length === 1} {...props} />
         ))}

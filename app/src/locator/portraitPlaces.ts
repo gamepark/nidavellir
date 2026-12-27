@@ -253,7 +253,7 @@ export const getPortraitPlaces = (height: number): Places => {
     const mode = getMode(context)
     const room = getRoomAboveArmy(context, plate.portrait)
     const army: ArmyLayout = { x: edge, y: foldedTop, bottom: yMax, columnWidth, columnGap, neutralGap, header, cardWidth: columnWidth - 1.1 }
-    if (isOverTavernsAsked(context)) return { ...army, y: mainTop + (isTall ? 50 : 40) }
+    if (isOverTavernsAsked(context)) return { ...army, y: mainTop + (isTall ? 50 : 47) }
     switch (mode) {
       case Mode.Bids:
         return { ...army, isFolded: true }

@@ -12,6 +12,7 @@ import { GemShowcase } from './table/GemShowcase'
 import { GiantTokens } from './table/GiantTokens'
 import { LastBidsButton } from './table/LastBidsButton'
 import { PlaceCardButtons } from './table/PlaceCardButtons'
+import { PowerButtons } from './table/PowerButtons'
 import { PlayerPanels } from './table/PlayerPanels'
 import { Candlelight } from './table/Candlelight'
 import { PouchLabel } from './table/PouchLabel'
@@ -67,6 +68,7 @@ const Table = () => {
           <BackToChoice />
           <GiantTokens />
           <PlaceCardButtons />
+          <PowerButtons />
         </div>
         {process.env.NODE_ENV === 'development' && <DevToolsHub />}
       </GameTable>

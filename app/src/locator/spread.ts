@@ -56,8 +56,8 @@ const spreadCardsToLose = (context: TableContext): Spread | undefined => {
   const rect = panels.getOverTaverns(context)
   const canUseThor = rules.getLegalMoves(player!).some(isDeleteItemType(MaterialType.PowerToken))
   // Between the title and the button of Thor. The plates go a little over the bottom of the cards
-  const top = isPortrait ? 10.5 : 11
-  const height = rect.height - top - 3.5 - (canUseThor ? 6 : 0)
+  const top = isPortrait ? 11.5 : 11
+  const height = rect.height - top - 3.5 - (canUseThor ? (isPortrait ? 8.5 : 6) : 0)
   const { width, perLine } = fitCards(cards.length, rect.width - 5, height, isPortrait ? 17 : 24, gap)
   const cardHeight = width * cardRatio
   const lines = Math.ceil(cards.length / perLine)
