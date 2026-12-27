@@ -27,7 +27,7 @@ createRoot(document.getElementById('root')!).render(
       locators={Locators}
       tutorial={new Tutorial()}
       views={gameViews}
-      windows={modals}
+      rulesHelp={modals}
       animations={nidavellirAnimations}
       ai={ai}
       theme={theme}

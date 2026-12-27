@@ -1,4 +1,5 @@
 import { Card, CardDeck } from '@gamepark/nidavellir/cards/Cards'
+import { isOnPanel, panelLocator } from '../locator/PanelLocator'
 import { Modal, openModal } from '../locator/Modal'
 import { interfaceImages } from '../images/interfaceImages'
 import { css } from '@emotion/react'
@@ -184,6 +185,11 @@ export class DwarfCardDescription extends CardDescription {
   }
 
   help = DwarfCardHelp
+
+  /** A card you must lose or place comes on the panel that asks for it, and is dragged from there */
+  getLocator(item: MaterialItem, context: ItemContext) {
+    return isOnPanel(item, context) ? panelLocator : super.getLocator(item, context)
+  }
 
   /** Before the bids, Loki reserves the card you touch, and Freya swaps it with the one you touched before */
   canShortClick(move: MaterialMove, context: ItemContext) {

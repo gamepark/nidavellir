@@ -200,9 +200,15 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       border-radius: 0;
       clip-path: polygon(0 0, 7em 0, 7.7em 1.3em, 8em 0, 100% 0, 100% calc(100% - 3em), calc(100% - 1em) 100%, 0 100%, 0 42%, 1.6em 41.4%, 0 40.6%);
     `,
-    // The same width whether the complete rule is open or not, and narrower without a picture. On a phone held sideways, the picture leaves room for the bar below it
+    // The same width whether the complete rule is open or not, and narrower without a picture. The picture leaves room for the bar below it, even more on a phone held sideways
     helpLayout: css`
       width: 80dvw;
+
+      /* A window of the game has its own size and margins */
+      &&&:has([data-window]) {
+        width: auto;
+        padding: 0;
+      }
 
       &:has(> :only-child) {
         width: 60dvw;
@@ -215,10 +221,25 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
         }
       }
 
+      @media (orientation: landscape) {
+        > :first-child:not(:only-child) {
+          zoom: 0.95;
+        }
+      }
+
       @media (orientation: landscape) and (max-height: 500px) {
-        > :first-child {
+        > :first-child:not(:only-child) {
           zoom: 0.87;
         }
+      }
+    `,
+    content: css`
+      &&:has(> [data-window]) {
+        margin: 0;
+        padding: 0;
+        max-width: inherit;
+        max-height: inherit;
+        font-size: 1em;
       }
     `,
     navigation: PageNavigation,

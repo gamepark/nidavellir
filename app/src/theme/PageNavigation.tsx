@@ -37,7 +37,7 @@ export const PageNavigation: FC<PageNavigationProps> = ({ onPrevious, onNext, cu
   )
 }
 
-/** Thin: the framework leaves it about 4% of the height of the screen under the picture */
+/** The picture is a little smaller to leave it its room: see helpLayout in the theme */
 const barCss = css`
   container-type: inline-size;
   flex-shrink: 0;
@@ -45,7 +45,7 @@ const barCss = css`
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 0.6em;
-  padding: 0.2em 0.8em;
+  padding: 0.6em 0.8em;
   border-top: 1px solid #ffffff26;
   background: #0b0e1580;
   font-size: 2.2em;
@@ -57,8 +57,8 @@ const buttonCss = css`
   display: flex;
   align-items: center;
   gap: 0.4em;
-  min-height: 1.6em;
-  padding: 0.1em 0.7em;
+  min-height: 1.8em;
+  padding: 0.2em 0.7em;
   border: 0;
   font: bold 1.15em/1 ${displayFont};
   white-space: nowrap;
