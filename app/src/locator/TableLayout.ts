@@ -103,7 +103,7 @@ const getLongestColumn = (context: TableContext) => {
 /** The bottom of the grades, from the top of the column */
 export const getGradesHeight = (type: DwarfType, count: number, context: TableContext) => getPlaces().getArmy(context).header + 0.4 + count * getGradeStep(type, count, context)
 
-/** Where to click to see the whole army. A vertical screen only needs it when some grades, or some cards beside them, are under its bottom */
+/** Where to click to see the whole army. On a vertical screen, an army that already has the place of the taverns only needs it when some of its cards are under the bottom */
 export const getWholeArmyButton = (context: TableContext): Rect | undefined => {
   const { isPortrait, getArmy } = getPlaces()
   const { y, bottom, header, cardWidth, isFolded } = getArmy(context)
@@ -116,7 +116,7 @@ export const getWholeArmyButton = (context: TableContext): Rect | undefined => {
   const neutral = getColumnRect(DwarfType.Neutral, context)
   if (!isPortrait) return { x: neutral.x + neutral.width - 28, y: y - 3.7, width: 28, height: 3.7 }
   const commandBottom = command ? y + header + 0.4 + cardWidth * (cardRatio + (command - 1) * gradeRatio) : 0
-  if (Math.max(commandBottom, y + getGradesHeight(DwarfType.Blacksmith, longest, context)) <= bottom) return
+  if (isArmyAsked(context) && Math.max(commandBottom, y + getGradesHeight(DwarfType.Blacksmith, longest, context)) <= bottom) return
   return { x: neutral.x + neutral.width - 26, y: bottom - 5, width: 26, height: 4.4 }
 }
 
