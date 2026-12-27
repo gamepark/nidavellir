@@ -7,7 +7,7 @@ import { FC, useEffect } from 'react'
 import { getMe, getNeededView, getOpenView, hasJustChosen, isWholeArmy, TableContext, View } from '../locator/TableLayout'
 import { ArmiesDialog } from '../score/ArmiesDialog'
 import { useChangeView, useTable } from '../table/useTable'
-import { CardsDialog } from './CardsDialog'
+import { CardsPanel } from './CardsPanel'
 import { ClassPanel } from './ClassPanel'
 import { DiscardDialog } from './DiscardDialog'
 import { DistinctionsDialog } from './DistinctionsDialog'
@@ -28,7 +28,7 @@ const dialogs: Partial<Record<View, FC>> = {
   [View.Treasure]: TreasureDialog,
   [View.Distinctions]: DistinctionsDialog,
   [View.Discard]: DiscardDialog,
-  [View.Cards]: CardsDialog,
+  [View.Cards]: CardsPanel,
   [View.Class]: ClassPanel,
   [View.Odin]: OdinDialog,
   [View.God]: GodPanel,

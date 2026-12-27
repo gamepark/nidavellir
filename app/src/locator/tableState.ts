@@ -171,7 +171,7 @@ export const canUseThor = ({ rules, player }: TableContext) => player !== undefi
 export const isPanel = (context: TableContext, view = getOpenView(context)) =>
   view !== undefined && (panelViews.includes(view) || (view === View.Treasure && !countCoinChoices(context)))
 
-const overTaverns = [View.Class, View.Enrollment, View.Thor]
+const overTaverns = [View.Cards, View.Class, View.Enrollment, View.Thor]
 const panelViews = [...overTaverns, View.God, View.Frigg]
 
 /** You choose for your army: it stays in sight below the question, that takes the place of the taverns */
