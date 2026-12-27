@@ -1,10 +1,14 @@
 import { css } from '@emotion/react'
-import { Card, CardId, isHero } from '@gamepark/nidavellir/cards/Cards'
+import { Card, CardId, Cards, isAnyClassCard, isHero, isMercenary, isRoyalOffering } from '@gamepark/nidavellir/cards/Cards'
+import { DwarfDescription, getTypes } from '@gamepark/nidavellir/cards/DwarfDescription'
 import { DwarfType } from '@gamepark/nidavellir/cards/DwarfType'
+import { Distinctions } from '@gamepark/nidavellir/cards/Distinctions'
 import { Coins } from '@gamepark/nidavellir/coins/Coins'
 import { Coin } from '@gamepark/nidavellir/material/Coin'
+import { Distinction } from '@gamepark/nidavellir/material/Distinction'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
+import { Tavern } from '@gamepark/nidavellir/material/Tavern'
 import { NidavellirRules } from '@gamepark/nidavellir/NidavellirRules'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import { ExchangeCoin } from '@gamepark/nidavellir/rules/helpers/ExchangeCoin'
@@ -15,14 +19,14 @@ import { MaterialLogProps, usePlayerName } from '@gamepark/react-game'
 import { CreateItem, CustomMove, DeleteItem, isMoveItemType, isStartPlayerTurn, isStartRule, MaterialGame, MoveItem } from '@gamepark/rules-api'
 import { merge, orderBy } from 'es-toolkit/compat'
 import { FC, Fragment, ReactNode } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
+import { signs } from '../material/signs'
 import { getNotch } from '../material/tokens/tracks'
-import { useCardTexts } from '../material/useCardTexts'
+import { getCardFamily, useCardTexts } from '../material/useCardTexts'
 import { armyClasses } from '../score/armyClasses'
 import { getGain } from '../score/getGain'
-import { getHeroName } from '../table/heroName'
 import { colors, displayFont } from '../theme/theme'
-import { LogPicture } from './LogPicture'
+import { LogArt, LogPicture } from './LogPicture'
 import { getLostDistinctions } from './NidavellirLog'
 
 type MoveLog = FC<MaterialLogProps<MoveItem>>
@@ -35,69 +39,127 @@ const getMovedCard = (move: MoveItem, game: MaterialGame): CardId => {
 
 const getCoin = (index: number, game: MaterialGame): Coin => game.items[MaterialType.Coin]![index].id as Coin
 
-/** A sentence with the name of the player, and its pictures */
-const Sentence: FC<{ i18nKey: string; player?: PlayerId; values?: Record<string, unknown>; pictures?: ReactNode[]; children?: ReactNode }> = ({ i18nKey, player, values, pictures = [], children }) => {
-  const name = usePlayerName(player)
-  return (
-    <span css={sentenceCss}>
-      <span>
-        <Trans i18nKey={i18nKey} values={{ player: name, ...values }} components={pictures.map((picture, index) => <span key={index}>{picture}</span>)} />
-      </span>
-      {children}
-    </span>
-  )
-}
+/** The coin once moved: the move may reveal it */
+const getMovedCoin = (move: MoveItem, game: MaterialGame): Coin | undefined => (move.reveal?.id ?? getCoin(move.itemIndex, game)) as Coin | undefined
+
+const PlayerName: FC<{ player?: PlayerId }> = ({ player }) => <>{usePlayerName(player)}</>
 
 const CardPicture: FC<{ id: CardId }> = ({ id }) => <LogPicture type={MaterialType.Card} id={id} />
 const CoinPicture: FC<{ id: Coin }> = ({ id }) => <LogPicture type={MaterialType.Coin} id={id} />
 
-const ClassIcon: FC<{ type: DwarfType }> = ({ type }) => {
+/** A card inside a sentence: "a Hunter", "Aral"… */
+const useCardObject = () => {
+  const { t } = useTranslation()
+  const { getName } = useCardTexts()
+  return (card: Card) => {
+    if (isRoyalOffering(card)) return t('log.card.offering')
+    if (isMercenary(card)) return t('log.card.mercenary')
+    if (isHero(card) || getCardFamily(card) || isAnyClassCard(card)) return getName(card)
+    return t('log.card.dwarf', { type: t(`dwarf-card.class.${getTypes(Cards[card] as DwarfDescription)[0]}`) })
+  }
+}
+
+type LineProps = {
+  /** Who does it, or what it is about when nobody does it */
+  title?: ReactNode
+  text: ReactNode
+  /** The piece it is about: its picture fills the end of the line */
+  art?: { type: MaterialType; id: CardId | number }
+  children?: ReactNode
+}
+
+/** One line of the book: who, what they do, and the pieces on the right */
+const Line: FC<LineProps> = ({ title, text, art, children }) => (
+  <div css={[lineCss, art && artLineCss]}>
+    <span css={wordsCss}>
+      {title && <b css={nameCss}>{title}</b>}
+      <span>{text}</span>
+    </span>
+    {art && <LogArt {...art} />}
+    {children}
+  </div>
+)
+
+/** The class that receives or loses the card, and the points it changes at once */
+const Pennant: FC<{ type: DwarfType; gain?: number }> = ({ type, gain }) => {
   const { t } = useTranslation()
   return (
-    <span css={classCss} style={{ background: armyClasses[type].color }} title={t(`dwarf-card.class.${type}`)}>
+    <span css={pennantCss} style={{ background: armyClasses[type].color }}>
       <img src={armyClasses[type].icon} alt={t(`dwarf-card.class.${type}`)} css={type !== DwarfType.Neutral && whiteCss} />
+      {!!gain && (
+        <b aria-label={t('log.points', { points: gain })}>
+          {gain > 0 ? '+' : '−'}
+          {Math.abs(gain)}
+        </b>
+      )}
     </span>
   )
 }
 
-/** A power is used: who gives it, what it does, then the cards it moves. All of them are centered on the same line */
-const PowerSentence: FC<{ power: Card; i18nKey: string; player?: PlayerId; pictures?: ReactNode[] }> = ({ power, pictures = [], ...props }) => {
+/** Coins, or any other pieces, at the end of the line */
+const Pieces: FC<{ children: ReactNode }> = ({ children }) => <span css={piecesCss}>{children}</span>
+
+const Arrow = () => (
+  <svg viewBox="0 0 26 18" css={arrowCss} aria-hidden>
+    <path d="M1 9H22M15 2 23 9 15 16" fill="none" stroke="currentColor" strokeWidth="3.4" />
+  </svg>
+)
+
+/** A power is used: the Ase who gives it, what it does, then the cards it moves */
+const PowerLine: FC<{ power: Card; i18nKey: string; player?: PlayerId; cards?: CardId[] }> = ({ power, i18nKey, player, cards = [] }) => {
   const { t } = useTranslation()
   const { getName } = useCardTexts()
   return (
-    <div css={powerCss}>
-      <CardPicture id={{ front: power } as CardId} />
-      <div>
-        <b css={titleCss}>{t('log.power', { card: getName(power) })}</b>
-        <Sentence {...props} />
-      </div>
-      {pictures.map((picture, index) => (
-        <Fragment key={index}>
-          {index > 0 && <span>{t('log.power.for')}</span>}
-          {picture}
-        </Fragment>
-      ))}
+    <div css={lineCss}>
+      <LogArt type={MaterialType.Card} id={{ front: power } as CardId} isWide />
+      <span css={[wordsCss, powerWordsCss]}>
+        <b css={godCss}>{getName(power)}</b>
+        <span>
+          <b>
+            <PlayerName player={player} />
+          </b>{' '}
+          {t(i18nKey)}
+        </span>
+      </span>
+      {cards.length > 0 && (
+        <span css={piecesCss}>
+          {cards.map((card, index) => (
+            <Fragment key={index}>
+              {index > 0 && <b css={againstCss}>{t('log.power.for')}</b>}
+              <CardPicture id={card} />
+            </Fragment>
+          ))}
+        </span>
+      )}
     </div>
   )
 }
 
-/** The points it changed at once */
-const Gain: FC<{ move: MoveItem; game: MaterialGame; player: PlayerId }> = ({ move, game, player }) => {
+/** What a player does with a card */
+const CardLine: FC<{ i18nKey: string; card: CardId; player?: PlayerId; values?: Record<string, unknown>; children?: ReactNode }> = ({ i18nKey, card, player, values, children }) => {
   const { t } = useTranslation()
-  const gain = getGain(game, move, player)
-  if (!gain) return null
+  const getCardObject = useCardObject()
   return (
-    <b css={gainCss}>
-      {gain > 0 ? '+' : '−'}
-      {t('log.points', { points: Math.abs(gain) })}
-    </b>
+    <Line title={player !== undefined && <PlayerName player={player} />} text={t(i18nKey, { card: getCardObject(card.front!), ...values })} art={{ type: MaterialType.Card, id: card }}>
+      {children}
+    </Line>
+  )
+}
+
+/** A line without a card: a player, and what they do */
+const PlayerLine: FC<{ i18nKey: string; player?: PlayerId; values?: Record<string, unknown>; children?: ReactNode }> = ({ i18nKey, player, values = {}, children }) => {
+  const { t } = useTranslation()
+  return (
+    <Line title={<PlayerName player={player} />} text={t(i18nKey, values)}>
+      {children && <Pieces>{children}</Pieces>}
+    </Line>
   )
 }
 
 export const RoundLog: FC<{ game?: MaterialGame; context?: { game: MaterialGame } }> = ({ game, context }) => {
   const { t } = useTranslation()
   const { memory } = (context?.game ?? game)!
-  return <b css={titleCss}>{t('log.round', { age: memory[Memory.Age], round: memory[Memory.Round] })}</b>
+  return <b css={roundCss}>{t('log.round', { age: memory[Memory.Age], round: memory[Memory.Round] })}</b>
 }
 
 /** The cards of the tavern, then the coins in the order of the turn. A tie shows the gems that broke it */
@@ -105,7 +167,7 @@ export const TavernLog: FC<MaterialLogProps> = ({ move, context }) => {
   const { t } = useTranslation()
   const { game, action } = context
   const rules = new NidavellirRules(game)
-  const tavern: number = rules.remind(Memory.Tavern)
+  const tavern: Tavern = rules.remind(Memory.Tavern)
   const cards = rules.material(MaterialType.Card).location(LocationType.Tavern).locationId(tavern).sort((item) => item.location.x!)
   const coins = rules.material(MaterialType.Coin).location(LocationType.PlayerBoard).locationId(tavern)
   const getGem = (player?: PlayerId): number => rules.material(MaterialType.Gem).player(player).getItem()?.id ?? 0
@@ -121,24 +183,33 @@ export const TavernLog: FC<MaterialLogProps> = ({ move, context }) => {
   const isWaiting = isStartPlayerTurn(move) && move.id === RuleId.UlineBid
   return (
     <div css={tavernCss}>
-      <b css={titleCss}>{t(isUlineBid ? 'log.order' : 'log.tavern', { tavern: t(`tavern.${tavern}`) })}</b>
-      {!isUlineBid && (
-        <span css={rowCss}>
-          {cards.getItems<CardId>().map((card, index) => (
-            <CardPicture key={index} id={card.id as CardId} />
-          ))}
-        </span>
-      )}
-      <span css={rowCss}>
+      <img src={signs[tavern]} alt="" css={signCss} />
+      <div css={tavernCardsCss}>
+        <b css={tavernNameCss}>{isUlineBid ? t('log.order', { tavern: t(`tavern.${tavern}`) }) : t(`tavern.${tavern}`)}</b>
+        {!isUlineBid && (
+          <span css={rowCss}>
+            {cards.getItems<CardId>().map((card, index) => (
+              <CardPicture key={index} id={card.id as CardId} />
+            ))}
+          </span>
+        )}
+        {isWaiting && (
+          <span>
+            <PlayerName player={move.player} /> {t('log.do.uline.wait')}
+          </span>
+        )}
+      </div>
+      <div css={bidsCss}>
         {bids.map(({ player, coin, value, gem }) => (
           <span key={player} css={bidCss}>
             <CoinPicture id={coin} />
             {bids.filter((other) => other.value === value).length > 1 && <LogPicture type={MaterialType.Gem} id={gem} />}
-            <PlayerName player={player} />
+            <b>
+              <PlayerName player={player} />
+            </b>
           </span>
         ))}
-      </span>
-      {isWaiting && <Sentence i18nKey="log.uline.wait" player={move.player} />}
+      </div>
     </div>
   )
 }
@@ -151,167 +222,176 @@ const isAfterUline = (rules: NidavellirRules, player?: PlayerId) =>
     .getItems<CardId>()
     .some((card) => (card.id as CardId).front === Card.Uline)
 
-const PlayerName: FC<{ player: PlayerId }> = ({ player }) => <>{usePlayerName(player)}</>
-
-export const RecruitLog: MoveLog = ({ move, context: { game } }) => {
-  const { t } = useTranslation()
-  const card = getMovedCard(move, game)
-  const player: PlayerId = move.location.player!
-  const hero = isHero(card.front!) ? getHeroName(t(`hero.name.${card.front}`)) : undefined
-  return (
-    <Sentence i18nKey={hero ? 'log.recruit.hero' : 'log.recruit'} player={player} values={{ hero }} pictures={[<CardPicture id={card} />]}>
-      <ClassIcon type={getColumn(move)} />
-      <Gain move={move} game={game} player={player} />
-    </Sentence>
-  )
-}
-
 const getColumn = ({ location }: MoveItem): DwarfType =>
   location.type === LocationType.Army ? location.id : DwarfType.Neutral
 
-export const KeepLog: MoveLog = ({ move, context: { game } }) => {
-  const card = getMovedCard(move, game)
+/** A card joins an army: its class, and the points it brings at once */
+const ArmyLine: FC<{ i18nKey: string; move: MoveItem; game: MaterialGame }> = ({ i18nKey, move, game }) => {
   const player: PlayerId = move.location.player!
   return (
-    <Sentence i18nKey="log.keep" player={player} pictures={[<CardPicture id={card} />]}>
-      <ClassIcon type={getColumn(move)} />
-      <Gain move={move} game={game} player={player} />
-    </Sentence>
+    <CardLine i18nKey={i18nKey} card={getMovedCard(move, game)} player={player}>
+      <Pennant type={getColumn(move)} gain={getGain(game, move, player)} />
+    </CardLine>
   )
 }
 
-export const RoyalOfferingLog: MoveLog = ({ move, context: { game } }) => (
-  <Sentence i18nKey={game.rule?.id === RuleId.ElvalandTurn ? 'log.offering' : 'log.keep'} player={game.rule?.player} pictures={[<CardPicture id={getMovedCard(move, game)} />]} />
-)
+export const RecruitLog: MoveLog = ({ move, context: { game } }) => <ArmyLine i18nKey="log.do.recruit" move={move} game={game} />
+
+export const KeepLog: MoveLog = ({ move, context: { game } }) => <ArmyLine i18nKey="log.do.keep" move={move} game={game} />
 
 /** Thrud, moved by the card that would have covered her, and Ylud at the end of an age */
-export const MoveCardLog: MoveLog = ({ move, context: { game } }) => {
-  const { getName } = useCardTexts()
-  const card = getMovedCard(move, game)
-  const player: PlayerId = move.location.player!
-  return (
-    <Sentence i18nKey="log.move" player={player} values={{ hero: getName(card.front!) }} pictures={[<CardPicture id={card} />]}>
-      <ClassIcon type={getColumn(move)} />
-      <Gain move={move} game={game} player={player} />
-    </Sentence>
-  )
-}
+export const MoveCardLog: MoveLog = ({ move, context: { game } }) => <ArmyLine i18nKey="log.do.move" move={move} game={game} />
 
-export const CommandZoneLog: MoveLog = ({ move, context: { game } }) => {
-  const { t } = useTranslation()
-  const card = getMovedCard(move, game)
-  return <Sentence i18nKey="log.command-zone" player={move.location.player} values={{ hero: getHeroName(t(`hero.name.${card.front}`)) }} pictures={[<CardPicture id={card} />]} />
-}
+export const RoyalOfferingLog: MoveLog = ({ move, context: { game } }) => (
+  <CardLine i18nKey={game.rule?.id === RuleId.ElvalandTurn ? 'log.do.offering' : 'log.do.keep'} card={getMovedCard(move, game)} player={game.rule?.player} />
+)
+
+export const CommandZoneLog: MoveLog = ({ move, context: { game } }) => (
+  <CardLine i18nKey="log.do.command-zone" card={getMovedCard(move, game)} player={move.location.player}>
+    <Pennant type={DwarfType.Neutral} />
+  </CardLine>
+)
 
 export const DiscardLog: MoveLog = ({ move, context: { game } }) => {
   const { location } = game.items[MaterialType.Card]![move.itemIndex]
   const player: PlayerId = location.player!
   return (
-    <Sentence i18nKey="log.discard" player={player} pictures={[<CardPicture id={getMovedCard(move, game)} />]}>
-      <ClassIcon type={location.id} />
-      <Gain move={move} game={game} player={player} />
-    </Sentence>
+    <CardLine i18nKey="log.do.discard" card={getMovedCard(move, game)} player={player}>
+      <Pennant type={location.id} gain={getGain(game, move, player)} />
+    </CardLine>
   )
 }
 
-export const LeftoverLog: MoveLog = ({ move, context: { game } }) => <Sentence i18nKey="log.leftover" pictures={[<CardPicture id={getMovedCard(move, game)} />]} />
+export const LeftoverLog: MoveLog = ({ move, context: { game } }) => <CardLine i18nKey="log.do.leftover" card={getMovedCard(move, game)} />
 
-export const NoPioneerLog: MoveLog = ({ move, context: { game } }) => <Sentence i18nKey="log.no-pioneer" pictures={[<CardPicture id={getMovedCard(move, game)} />]} />
+export const NoPioneerLog: MoveLog = ({ move, context: { game } }) => <CardLine i18nKey="log.do.no-pioneer" card={getMovedCard(move, game)} />
 
 export const DrawLog: FC<MaterialLogProps> = ({ context: { game } }) => {
   const { draw, keep } = game.memory[Memory.DrawCard] ?? { draw: 3, keep: 1 }
-  return <Sentence i18nKey="log.draw" player={game.rule?.player} values={{ draw, keep }} />
+  return <PlayerLine i18nKey="log.do.draw" player={game.rule?.player} values={{ draw, keep }} />
 }
 
-export const UlineLog: FC<MaterialLogProps> = ({ context: { game } }) => <Sentence i18nKey="log.uline.hand" player={game.rule?.player} />
+export const UlineLog: FC<MaterialLogProps> = ({ context: { game } }) => <CardLine i18nKey="log.do.uline.hand" card={{ front: Card.Uline } as CardId} player={game.rule?.player} />
 
 /** The coin improved left just before, by the choice of the player */
 export const TransformLog: MoveLog = ({ move, context: { game, action } }) => {
   const choice = action.move
   if (!isMoveItemType(MaterialType.Coin)(choice)) return null
-  return <Sentence i18nKey="log.transform" player={move.location.player} pictures={[<CoinPicture id={getCoin(choice.itemIndex, game)} />, <CoinPicture id={getCoin(move.itemIndex, game)} />]} />
+  return <TransformLine player={move.location.player} from={getCoin(choice.itemIndex, game)} to={getCoin(move.itemIndex, game)} />
 }
 
+const TransformLine: FC<{ player?: PlayerId; from: Coin; to: Coin }> = ({ player, from, to }) => (
+  <PlayerLine i18nKey="log.do.transform" player={player}>
+    <CoinPicture id={from} />
+    <Arrow />
+    <CoinPicture id={to} />
+  </PlayerLine>
+)
+
+/** Both coins are added, and one of them becomes the sum */
 export const TradeLog: FC<MaterialLogProps<CustomMove>> = ({ move, context: { game } }) => {
   const indexes: number[] = move.data
   const [low, high] = orderBy(indexes.map((index) => getCoin(index, game)), [(coin) => Coins[coin].value], ['asc'])
+  const player: PlayerId | undefined = game.rule?.player
   // The coins of an opponent are unknown until they are turned over
-  if (!low || !high) return <Sentence i18nKey="log.trade" player={game.rule?.player} pictures={[]} />
+  if (!low || !high) return <PlayerLine i18nKey="log.do.trade" player={player} />
   const taken = new ExchangeCoin(game, new NidavellirRules(game).material(MaterialType.Coin).index(indexes)).treasureCoin.getItem<Coin>()!.id
-  return <Sentence i18nKey="log.trade" player={game.rule?.player} pictures={[low, high, game.memory[Memory.Zolkur]?.[game.rule?.player ?? 0] ? low : high, taken].map((coin, index) => <CoinPicture key={index} id={coin} />)} />
+  const [kept, traded] = game.memory[Memory.Zolkur]?.[player ?? 0] ? [high, low] : [low, high]
+  return (
+    <PlayerLine i18nKey="log.do.trade" player={player}>
+      <CoinPicture id={kept} />
+      <b>+</b>
+      <CoinPicture id={traded} />
+      <Arrow />
+      <CoinPicture id={taken} />
+    </PlayerLine>
+  )
 }
 
-/** One of the coins that the same card improves */
+/** One of the coins that the same card improves. The coin of an opponent may be hidden until this move */
 export const ImproveLog: MoveLog = ({ move, context: { game } }) => {
-  const coin = new NidavellirRules(game).material(MaterialType.Coin).index(move.itemIndex)
-  const taken = new ExchangeCoin(game, coin, game.memory[Memory.TransformBonus]).treasureCoin.getItem<Coin>()!.id
-  return <Sentence i18nKey="log.transform" player={coin.getItem()!.location.player} pictures={[<CoinPicture id={getCoin(move.itemIndex, game)} />, <CoinPicture id={taken} />]} />
+  const from = getMovedCoin(move, game)
+  const player: PlayerId | undefined = game.items[MaterialType.Coin]![move.itemIndex].location.player
+  if (!from) return <PlayerLine i18nKey="log.do.transform" player={player} />
+  const revealed: MaterialGame = structuredClone(game)
+  revealed.items[MaterialType.Coin]![move.itemIndex].id = from
+  const coin = new NidavellirRules(revealed).material(MaterialType.Coin).index(move.itemIndex)
+  const taken = new ExchangeCoin(revealed, coin, game.memory[Memory.TransformBonus]).treasureCoin.getItem<Coin>()!.id
+  return <TransformLine player={player} from={from} to={taken} />
 }
 
-export const LostCoinLog: MoveLog = ({ move, context: { game } }) => (
-  <Sentence i18nKey="log.lost-coin" player={game.items[MaterialType.Coin]![move.itemIndex].location.player} pictures={[<CoinPicture id={getCoin(move.itemIndex, game)} />]} />
+export const HuntingMasterLog: MoveLog = ({ move, context: { game } }) => <TransformLine player={move.location.player} from={Coin.Coin0} to={getCoin(move.itemIndex, game)} />
+
+export const LostCoinLog: MoveLog = ({ move, context: { game } }) => {
+  const coin = getMovedCoin(move, game)
+  return (
+    <PlayerLine i18nKey="log.do.lost-coin" player={game.items[MaterialType.Coin]![move.itemIndex].location.player}>
+      {coin && <CoinPicture id={coin} />}
+    </PlayerLine>
+  )
+}
+
+export const GemLog: MoveLog = ({ move, context: { game } }) => (
+  <PlayerLine i18nKey={game.rule?.id === RuleId.GemTrade ? 'log.do.gem.trade' : 'log.do.gem'} player={move.location.player}>
+    <LogPicture type={MaterialType.Gem} id={game.items[MaterialType.Gem]![move.itemIndex].id as number} />
+  </PlayerLine>
 )
 
 const getCard = (index: number, game: MaterialGame) => game.items[MaterialType.Card]![index].id as CardId
 
-export const RecoverLog: MoveLog = ({ move, context: { game } }) => <Sentence i18nKey="log.recover" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.itemIndex, game)} />]} />
+export const RecoverLog: MoveLog = ({ move, context: { game } }) => <CardLine i18nKey="log.do.recover" card={getCard(move.itemIndex, game)} player={game.rule?.player} />
 
-export const CaptureLog: MoveLog = ({ move, context: { game } }) => (
-  <Sentence i18nKey="log.capture" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.itemIndex, game)} />, <CardPicture id={getCard(move.location.parent!, game)} />]} />
+/** With 2 players, whoever goes to the camp also discards a card of the tavern */
+export const CampDiscardLog: FC<MaterialLogProps<MoveItem | DeleteItem>> = ({ move, context: { game } }) => (
+  <CardLine i18nKey="log.do.camp.discard" card={getCard(move.itemIndex, game)} player={game.rule?.player} />
 )
 
-export const OdinLog: MoveLog = ({ move, context: { game } }) => <PowerSentence power={Card.Odin} i18nKey="log.odin" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.itemIndex, game)} />]} />
+export const CaptureLog: MoveLog = ({ move, context: { game } }) => {
+  const { getName } = useCardTexts()
+  const giant = getCard(move.location.parent!, game)
+  return <CardLine i18nKey="log.do.capture" card={getCard(move.itemIndex, game)} player={game.rule?.player} values={{ giant: getName(giant.front!) }} />
+}
 
-export const FriggLog: MoveLog = ({ move, context: { game } }) => <PowerSentence power={Card.Frigg} i18nKey="log.frigg" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.itemIndex, game)} />]} />
+export const OdinLog: MoveLog = ({ move, context: { game } }) => <PowerLine power={Card.Odin} i18nKey="log.do.odin" player={game.rule?.player} cards={[getCard(move.itemIndex, game)]} />
 
-export const LokiLog: MoveLog = ({ move, context: { game } }) => <PowerSentence power={Card.Loki} i18nKey="log.loki" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.location.parent!, game)} />]} />
+export const FriggLog: MoveLog = ({ move, context: { game } }) => <PowerLine power={Card.Frigg} i18nKey="log.do.frigg" player={game.rule?.player} cards={[getCard(move.itemIndex, game)]} />
+
+export const LokiLog: MoveLog = ({ move, context: { game } }) => <PowerLine power={Card.Loki} i18nKey="log.do.loki" player={game.rule?.player} cards={[getCard(move.location.parent!, game)]} />
 
 export const FreyaLog: FC<MaterialLogProps<CustomMove>> = ({ move, context: { game } }) => (
-  <PowerSentence power={Card.Freya} i18nKey="log.freya" player={game.rule?.player} pictures={(move.data as number[]).map((index) => <CardPicture key={index} id={getCard(index, game)} />)} />
+  <PowerLine power={Card.Freya} i18nKey="log.do.freya" player={game.rule?.player} cards={(move.data as number[]).map((index) => getCard(index, game))} />
 )
 
-export const ThorLog: FC<MaterialLogProps<DeleteItem>> = ({ move, context: { game } }) => <PowerSentence power={Card.Thor} i18nKey="log.thor" player={game.items[MaterialType.PowerToken]![move.itemIndex].location.player} />
+export const ThorLog: FC<MaterialLogProps<DeleteItem>> = ({ move, context: { game } }) => (
+  <PowerLine power={Card.Thor} i18nKey="log.do.thor" player={game.items[MaterialType.PowerToken]![move.itemIndex].location.player} />
+)
 
 export const OlrunLog: FC<MaterialLogProps<CreateItem>> = ({ move, context: { game } }) => (
-  <Sentence i18nKey="log.olrun" player={game.rule?.player}>
-    <ClassIcon type={move.item.id as DwarfType} />
-  </Sentence>
+  <CardLine i18nKey="log.do.olrun" card={{ front: Card.Olrun } as CardId} player={game.rule?.player}>
+    <Pennant type={move.item.id as DwarfType} />
+  </CardLine>
 )
 
 /** The token of a Valkyrie goes down */
 export const ValkyrieLog: MoveLog = ({ move, context: { game } }) => {
-  const { getName } = useCardTexts()
   const token = game.items[MaterialType.ForceToken]![move.itemIndex]
-  const { front } = getCard(token.location.parent!, game)
-  return <Sentence i18nKey="log.valkyrie" player={token.location.player} values={{ valkyrie: getName(front!), points: getNotch(front!, move.location.x ?? 0).value }} />
+  const valkyrie = getCard(token.location.parent!, game)
+  return <CardLine i18nKey="log.do.valkyrie" card={valkyrie} player={token.location.player} values={{ points: getNotch(valkyrie.front!, move.location.x ?? 0).value }} />
 }
-
-/** With 2 players, whoever goes to the camp also discards a card of the tavern */
-export const CampDiscardLog: FC<MaterialLogProps<MoveItem | DeleteItem>> = ({ move, context: { game } }) => (
-  <Sentence i18nKey="log.camp.discard" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.itemIndex, game)} />]} />
-)
-
-export const HuntingMasterLog: MoveLog = ({ move, context: { game } }) => (
-  <Sentence i18nKey="log.transform" player={move.location.player} pictures={[<CoinPicture id={Coin.Coin0} />, <CoinPicture id={getCoin(move.itemIndex, game)} />]} />
-)
-
-export const GemLog: MoveLog = ({ move, context: { game } }) => (
-  <Sentence
-    i18nKey={game.rule?.id === RuleId.GemTrade ? 'log.gem.trade' : 'log.gem'}
-    player={move.location.player}
-    pictures={[<LogPicture type={MaterialType.Gem} id={game.items[MaterialType.Gem]![move.itemIndex].id as number} />]}
-  />
-)
 
 export const AgeEndLog: FC<MaterialLogProps> = ({ context: { game } }) => {
   const { t } = useTranslation()
-  return <b css={titleCss}>{t('log.age-end', { age: game.memory[Memory.Age] })}</b>
+  return <b css={roundCss}>{t('log.age-end', { age: game.memory[Memory.Age] })}</b>
 }
 
 export const DistinctionLog: MoveLog = ({ move, context: { game } }) => {
   const { t } = useTranslation()
-  const id = game.items[MaterialType.Distinction]![move.itemIndex].id as number
-  return <Sentence i18nKey="log.distinction" player={move.location.player} values={{ distinction: t(`distinction.title.${id}`) }} pictures={[<LogPicture type={MaterialType.Distinction} id={id} />]} />
+  const id: Distinction = game.items[MaterialType.Distinction]![move.itemIndex].id
+  return (
+    <Line title={<PlayerName player={move.location.player} />} text={t('log.do.distinction', { distinction: t(`distinction.title.${id}`) })} art={{ type: MaterialType.Distinction, id }}>
+      <Pennant type={Distinctions[id].majorityOf} />
+    </Line>
+  )
 }
 
 export const LostDistinctionsLog: FC<MaterialLogProps> = ({ move, context: { game } }) => {
@@ -319,11 +399,13 @@ export const LostDistinctionsLog: FC<MaterialLogProps> = ({ move, context: { gam
   if (!isStartRule(move) && !isStartPlayerTurn(move)) return null
   const lost = getLostDistinctions(move.id, game)
   return (
-    <Sentence i18nKey="log.distinction.none" values={{ distinctions: lost.map((id) => t(`distinction.title.${id}`)).join(', ') }}>
-      {lost.map((id) => (
-        <LogPicture key={id} type={MaterialType.Distinction} id={id} />
-      ))}
-    </Sentence>
+    <Line title={t('log.tie')} text={t('log.do.distinction.none', { distinctions: lost.map((id) => t(`distinction.title.${id}`)).join(', ') })}>
+      <Pieces>
+        {lost.map((id) => (
+          <LogPicture key={id} type={MaterialType.Distinction} id={id} />
+        ))}
+      </Pieces>
+    </Line>
   )
 }
 
@@ -333,92 +415,102 @@ export const FinalCoinsLog: FC<MaterialLogProps> = ({ context: { game } }) => {
   const rules = new NidavellirRules(game)
   const players = orderBy(rules.players, [(player) => rules.getScore(player)], ['desc'])
   return (
-    <div css={tavernCss}>
-      <b css={titleCss}>{t('log.final')}</b>
+    <div css={finalCss}>
+      <b css={tavernNameCss}>{t('log.final')}</b>
       {players.map((player) => (
-        <span key={player} css={rowCss}>
-          <span css={finalNameCss}>
-            <PlayerName player={player} /> <b>{t('log.points', { points: rules.getScore(player) })}</b>
+        <Fragment key={player}>
+          <b>
+            <PlayerName player={player} />
+          </b>
+          <b css={scoreCss}>{t('log.points', { points: rules.getScore(player) })}</b>
+          <span css={coinsCss}>
+            {orderBy(rules.material(MaterialType.Coin).player(player).getItems<Coin>(), [(coin) => Coins[coin.id].value], ['asc']).map((coin, index) => (
+              <CoinPicture key={index} id={coin.id} />
+            ))}
           </span>
-          {orderBy(rules.material(MaterialType.Coin).player(player).getItems<Coin>(), [(coin) => Coins[coin.id].value], ['asc']).map((coin, index) => (
-            <CoinPicture key={index} id={coin.id} />
-          ))}
-        </span>
+        </Fragment>
       ))}
     </div>
   )
 }
 
-const sentenceCss = css`
+const lineCss = css`
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.2em 0.5em;
-  line-height: 1.35;
+  justify-content: space-between;
+  gap: 0.6em;
 `
 
-const titleCss = css`
-  font-family: ${displayFont};
-  font-size: 1.35em;
+const wordsCss = css`
+  display: grid;
+  gap: 0.15em;
+  min-width: 0;
+  font-size: 0.92em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+`
+
+/** Leaves the end of the line to the picture */
+const artLineCss = css`
+  > span:first-of-type {
+    z-index: 1;
+    max-width: calc(100% - 8em);
+  }
+`
+
+const nameCss = css`
+  font: bold 1.4em / 1 ${displayFont};
+`
+
+const powerWordsCss = css`
+  z-index: 1;
+`
+
+const godCss = css`
+  font: bold 1.9em / 1 ${displayFont};
   color: ${colors.gold};
 `
 
-const powerCss = css`
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
-
-  > div {
-    display: grid;
-    gap: 0.2em;
-    min-width: 0;
-    margin: 0 0.1em;
-    line-height: 1.1;
-  }
-
-  > button {
-    flex: none;
-
-    /* A little smaller, for all of them to fit in the width of a phone */
-    > img {
-      height: 2.7em;
-    }
-  }
+const againstCss = css`
+  font-family: ${displayFont};
+  font-size: 1.1em;
 `
 
-const tavernCss = css`
-  display: grid;
-  gap: 0.4em;
-`
-
-const rowCss = css`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3em 0.6em;
-`
-
-const bidCss = css`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25em;
-`
-
-const finalNameCss = css`
-  min-width: 10em;
-`
-
-const classCss = css`
+const piecesCss = css`
+  z-index: 1;
   flex: none;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  width: 1.6em;
-  height: 1.6em;
-  border-radius: 0.2em;
+  gap: 0.4em;
+`
+
+const arrowCss = css`
+  width: 1.5em;
+  color: #c08f3a;
+`
+
+const pennantCss = css`
+  position: absolute;
+  top: 0;
+  right: 0.7em;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.15em;
+  width: 3.2em;
+  height: 3.4em;
+  padding-top: 0.35em;
+  clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%);
+  color: #fff;
+  pointer-events: none;
 
   > img {
     height: 1.2em;
+  }
+
+  > b {
+    font: bold 1.3em / 1 ${displayFont};
   }
 `
 
@@ -426,6 +518,105 @@ const whiteCss = css`
   filter: brightness(0) invert(1);
 `
 
-const gainCss = css`
+/** The name of a round, between two lines */
+const roundCss = css`
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font: bold 1.6em / 1 ${displayFont};
+  text-align: center;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 0.08em;
+    background: linear-gradient(90deg, transparent, currentColor);
+  }
+
+  &::after {
+    transform: scaleX(-1);
+  }
+`
+
+const tavernCss = css`
+  display: flex;
+  gap: 0.6em;
+`
+
+const signCss = css`
+  flex: none;
+  align-self: flex-start;
+  width: 4.4em;
+  margin: -0.9em 0 -1em -0.2em;
+  filter: drop-shadow(0 0.25em 0.3em #000a);
+`
+
+const tavernCardsCss = css`
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 0.4em;
+  min-width: 0;
+`
+
+const tavernNameCss = css`
+  font: bold 1.4em / 1 ${displayFont};
+  color: #ffe3a0;
+`
+
+const rowCss = css`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+`
+
+const bidsCss = css`
+  display: grid;
+  align-content: start;
+  gap: 0.25em;
+  max-width: 40%;
+`
+
+const bidCss = css`
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-family: ${displayFont};
+  font-size: 1.1em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+
+  img {
+    height: 1.5em;
+  }
+`
+
+const finalCss = css`
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 0.5em 0.7em;
+  font-family: ${displayFont};
+  font-size: 1.05em;
+
+  > b:first-of-type {
+    grid-column: 1 / -1;
+  }
+
+  img {
+    height: 1.7em;
+  }
+`
+
+const scoreCss = css`
   color: ${colors.gold};
+  white-space: nowrap;
+`
+
+const coinsCss = css`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25em;
 `

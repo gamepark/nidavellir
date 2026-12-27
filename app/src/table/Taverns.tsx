@@ -130,7 +130,7 @@ const hiddenCss = css`
 `
 
 const canvasCss = css`
-  background: url(${canvas}) 0 0 / auto 100%;
+  background: url(${canvas}) center / cover;
   border-radius: 0.8em;
   box-shadow:
     0 0.5em 1.4em #000a,

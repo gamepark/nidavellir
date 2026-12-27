@@ -1,6 +1,7 @@
 import { css } from '@emotion/react'
 import { GameProvider } from '@gamepark/react-game'
 import { ComponentProps } from 'react'
+import canvas from '../images/table/canvas.jpg'
 import map from '../images/table/map.jpg'
 import { DialogBackButton } from './DialogBackButton'
 import { DialogCloseButton } from './DialogCloseButton'
@@ -43,10 +44,12 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
     dangerActive: '#e8705c40',
     disabled: '#8d979f'
   },
-  // The history lies on the map, with the plates of the table
+  // The history is a book: pages of the canvas of the camp, under tabs of steel
   journal: {
     panel: css`
-      background: linear-gradient(#1b2027e6, #14181df2), url(${map}) center / cover;
+      --gp-on-surface: #2b1c12;
+      background: linear-gradient(#e9d6a81a, #0002), url(${canvas}) center / cover;
+      color: #2b1c12;
       box-shadow:
         0 0 2em #000c,
         inset -0.12em 0 #a58a5c;
@@ -58,16 +61,14 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       border: 0;
       border-radius: 0;
       font: bold 1em ${displayFont};
-      opacity: 0.75;
+      color: #b9bec4;
     `,
     tabSelected: css`
       box-shadow: inset 0 -0.15em ${colors.gold};
       color: ${colors.gold};
-      opacity: 1;
     `,
-    historyEntry: css`
-      border-radius: 0;
-      border-bottom: 0.05em solid #a58a5c40;
+    chatBar: css`
+      ${steelCss};
     `
   },
   menu: {

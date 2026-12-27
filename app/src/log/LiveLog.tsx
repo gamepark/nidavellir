@@ -1,6 +1,7 @@
 import { css } from '@emotion/react'
 import { LiveLogContainer } from '@gamepark/react-game'
 import { FC } from 'react'
+import canvas from '../images/table/canvas.jpg'
 import { isTableCovered, stageDepth } from '../locator/TableLayout'
 import { placeCss } from '../table/placeCss'
 import { useTable } from '../table/useTable'
@@ -21,6 +22,8 @@ export const LiveLog: FC = () => {
 }
 
 const liveCss = css`
+  /* The titles have no paper of their own in the history */
+  --log-title: url(${canvas}) center / cover;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
