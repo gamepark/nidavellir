@@ -63,7 +63,7 @@ const getButton = ({ type, id, x = 0 }: Location, context: TableContext): Rect |
   const position = isCamp ? getCampCardPosition(x, context) : getTavernCardPosition(id, x, context)
   const cardWidth = isCamp ? places.getCamp(context)?.cardWidth : places.getTavern(id, context).cardWidth
   if (!position || !cardWidth) return
-  return { x: position.x - cardWidth / 2, y: position.y + (cardWidth * cardRatio) / 2 + 0.5, width: cardWidth, height: isCamp ? 4.5 : 4.8 }
+  return { x: position.x - cardWidth / 2, y: position.y + (cardWidth * cardRatio) / 2 + (places.isPortrait ? 0.5 : 0.4), width: cardWidth, height: places.isPortrait ? (isCamp ? 4.5 : 4.8) : isCamp ? 3.6 : 3.9 }
 }
 
 /** Not the usual choice: it uses the power of Frigg */
