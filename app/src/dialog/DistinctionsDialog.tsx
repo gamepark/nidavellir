@@ -94,7 +94,9 @@ const plaqueCss = css`
   text-align: center;
 
   > div:last-child {
-    display: grid;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     gap: 0.7em;
   }
 `
@@ -127,7 +129,9 @@ const countsCss = css`
   gap: 0 0.7em;
 `
 
+/** At the bottom, whatever is above: they are all on the same line */
 const winnerCss = css`
+  margin-top: auto;
   font: bold max(2.6em, 14px) / 1.05 ${displayFont};
   color: #ffd15c;
 `
