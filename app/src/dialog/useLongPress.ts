@@ -4,7 +4,7 @@ import { PointerEvent, useEffect, useRef } from 'react'
 const threshold = 600
 const maxMovement = 5
 
-/** On a card that a touch chooses, a long press opens its sheet, as on the table */
+/** A long press on a card of a dialog, that is not a piece of the table: the framework only listens to those */
 export const useLongPress = (onLongPress: () => void) => {
   const press = useRef<{ x: number; y: number; timeout: ReturnType<typeof setTimeout> }>(undefined)
   const isLong = useRef(false)

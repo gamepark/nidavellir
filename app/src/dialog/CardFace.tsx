@@ -1,10 +1,12 @@
 import { css } from '@emotion/react'
 import { Card } from '@gamepark/nidavellir/cards/Cards'
+import { MoveItem } from '@gamepark/rules-api'
 import { FC, PropsWithChildren } from 'react'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { keepInside, readableWidth } from '../locator/readableCard'
 import { useCardTexts } from '../material/useCardTexts'
 import { useOpenCard } from './CardPages'
+import { useChoose } from './ChoiceButton'
 import { Piece } from './Piece'
 import { useLongPress } from './useLongPress'
 
@@ -15,16 +17,19 @@ type CardFaceProps = {
   isSelected?: boolean
   /** It can be chosen, and it is not yet */
   isPlayable?: boolean
-  /** By default, a click opens its sheet. Otherwise, a long press does */
+  /** By default, a click opens its sheet */
   onClick?: () => void
+  /** By default, a long press opens its sheet too. On the table, it plays the move of the card: the same here when there is only one */
+  move?: MoveItem
   className?: string
 }
 
 /** A card in a dialog. What is given as children lies on it */
-export const CardFace: FC<PropsWithChildren<CardFaceProps>> = ({ card, width, isSelected, isPlayable, onClick, className, children }) => {
+export const CardFace: FC<PropsWithChildren<CardFaceProps>> = ({ card, width, isSelected, isPlayable, onClick, move, className, children }) => {
   const { getName } = useCardTexts()
   const openCard = useOpenCard()
-  const { isLongPress, ...longPress } = useLongPress(() => openCard(card))
+  const choose = useChoose()
+  const { isLongPress, ...longPress } = useLongPress(() => (move ? choose(move) : openCard(card)))
   return (
     <button
       css={[cardCss, isSelected ? selectedCss : isPlayable && playableCss, width < readableWidth && hoverCss]}

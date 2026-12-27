@@ -17,6 +17,7 @@ import { CardFace } from './CardFace'
 import { textCss, titleCss } from './dialogCss'
 import { GameDialog } from './GameDialog'
 import { MoveButtons } from './MoveButtons'
+import { getOnlyMove } from './onlyMove'
 import { fitCards, useDialogSize } from './useDialogSize'
 
 const gap = 1.2
@@ -43,7 +44,7 @@ export const HeroesDialog: FC = () => {
       <div css={isPortrait ? portraitCss : landscapeCss}>
         <div css={gridCss(cards.perLine, cards.width)}>
           {heroes.entries.map(([index, item]) => (
-            <CardFace key={index} card={(item.id as CardId).front!} width={cards.width} isSelected={index === hero} onClick={() => changeView(View.Hero + index)} />
+            <CardFace key={index} card={(item.id as CardId).front!} width={cards.width} isSelected={index === hero} move={getOnlyMove(moves, index)} onClick={() => changeView(View.Hero + index)} />
           ))}
         </div>
         {hero !== undefined && (
