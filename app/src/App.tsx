@@ -1,7 +1,8 @@
 import { MaterialGame } from '@gamepark/rules-api'
 import { FC, useEffect, useState } from 'react'
 import { GameDisplay } from './GameDisplay'
-import { FailuresDialog, FullscreenDialog, LoadingScreen, MaterialHeader, MaterialImageLoader, Menu, useGame } from '@gamepark/react-game'
+import { FailuresDialog, FullscreenDialog, ImagesProgress, LoadingScreen, MaterialHeader, MaterialImageLoader, Menu, useGame } from '@gamepark/react-game'
+import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { EnterDwarvesHeader } from './headers/EnterDwarvesHeader'
 import { BidHeader } from './headers/BidHeader'
@@ -29,6 +30,7 @@ export default function App() {
   const game = useGame<MaterialGame>()
   const [isJustDisplayed, setJustDisplayed] = useState(true)
   const [isImagesLoading, setImagesLoading] = useState(true)
+  const [progress, setProgress] = useState<ImagesProgress>()
   useEffect(() => {
     setTimeout(() => setJustDisplayed(false), 1000)
   }, [])
@@ -36,15 +38,22 @@ export default function App() {
   return (
     <>
       <GameDisplay />
-      <LoadingScreen display={loading} />
+      <LoadingScreen display={loading} gameBox={getBoxes(game)} progress={progress} />
       <MaterialHeader rulesStepsHeaders={RulesHeaders} loading={loading} />
-      <MaterialImageLoader onImagesLoad={() => setImagesLoading(false)} />
+      <MaterialImageLoader onImagesLoad={() => setImagesLoading(false)} onProgress={setProgress} />
       <Menu />
       <FailuresDialog />
       <FullscreenDialog />
     </>
   )
 }
+
+/** The boxes of the expansions come beside the one of the game, as soon as it is known */
+const getBoxes = (game?: MaterialGame) => [
+  '/box-640.png',
+  ...(game?.memory[Memory.Thingvellir] ? ['/box-thingvellir.png'] : []),
+  ...(game?.memory[Memory.Idavoll] ? ['/box-idavoll.png'] : [])
+]
 
 const RulesHeaders: Record<RuleId, FC> = {
   [RuleId.EnterDwarves]: EnterDwarvesHeader,

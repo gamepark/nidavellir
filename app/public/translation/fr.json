@@ -538,5 +538,7 @@
   "novelties.thingvellir": "Ses 5 cartes sont à côté des tavernes. <0>Celui qui choisit en premier dans une taverne peut prendre une carte du Camp à la place.</0> Un Mercenaire choisit sa classe à la fin de l’Âge, un Artefact a son propre effet.",
   "novelties.idavoll.title": "Les dieux et les Géants",
   "novelties.idavoll": "Pendant les 3 premiers tours, <0>la taverne du Dragon Dansant propose des cartes Mythologie.</0> Elles se prennent comme les autres. Leur effet vous est rappelé au bon moment.",
-  "novelties.ok": "C’est parti"
+  "novelties.ok": "C’est parti",
+  "loading.images-failed": "{count, plural, one{Une image n’a pas pu être chargée.} other{# images n’ont pas pu être chargées.}}",
+  "loading.retry": "Recharger"
 }
