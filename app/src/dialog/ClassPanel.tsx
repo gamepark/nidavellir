@@ -9,6 +9,7 @@ import { cardRatio } from '../locator/TableLayout'
 import { useCardTexts } from '../material/useCardTexts'
 import { useCloseView, useTable } from '../table/useTable'
 import { CardFace } from './CardFace'
+import { CardText } from './CardText'
 import { textCss, titleCss } from './dialogCss'
 import { PanelDialog } from './PanelDialog'
 import { TablePanel } from './TablePanel'
@@ -27,7 +28,7 @@ export const ClassPanel: FC = () => {
   const info = (
     <div css={infoCss}>
       <h2 css={titleCss}>{t(rule === RuleId.Olrun ? 'class.choose.olrun' : 'class.choose', { card: getName(card) })}</h2>
-      <p css={textCss}>{getText(card)}</p>
+      <p css={textCss}><CardText card={card}>{getText(card)}</CardText></p>
     </div>
   )
   // Olrun stays where she is: only her picture is here. The others come on the panel, and are dragged from there

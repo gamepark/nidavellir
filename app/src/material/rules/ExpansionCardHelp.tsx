@@ -8,9 +8,11 @@ import { isDeleteItemType, isMoveItemType, MaterialMove, MoveItem } from '@gamep
 import { FC } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { CardLink } from '../../dialog/CardLink'
+import { CardText } from '../../dialog/CardText'
 import { useTable } from '../../table/useTable'
 import { moveButtonCss } from '../../theme/moveButtonCss'
 import { getCardFamily, useCardTexts } from '../useCardTexts'
+import { BroughtCard } from './BroughtCard'
 import { ClassScore } from './ClassScore'
 import { ColumnButton } from './ColumnButton'
 import { HelpActions } from './HelpActions'
@@ -42,7 +44,10 @@ export const ExpansionCardHelp: FC<MaterialHelpProps> = (props) => {
       <HelpTitle type={column} subtitle={family && t(`card.family.${family}`)}>
         {getName(card)}
       </HelpTitle>
-      <p>{getText(card)}</p>
+      <p>
+        <CardText card={card}>{getText(card)}</CardText>
+      </p>
+      <BroughtCard by={card} />
       {captured !== undefined && (
         <p>
           <Trans i18nKey="giant.holds" components={[<CardLink key={0} card={captured} />]} />
@@ -56,7 +61,9 @@ export const ExpansionCardHelp: FC<MaterialHelpProps> = (props) => {
       {family && !(isOwned && isGiant(card) && !isWaiting) && <p>{t(`card.family.${family}.help`)}</p>}
       {withRule.includes(card) && (
         <FullRule>
-          <p>{t(`card.rule.${card}`)}</p>
+          <p>
+            <CardText card={card}>{t(`card.rule.${card}`)}</CardText>
+          </p>
         </FullRule>
       )}
       <HelpActions>
@@ -77,4 +84,4 @@ export const ExpansionCardHelp: FC<MaterialHelpProps> = (props) => {
 const withoutPoints = [Card.Thrivaldi, Card.Skymir, Card.Hrungnir]
 
 /** The cards whose text leaves a question open */
-const withRule = [Card.FafnirBaleygr, Card.Vidofnir, Card.Megingjord, Card.Brisingamens, Card.Mjollnir, Card.Hofud, Card.Jarnglofi, Card.Gjallarhorn, Card.Loki, Card.Freya, Card.Frigg, Card.Odin, Card.Thor, Card.Thrivaldi, Card.Skymir, Card.Garm, Card.Ratatosk, Card.Svafa]
+const withRule = [Card.FafnirBaleygr, Card.Vidofnir, Card.Megingjord, Card.Brisingamens, Card.Mjollnir, Card.Hofud, Card.Jarnglofi, Card.Gjallarhorn, Card.Loki, Card.Freya, Card.Frigg, Card.Odin, Card.Thrivaldi, Card.Skymir, Card.Garm, Card.Ratatosk, Card.Svafa]

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { NidavellirRules } from '@gamepark/nidavellir/NidavellirRules'
 import { usePlayerName, usePlayerId, useRules } from '@gamepark/react-game'
+import { CardText } from '../dialog/CardText'
 
 export const ThrudHeader = () => {
   const rules = useRules<NidavellirRules>()!
@@ -10,7 +11,7 @@ export const ThrudHeader = () => {
   const me = playerId === activePlayer
   const { t } = useTranslation()
   if (me) {
-    return <>{t('header.thrud.me')}</>
+    return <CardText>{t('header.thrud.me')}</CardText>
   }
-  return <>{t('header.thrud', { player })}</>
+  return <CardText>{t('header.thrud', { player })}</CardText>
 }

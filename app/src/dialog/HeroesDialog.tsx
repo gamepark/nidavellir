@@ -15,6 +15,7 @@ import { useCardTexts } from '../material/useCardTexts'
 import { ScoreLabel } from '../score/ScoreLabel'
 import { useTable } from '../table/useTable'
 import { CardFace } from './CardFace'
+import { CardText } from './CardText'
 import { textCss, titleCss } from './dialogCss'
 import { GameDialog } from './GameDialog'
 import { MoveButtons } from './MoveButtons'
@@ -82,7 +83,7 @@ const HeroDetail: FC<HeroDetailProps> = ({ card, width, height, moves, label, is
       <div css={infoCss}>
         <h3 css={titleCss}>{getName(card)}</h3>
         <p key={card} css={[textCss, scrollCss]} tabIndex={0}>
-          {getText(card)}
+          <CardText card={card}>{getText(card)}</CardText>
         </p>
         {/* What the class of the hero is worth now. The points the hero would bring are for the player to work out */}
         {location && player !== undefined && (

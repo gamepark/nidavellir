@@ -3,6 +3,7 @@ import { Card } from '@gamepark/nidavellir/cards/Cards'
 import { FC, PropsWithChildren } from 'react'
 import { useCardTexts } from '../material/useCardTexts'
 import { CardLink } from './CardLink'
+import { CardText } from './CardText'
 import { textCss } from './dialogCss'
 
 /** What the card you have just touched does. Its name opens its sheet */
@@ -16,7 +17,7 @@ export const CardSummary: FC<PropsWithChildren<{ card?: Card; className?: string
         <>
           <CardLink card={card} />
           {' – '}
-          {getText(card)}
+          <CardText card={card}>{getText(card)}</CardText>
         </>
       )}
     </p>

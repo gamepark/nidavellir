@@ -10,10 +10,12 @@ import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { MaterialHelpProps, PlayMoveButton, useLegalMoves, usePlayerId, useRules } from '@gamepark/react-game'
 import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { Trans, useTranslation } from 'react-i18next'
+import { CardText } from '../../dialog/CardText'
 import { ClassCards } from '../../score/ClassCards'
 import { getHeroName, getHeroNickname } from '../../table/heroName'
 import { moveButtonCss } from '../../theme/moveButtonCss'
 import { getCardFamily } from '../useCardTexts'
+import { BroughtCard } from './BroughtCard'
 import { ClassScore } from './ClassScore'
 import { ColumnButton } from './ColumnButton'
 import { ExpansionCardHelp } from './ExpansionCardHelp'
@@ -171,14 +173,15 @@ const HeroRules = (props: MaterialHelpProps) => {
       <HelpTitle type={scoreType} subtitle={getHeroNickname(name)}>
         {getHeroName(name)}
       </HelpTitle>
-      <p>{t(`hero.text.${front}`, { grades: (Cards[front] as HeroDescription).minGrades })}</p>
+      <p>
+        <CardText card={front}>{t(`hero.text.${front}`, { grades: (Cards[front] as HeroDescription).minGrades })}</CardText>
+      </p>
+      <BroughtCard by={front} />
       {front !== Card.Thrud && scoreType !== undefined && owner !== undefined && <ClassScore type={scoreType} player={owner} />}
       {heroesWithRule.includes(front) && (
         <FullRule>
           <p>
-            <Trans i18nKey={`rule.hero.${front}`} values={{ additionalValue: 7 }}>
-              <strong />
-            </Trans>
+            <CardText card={front}>{t(`rule.hero.${front}`, { additionalValue: 7 })}</CardText>
           </p>
         </FullRule>
       )}
