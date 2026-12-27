@@ -28,14 +28,14 @@ const columnGap = 0.5
 /** The grades printed on a card are this far apart, for a width of 1 */
 const gradeStep = 0.235
 
-/** The armies of all the players, side by side with all their cards. On a vertical screen, one under the other */
+/** The armies of all the players with all their cards, two by two: the window scrolls. On a vertical screen, one under the other */
 export const ArmiesDialog: FC = () => {
   const { t } = useTranslation()
   const { rules, context } = useTable()
   const { isPortrait, width } = useDialogSize()
   const players: PlayerId[] = [...rules.players].sort((a, b) => getSeat(a, context) - getSeat(b, context))
-  const perLine = isPortrait ? 1 : players.length === 4 ? 2 : Math.min(3, players.length)
-  const armyWidth = Math.min(isPortrait ? 100 : 66, (width - (perLine - 1) * armyGap) / perLine)
+  const perLine = isPortrait ? 1 : 2
+  const armyWidth = Math.min(isPortrait ? 100 : 74, (width - (perLine - 1) * armyGap) / perLine)
   const columnWidth = (armyWidth - 5 * columnGap) / 6
   const most = new Map(dwarfTypes.map((type) => [type, Math.max(1, ...players.map((player) => new Army(rules.game, player).countGradesOfType(type)))]))
   return (

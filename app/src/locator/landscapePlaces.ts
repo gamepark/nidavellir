@@ -41,7 +41,7 @@ const getClosed = (context: TableContext) => (hasCamp(context) ? bidsWithCamp : 
 const getBids = (context: TableContext) => (isPlacingBids(context) && !isWholeArmy(context) ? getClosed(context) : undefined)
 
 /** The camp, at the left of the taverns. It stays there once it is closed: nothing moves until the next tavern */
-const camp = { bids: 32.8, open: 32.4, card: 9.9, openCard: 9.4 }
+const camp = { bids: 32.8, open: 32.4, card: 9.9, openCard: 9.8 }
 const getCampWidth = (context: TableContext) => {
   if (!hasCamp(context)) return 0
   return getOpenTavern(context) === undefined ? camp.bids : camp.open
@@ -149,7 +149,7 @@ export const landscapePlaces: Places = {
     const { x, width } = getTavernColumn(tavern, open, mainX, allWidth, isNarrow)
     const signWidth = closed ? closed.sign : isOpen ? 12.4 : 10.2
     const sign = { x: isOpen ? x : x + (width - signWidth) / 2, y: signY, width: signWidth, height: signWidth * signRatio }
-    const openCard = Math.min(seats === 5 ? 15.3 : 19.2, (width - 1.6) / seats - 1.6)
+    const openCard = Math.min(seats === 5 ? 16 : 19.9, (width - 1.6) / seats - 1.6)
     const cardWidth = closed ? closed.card : isOpen ? openCard : isNarrow ? 6.5 : 8.6
     const perLine = isOpen ? seats : isBehind ? 2 : seats === 5 || (isNarrow && seats === 4) ? 3 : seats
     const gap = { x: cardWidth + (isOpen ? 1.6 : 1), y: cardWidth * cardRatio + (isBehind ? 1 : 0.8) }
@@ -157,7 +157,7 @@ export const landscapePlaces: Places = {
     const lines = Math.ceil(seats / perLine)
     const cardHeight = cardWidth * cardRatio
     return {
-      area: { x, y: top - 1, width, height: gap.y * (lines - 1) + cardHeight + 2 + (isOpen ? 5 : 0) },
+      area: { x, y: top - 1, width, height: gap.y * (lines - 1) + cardHeight + 2 + (isOpen ? 4 : 0) },
       sign,
       cardWidth,
       cards: { x: x + width / 2, y: top + cardHeight / 2, perLine, gap },
@@ -175,7 +175,7 @@ export const landscapePlaces: Places = {
     const signWidth = isOpen ? 14 : 17
     const top = isOpen ? 21.4 : 21.2
     // Under each card, the button that takes it
-    const gap = { x: card + (isOpen ? 1.2 : 1), y: card * cardRatio + (isOpen ? 5.9 : 0.8) }
+    const gap = { x: card + (isOpen ? 1.2 : 1), y: card * cardRatio + (isOpen ? 5 : 0.8) }
     return {
       sign: { x: isOpen ? margin : margin + (width - signWidth) / 2, y: isOpen ? 8.4 : 7.4, width: signWidth, height: signWidth * campSignRatio },
       area: { x: margin, y: top - 1.2, width, height: 2 * gap.y + (isOpen ? 0.8 : 1.6) },
