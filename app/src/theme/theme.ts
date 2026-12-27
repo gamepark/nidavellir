@@ -1,24 +1,12 @@
 import { css } from '@emotion/react'
-import { BottomBarNavigation, GameProvider } from '@gamepark/react-game'
+import { GameProvider } from '@gamepark/react-game'
 import { ComponentProps } from 'react'
 import map from '../images/table/map.jpg'
+import { DialogCloseButton } from './DialogCloseButton'
+import { PageNavigation } from './PageNavigation'
+import { colors, displayFont } from './style'
 
-export const colors = {
-  text: '#f0ede5',
-  gold: '#ffd15c',
-  playable: '#f0b532'
-}
-
-export const displayFont = "'Norse', serif"
-
-/** The dark steel of the panels and buttons */
-export const steelCss = css`
-  background: linear-gradient(#2d343bf2, #171b20f2);
-  color: ${colors.text};
-  box-shadow:
-    0 0.4em 1em #000a,
-    inset 0 0 0 0.1em #a58a5c55;
-`
+export * from './style'
 
 /** The slate of the rulebook, engraved with the map of the kingdom */
 export const slateCss = css`
@@ -29,11 +17,22 @@ export const slateCss = css`
   color: ${colors.text};
 `
 
-/** The corners of the screen: as dark as the header */
+/** The buttons in the corners of the screen: round, inside the header */
 const cornerCss = css`
-  background: #14171b;
-  box-shadow: none;
-  border-radius: 0;
+  margin: 0.25em;
+  width: 2em;
+  height: 2em;
+  padding: 0;
+  border-radius: 50%;
+  background: #353d4c;
+  box-shadow: 0 0.06em 0.15em #0009;
+
+  /* A finger can also touch around */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -0.25em;
+  }
 `
 
 export const theme: ComponentProps<typeof GameProvider>['theme'] = {
@@ -59,20 +58,10 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
     mainButton: cornerCss,
     popButton: css`
       ${cornerCss};
+      margin: 0.35em;
+      width: 1.8em;
+      height: 1.8em;
       color: ${colors.text};
-    `
-  },
-  // On a computer, up to the players: they stay in sight while the history is read
-  journal: {
-    panel: css`
-      @media (pointer: fine) and (min-aspect-ratio: 3/2) {
-        width: 46dvw;
-      }
-    `,
-    historyEntry: css`
-      @media (pointer: fine) and (min-aspect-ratio: 3/2) {
-        font-size: 1.2em;
-      }
     `
   },
   result: {
@@ -106,50 +95,29 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       border-radius: 0;
       clip-path: polygon(0 0, 7em 0, 7.7em 1.3em, 8em 0, 100% 0, 100% calc(100% - 3em), calc(100% - 1em) 100%, 0 100%, 0 42%, 1.6em 41.4%, 0 40.6%);
     `,
-    // On a phone held sideways, the picture leaves room for the bar below it
+    // The same width whether the complete rule is open or not, and narrower without a picture. On a phone held sideways, the picture leaves room for the bar below it
     helpLayout: css`
+      width: 80dvw;
+
+      &:has(> :only-child) {
+        width: 60dvw;
+      }
+
+      @media (orientation: portrait) {
+        &,
+        &:has(> :only-child) {
+          width: 90dvw;
+        }
+      }
+
       @media (orientation: landscape) and (max-height: 500px) {
         > :first-child {
           zoom: 0.87;
         }
       }
     `,
-    navigation: BottomBarNavigation,
-    // Its colors come from the primary color, too dark to be read here
-    navigationCss: css`
-      flex-shrink: 0;
-      padding: 0.5em 0.8em;
-      border-top-color: #ffffff26;
-      background: #0b0e1580;
-
-      && > button {
-        min-height: 1.9em;
-        padding: 0.2em 0.8em;
-        border: 0;
-        border-radius: 0;
-        ${steelCss};
-        font: bold 1.35em/1 ${displayFont};
-
-        &:hover:not(:disabled) {
-          background: linear-gradient(#3d4650, #242a31);
-        }
-
-        /* Large enough for a finger, even on a phone held sideways */
-        @media (pointer: coarse) {
-          min-height: 38px;
-          padding: 0.3em 0.7em;
-          font-size: max(1.05em, 18px);
-        }
-      }
-
-      && > div {
-        white-space: nowrap;
-      }
-
-      && > div > div > div {
-        background: ${colors.gold};
-      }
-    `
+    navigation: PageNavigation,
+    closeButton: DialogCloseButton
   },
   header: {
     bar: css`

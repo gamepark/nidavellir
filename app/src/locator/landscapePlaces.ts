@@ -1,5 +1,5 @@
-import { cardRatio, center, Places, Round, signRatio } from './places'
-import { getFullPouchCells, getOpenTavern, getSeat, getSeats, getShownPlayer, isOnlyPouch, isPlacingBids, isWholeArmy, TableContext, View } from './tableState'
+import { cardRatio, center, getSignOnly, Places, Round, signRatio } from './places'
+import { getFullPouchCells, getOpenTavern, getSeat, getSeats, getShownPlayer, isBiddingFromArmy, isOnlyPouch, isPlacingBids, isTreasureBeside, isWholeArmy, TableContext, View } from './tableState'
 
 /** The table is the whole screen in 16/9: 1em is 1% of its height, and the header takes the first 7em */
 const table = { xMin: 0, xMax: 177.8, yMin: 7, yMax: 100 }
@@ -17,7 +17,10 @@ const bids = {
 const getBids = (context: TableContext) => (isPlacingBids(context) && !isWholeArmy(context) ? bids[getSeats(context) as keyof typeof bids] : undefined)
 
 const getUsualArmyTop = ({ rules }: TableContext) => (rules.players.length === 5 ? 66.4 : 61.6)
-const getArmyTop = (context: TableContext) => (isWholeArmy(context) ? 15.6 : (getBids(context)?.army ?? getUsualArmyTop(context)))
+/** Above the whole army, when you bid from there */
+const armySign = { y: 15.6, width: 12.4, gap: 14 }
+const getArmyTop = (context: TableContext) =>
+  (isWholeArmy(context) ? (isBiddingFromArmy(context) ? armySign.y + armySign.width * signRatio + 1.6 : 15.6) : (getBids(context)?.army ?? getUsualArmyTop(context)))
 
 const armyX = 21.1
 const columnGap = 0.7
@@ -64,11 +67,19 @@ const viewButtons = [View.Heroes, View.Treasure, View.Distinctions]
 /** The deck and the discard, in the bottom right corner */
 const piles = { deck: { x: 159, y: 91.6 }, discard: { x: 170, y: 91.6 }, cardWidth: 8.6 }
 
+/** The treasure takes the place of the panels of the players, and the buttons are always under it */
+const besideBottom = 9.3 + 5 * 9.1
+
 export const landscapePlaces: Places = {
   isPortrait: false,
   table,
 
   getTavern(tavern, context) {
+    if (isWholeArmy(context) && isBiddingFromArmy(context)) {
+      const { y, width, gap } = armySign
+      const middle = armyX + (5 * columnWidth + 4 * columnGap) / 2
+      return getSignOnly({ x: middle + (tavern - 2) * (width + gap) - width / 2, y, width, height: width * signRatio })
+    }
     const seats = getSeats(context)
     const open = getOpenTavern(context)
     const isOpen = open === tavern
@@ -148,9 +159,9 @@ export const landscapePlaces: Places = {
 
   gem: { x: 7, y: -2.2, scale: 0.52 },
 
-  getViewButton: (view, { rules }) => ({
+  getViewButton: (view, context) => ({
     x: panels.x,
-    y: panels.y + rules.players.length * (panels.height + panels.gap) + 1.3 + viewButtons.indexOf(view) * 6,
+    y: (isTreasureBeside(context) ? besideBottom : panels.y + context.rules.players.length * (panels.height + panels.gap)) + 1.3 + viewButtons.indexOf(view) * 6,
     width: panels.width,
     height: 5.1
   }),
@@ -172,10 +183,20 @@ export const landscapePlaces: Places = {
       card: { x: 150.8, y: 41.3, size: 32.2 }
     },
     getTreasure(choices) {
+      if (!choices) {
+        const slab = { x: panels.x - 0.6, y: 8.4, width: panels.width + 1.2, height: besideBottom - 8.4 }
+        return {
+          slab,
+          choices: { ...slab, perLine: 1 },
+          title: slab.y,
+          grid: { x: slab.x + 4.5, y: slab.y + 8.7, size: 5.3, perLine: 3, gap: { x: 7.6, y: 5.6 } },
+          isBeside: true
+        }
+      }
       const lines = Math.ceil(choices / 4)
-      const title = lines ? 13 + lines * 14.7 : 0
+      const title = 13 + lines * 14.7
       const height = title + 28.6
-      const y = Math.max(8.4, (choices ? 45 : 50) - height / 2)
+      const y = Math.max(8.4, 45 - height / 2)
       return {
         slab: { x: 36.7, y, width: 104.4, height },
         choices: { x: 40, y: y + 13, width: 97.8, height: 12.9, perLine: 4 },

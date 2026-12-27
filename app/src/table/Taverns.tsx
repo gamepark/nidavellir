@@ -8,7 +8,7 @@ import { useLegalMoves, usePlayerName, useRules } from '@gamepark/react-game'
 import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { CSSProperties, FC } from 'react'
 import wood from '../images/table/wood.jpg'
-import { getMe, getNextBid, getOpenTavern, getQueue, getSelectedCoin, getSignCoin, getShownPlayer, isBidding, isChoosingCoin, isTavernHidden } from '../locator/TableLayout'
+import { getMe, getNextBid, getOpenTavern, getQueue, getSelectedCoin, getSignCoin, getShownPlayer, isBidding, isTavernHidden } from '../locator/TableLayout'
 import { colors, displayFont, steelCss } from '../theme/theme'
 import { fitName } from './fitName'
 import { placeCss, tableTop } from './placeCss'
@@ -34,7 +34,8 @@ export const Taverns: FC = () => {
   return (
     <>
       {taverns.filter((tavern) => !isTavernHidden(tavern, context)).map((tavern) => {
-        const { sign, area } = places.getTavern(tavern, context)
+        const { sign, area, isSignOnly } = places.getTavern(tavern, context)
+        if (isSignOnly) return null
         return (
           <div key={tavern}>
             {!places.isPortrait &&
@@ -42,7 +43,7 @@ export const Taverns: FC = () => {
               <div key={side} css={[placeCss({ x: sign.x + sign.width * side - 0.3, y: tableTop, width: 0.6, height: sign.y - tableTop + 1.2 }), chainCss]} />
             ))}
             {isLit && !places.isPortrait && <div css={[placeCss({ x: sign.x - sign.width, y: tableTop, width: sign.width * 3, height: sign.height * 2 }), lanternCss, !isCurrent(tavern) && dimCss]} />}
-            {(isLit || isCurrent(tavern)) && !(places.isPortrait && isChoosingCoin(context)) && <div css={[placeCss(area), woodCss, isLit && targets.length > 0 && !isCurrent(tavern) && shadeCss]} />}
+            {(isLit || isCurrent(tavern)) && <div css={[placeCss(area), woodCss, isLit && targets.length > 0 && !isCurrent(tavern) && shadeCss]} />}
           </div>
         )
       })}

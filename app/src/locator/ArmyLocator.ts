@@ -31,6 +31,11 @@ export class ArmyLocator extends PlacedLocator {
     return { x, y, z: 1 + item.location.x! * 0.05, scale: width / cardDescription.width }
   }
 
+  /** Most cards of a column are under the next ones */
+  getHoverTransform() {
+    return ['translate3d(0, -20%, 10em)', 'scale(1.4)']
+  }
+
   hide(item: MaterialItem, context: ItemContext) {
     return isArmyFolded(context) || !isShown(item.location.player, context)
   }

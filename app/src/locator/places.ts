@@ -27,6 +27,8 @@ export type TavernLayout = {
   isOpen: boolean
   isBehind: boolean
   isHidden?: boolean
+  /** Only the sign, to place a coin: the cards are not displayed */
+  isSignOnly?: boolean
 }
 
 export type ArmyLayout = {
@@ -79,9 +81,21 @@ export type Places = {
       card: Round
     }
     /** With the coins you can choose above it, when you have to */
-    getTreasure(choices: number): { slab: Rect; choices: Rect & { perLine: number }; title: number; grid: Grid }
+    /** With nothing to choose, it leaves all that you play with in sight */
+    getTreasure(choices: number, context: TableContext): { slab: Rect; choices: Rect & { perLine: number }; title: number; grid: Grid; isBeside?: boolean }
     distinctions: { crown: Rect; getPlaque(index: number): Rect; getCard(index: number): Round }
   }
   drawnCardWidth: number
   getDrawnCards(context: TableContext): Point
 }
+
+/** A tavern without its cards: they are hidden behind the sign */
+export const getSignOnly = (sign: Rect): TavernLayout => ({
+  area: sign,
+  sign,
+  cardWidth: 4,
+  cards: { ...center(sign), perLine: 5, gap: { x: 0, y: 0 } },
+  isOpen: false,
+  isBehind: false,
+  isSignOnly: true
+})

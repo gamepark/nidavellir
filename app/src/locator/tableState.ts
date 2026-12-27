@@ -64,10 +64,22 @@ export const getOpenView = (context: TableContext): View | undefined => {
   if (current !== undefined && current >= View.Hero) return View.Heroes
   const view = current === getMe(context) ? undefined : current
   if (view !== undefined) return isPlayerView(view) ? undefined : view
+  return getNeededView(context)
+}
+
+/** What the game asks to look at now: it opens by itself */
+export const getNeededView = (context: TableContext): View | undefined => {
+  const { rules } = context
   if (distinctionRules.includes(rules.game.rule?.id)) return View.Distinctions
   if (rules.game.rule?.id === RuleId.RecruitHero && rules.getActivePlayer() === context.player) return View.Heroes
   return countCoinChoices(context) ? View.Treasure : undefined
 }
+
+/** The treasure when you only look at it: nothing goes dark, you still play */
+export const isTreasureBeside = (context: TableContext) => getOpenView(context) === View.Treasure && !countCoinChoices(context)
+
+/** What is open is in front of the table */
+export const isTableCovered = (context: TableContext) => getOpenView(context) !== undefined && !isTreasureBeside(context)
 
 /** The troops are evaluated at the end of the first age: everybody watches */
 const distinctionRules: (RuleId | undefined)[] = [
@@ -77,12 +89,6 @@ const distinctionRules: (RuleId | undefined)[] = [
   RuleId.KingsGreatArmorer,
   RuleId.PioneerOfTheKingdom
 ]
-
-/** Someone asked for this view. Otherwise, it opened by itself */
-export const isViewAsked = (context: TableContext) => {
-  const view = getView(context.rules)
-  return view !== undefined && view !== View.Chosen && view !== getMe(context)
-}
 
 export const hasJustChosen = ({ rules }: TableContext) => getView(rules) === View.Chosen
 
@@ -188,6 +194,9 @@ const isStillBidding = (player: PlayerId | undefined, { rules }: TableContext) =
 export const isOnlyPouch = (player: PlayerId | undefined, context: TableContext) =>
   !isStillBidding(player, context) &&
   context.rules.material(MaterialType.Coin).player(player).location(LocationType.Hand).length + getFullPouchCells(player, context).length <= 2
+
+/** You can also bid while you look at your army: the signs of the taverns are above it */
+export const isBiddingFromArmy = (context: TableContext) => isStillBidding(context.player, context) && isShown(context.player, context) && isArmyAsked(context)
 
 /** Until the bids of the player displayed are placed, their coins are what matters */
 export const isPlacingBids = (context: TableContext) => {

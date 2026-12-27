@@ -4,7 +4,7 @@ import { ItemContext, MaterialContext } from '@gamepark/react-game'
 import { Location, MaterialItem } from '@gamepark/rules-api'
 import { cardDescription } from '../material/DwarfCardDescription'
 import { PlacedLocator } from './PlacedLocator'
-import { center, getPlaces, getTavernCardPosition, isChoosingCoin, isTavernHidden } from './TableLayout'
+import { center, getPlaces, getTavernCardPosition, isTavernHidden } from './TableLayout'
 import { TavernLocatorDescription } from './TavernLocatorDescription'
 
 /** Three taverns side by side, each under its sign. The one where the players are choosing grows */
@@ -26,11 +26,11 @@ export class TavernLocator extends PlacedLocator {
   }
 
   hide(item: MaterialItem, context: ItemContext) {
-    return isTavernHidden(item.location.id, context) || (getPlaces().isPortrait && isChoosingCoin(context))
+    return isTavernHidden(item.location.id, context) || !!getPlaces().getTavern(item.location.id, context).isSignOnly
   }
 
-  /** Only the cards of the taverns that step back need to grow to be read */
+  /** A card grows in front of the others. On the open tavern, its bottom does not move: it does not hide the button that takes it */
   getHoverTransform(item: MaterialItem, context: ItemContext) {
-    return getPlaces().getTavern(item.location.id, context).isBehind ? ['translateZ(10em)', 'scale(1.8)'] : ['translate3d(0, -3%, 1em)', 'scale(1.04)']
+    return getPlaces().getTavern(item.location.id, context).isBehind ? ['translateZ(10em)', 'scale(2.1)'] : ['translate3d(0, -17.5%, 10em)', 'scale(1.35)']
   }
 }

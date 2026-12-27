@@ -4,7 +4,8 @@ import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { CardDescription, ItemContext } from '@gamepark/react-game'
 import { MaterialItem, MaterialMove, MaterialMoveBuilder } from '@gamepark/rules-api'
-import { getPlaces, getReadHero, View } from '../locator/TableLayout'
+import { sharpCss } from '../animation/sharpCss'
+import { getOpenTavern, getPlaces, getReadHero, View } from '../locator/TableLayout'
 import { goldCss } from '../theme/goldCss'
 import { DwarfCardHelp } from './rules/DwarfCardHelp'
 import Blacksmith1 from '../images/cards/age-card/blacksmith/Blacksmith1.jpg'
@@ -180,9 +181,10 @@ export class DwarfCardDescription extends CardDescription {
   }
 
   getItemExtraCss(item: MaterialItem, context: ItemContext) {
-    if (item.location.type === LocationType.HeroesDeck) return getReadHero(context) === context.index && readCss
+    if (item.location.type === LocationType.HeroesDeck) return [sharpCss, getReadHero(context) === context.index && readCss]
     // The taverns that are not being played step back
-    return item.location.type === LocationType.Tavern && getPlaces().getTavern(item.location.id, context).isBehind && dimCss
+    if (item.location.type !== LocationType.Tavern) return undefined
+    return getPlaces().getTavern(item.location.id, context).isBehind ? dimCss : getOpenTavern(context) === item.location.id && sharpCss
   }
 }
 
@@ -195,9 +197,9 @@ const readCss = css`
 
 const dimCss = css`
   opacity: 0.85;
-  transition: opacity 0.15s;
 
-  &:hover {
+  /* The pointer is over the item, not over what is displayed. As long as it is translucent, it cannot come in front of the other cards */
+  *:hover > & {
     opacity: 1;
   }
 `

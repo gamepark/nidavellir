@@ -11,6 +11,7 @@ export const placeCss = ({ x, y, width, height }: Rect) => css`
   top: ${y - tableTop}em;
   width: ${width}em;
   height: ${height}em;
+  transform: translate(0);
 `
 
 /** All that is under the header, even on a screen longer than the table: there is a gap between the header and the table */

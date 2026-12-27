@@ -30,6 +30,11 @@ export class CommandZoneLocator extends PlacedLocator {
     return { x, y, z: 1 + index * 0.05, scale: width / cardDescription.width }
   }
 
+  /** The heroes and the distinctions cover each other */
+  getHoverTransform() {
+    return ['translate3d(0, -20%, 10em)', 'scale(1.4)']
+  }
+
   hide(item: MaterialItem, context: ItemContext) {
     return isArmyFolded(context) || !isShown(item.location.player, context)
   }

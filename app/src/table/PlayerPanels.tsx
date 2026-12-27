@@ -2,15 +2,17 @@ import { css } from '@emotion/react'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import { Avatar, PlayerTimer, usePlayerName } from '@gamepark/react-game'
 import { FC } from 'react'
-import { getMe, getOpenView, getShownPlayer, isArmyAsked, View } from '../locator/TableLayout'
+import { getMe, getOpenView, getShownPlayer, isArmyAsked, isTreasureBeside, isWholeArmy, View } from '../locator/TableLayout'
 import { colors, displayFont, steelCss } from '../theme/theme'
 import { fitName } from './fitName'
 import { placeCss } from './placeCss'
 import { useChangeView, useTable } from './useTable'
 
-/** Each player: their avatar, their gem, their name, their points and their time. A click shows their army */
+/** Each player: their avatar, their gem, their name, their points and their time. A click shows their army, whole if you were already looking at a whole one */
 export const PlayerPanels: FC = () => {
-  const { rules } = useTable()
+  const { rules, context, places } = useTable()
+  // On a wide screen, the treasure takes their place
+  if (!places.isPortrait && isTreasureBeside(context)) return null
   return (
     <>
       {rules.players.map((player) => (
@@ -33,7 +35,7 @@ const Panel: FC<{ player: PlayerId }> = ({ player }) => {
     <button
       css={[placeCss(rect), steelCss, panelCss, isPortrait && portraitPanelCss, shown && shownCss, rules.isTurnToPlay(player) && activeCss]}
       aria-pressed={shown}
-      onClick={() => changeView(shown ? me : player === me ? View.MyArmy : player)}
+      onClick={() => changeView(shown ? me : isWholeArmy(context) ? View.WholeArmy + player : player === me ? View.MyArmy : player)}
     >
       <Avatar playerId={player} css={[avatarCss, isPortrait && portraitAvatarCss]} speechBubble={!isPortrait} />
       <span css={nameCss} style={{ fontSize: `${isPortrait ? fitName(name, rect.width - 1, 1.9) : fitName(name, 13.5, 2.3)}em` }}>

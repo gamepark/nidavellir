@@ -18,13 +18,13 @@ import { useTable } from '../useTable'
 import { ChoiceButton } from './ChoiceButton'
 import { CloseButton, portraitTitleCss, Slab, textDepthCss, titleCss } from './Slab'
 
-/** The coins of the treasure, below the ones you can choose when you have to */
+/** The coins of the treasure: beside the table when you only look at them, below the ones you can choose when you have to */
 export const TreasureStage: FC = () => {
   const { t } = useTranslation()
   const { rules, context, places } = useTable()
   const { isPortrait } = places
   const count = countCoinChoices(context)
-  const { slab, choices, title } = places.stage.getTreasure(count)
+  const { slab, choices, title, isBeside } = places.stage.getTreasure(count, context)
   const isTrade = rules.game.rule?.id === RuleId.TradeCoin
   const moves = useLegalMoves<MaterialMove>((move) => isChoosingCoin(context) && (isMoveItemType(MaterialType.Coin)(move) || isCustomMoveType(CustomMoveType.TradeCoins)(move)))
   const bonus: number | undefined = isTrade ? undefined : rules.remind(Memory.TransformBonus)
@@ -68,8 +68,8 @@ export const TreasureStage: FC = () => {
           </div>
         </>
       )}
-      <div css={[placeCss({ x: slab.x + pad, y: title + (count ? 1.6 : top), width: slab.width - 12, height: 5 }), textDepthCss]}>
-        <h2 css={[titleCss, isPortrait && portraitTitleCss, count > 0 && smallTitleCss]}>{t('treasure.title')}</h2>
+      <div css={[placeCss({ x: slab.x + (isBeside ? 1.6 : pad), y: title + (count || isBeside ? 1.6 : top), width: slab.width - (isBeside ? 8 : 12), height: 5 }), textDepthCss]}>
+        <h2 css={[titleCss, isPortrait && portraitTitleCss, (count > 0 || isBeside) && smallTitleCss]}>{t(isBeside ? 'view.treasure' : 'treasure.title')}</h2>
       </div>
       <CloseButton rect={slab} />
     </>

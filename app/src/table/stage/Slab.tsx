@@ -1,26 +1,27 @@
 import { css } from '@emotion/react'
 import { FC, HTMLAttributes, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { getMe, isViewAsked, Rect, stageDepth, View } from '../../locator/TableLayout'
+import { getMe, getNeededView, Rect, stageDepth, View } from '../../locator/TableLayout'
+import { Cross, crossCss } from '../../theme/DialogCloseButton'
 import { colors, displayFont, slateCss } from '../../theme/theme'
 import { placeCss } from '../placeCss'
 import { useChangeView, useTable } from '../useTable'
 
-/** What opened by itself gives way to your army, the rest to the table */
+/** What the game asks for would open again by itself: it gives way to your army. The rest gives way to the table */
 export const useCloseStage = () => {
   const { context } = useTable()
   const changeView = useChangeView()
-  return () => changeView(isViewAsked(context) ? getMe(context) : View.MyArmy)
+  return () => changeView(getNeededView(context) === undefined ? getMe(context) : View.MyArmy)
 }
 
 export const CloseButton: FC<{ rect: Rect }> = ({ rect }) => {
   const { t } = useTranslation()
   const { places } = useTable()
   const close = useCloseStage()
-  const size = places.isPortrait ? 6.3 : 5.8
+  const size = places.isPortrait ? 5.6 : 5
   return (
-    <button css={[placeCss({ x: rect.x + rect.width - size, y: rect.y, width: size, height: size }), textDepthCss, closeCss]} aria-label={t('view.close')} onClick={close}>
-      <span>×</span>
+    <button css={[placeCss({ x: rect.x + rect.width - size - 1, y: rect.y + 1, width: size, height: size }), textDepthCss, crossCss]} aria-label={t('view.close')} onClick={close}>
+      <Cross />
     </button>
   )
 }
@@ -68,17 +69,4 @@ const edgeCss = css`
 
 const goldEdgeCss = css`
   background: linear-gradient(#ffdc7c, #d3951a);
-`
-
-const closeCss = css`
-  border: 0;
-  padding: 0;
-  background: #1c2026;
-  color: #fff;
-  cursor: pointer;
-
-  > span {
-    font-size: 3.4em;
-    line-height: 1;
-  }
 `

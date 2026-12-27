@@ -7,7 +7,7 @@ import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { uniqBy } from 'es-toolkit'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cardRatio, getOpenView, getSeats, getTavernCardPosition, isTavernHidden } from '../locator/TableLayout'
+import { cardRatio, getSeats, getTavernCardPosition, isTableCovered, isTavernHidden } from '../locator/TableLayout'
 import { displayFont } from '../theme/theme'
 import { placeCss } from './placeCss'
 import { useTable } from './useTable'
@@ -18,7 +18,7 @@ export const TakeCardButtons: FC = () => {
   const { rules, player, context, places } = useTable()
   const play = usePlay()
   const moves = useLegalMoves<MoveItem>(isMoveItemType(MaterialType.Card))
-  if (player === undefined || rules.game.rule?.id !== RuleId.ElvalandTurn || getOpenView(context) !== undefined) return null
+  if (player === undefined || rules.game.rule?.id !== RuleId.ElvalandTurn || isTableCovered(context)) return null
   const cards = rules.material(MaterialType.Card).location(LocationType.Tavern)
   const isNarrow = places.isPortrait && getSeats(context) > 3
   return (

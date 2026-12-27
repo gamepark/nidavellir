@@ -1,6 +1,6 @@
 import { Tavern } from '@gamepark/nidavellir/material/Tavern'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
-import { ArmyLayout, cardRatio, center, Grid, heroPlaces, Places, Round, signRatio, TavernLayout } from './places'
+import { ArmyLayout, cardRatio, getSignOnly, Grid, heroPlaces, Places, Round, signRatio, TavernLayout } from './places'
 import {
   getFullPouchCells,
   getMe,
@@ -9,6 +9,7 @@ import {
   getSeats,
   getShownPlayer,
   isArmyAsked,
+  isBiddingFromArmy,
   isWholeArmy,
   isBidding,
   isChoosingCoin,
@@ -102,6 +103,10 @@ export const getPortraitPlaces = (height: number): Places => {
 
   const armyCoinsY = mainTop + 6 + 4.2
 
+  // Bidding from your army: the three signs below the coins
+  const armySign = 14
+  const armySignsY = armyCoinsY + 5.6
+
   const getLane = (tavern: Tavern, context: TableContext): TavernLayout => {
     const seats = getSeats(context)
     const y = mainTop + (tavern - 1) * lane
@@ -152,8 +157,7 @@ export const getPortraitPlaces = (height: number): Places => {
   }
 
   const getCoinSign = (tavern: Tavern): TavernLayout => {
-    const sign = { x: edge + 1 + ((tavern - 1) * (width - 2 - coinSign)) / 2, y: mainTop + 0.8, width: coinSign, height: coinSign * signRatio }
-    return { area: sign, sign, cardWidth: 4, cards: { ...center(sign), perLine: 5, gap: { x: 0, y: 0 } }, isOpen: false, isBehind: false }
+    return getSignOnly({ x: edge + 1 + ((tavern - 1) * (width - 2 - coinSign)) / 2, y: mainTop + 0.8, width: coinSign, height: coinSign * signRatio })
   }
 
   /** The coins of the hand, centered where the pouch leaves room */
@@ -187,6 +191,7 @@ export const getPortraitPlaces = (height: number): Places => {
     getTavern(tavern, context) {
       const mode = getMode(context)
       if (mode === Mode.Coins) return getCoinSign(tavern)
+      if (mode === Mode.Army && isBiddingFromArmy(context)) return getSignOnly({ x: portraitWidth / 2 + (tavern - 2) * 18.4 - armySign / 2, y: armySignsY, width: armySign, height: armySign * signRatio })
       const open = mode === Mode.Choice ? getOpenTavern(context) : undefined
       if (open === tavern) return getOpen(context)
       if (open !== undefined) return getWaiting(tavern, open, context)
@@ -208,7 +213,7 @@ export const getPortraitPlaces = (height: number): Places => {
         case Mode.Coins:
           return { ...army, y: coinsRow + 8.4 }
         case Mode.Army:
-          return { ...army, y: armyCoinsY + 5.4 }
+          return { ...army, y: isBiddingFromArmy(context) ? armySignsY + armySign * signRatio + 1.4 : armyCoinsY + 5.4 }
       }
     },
 
@@ -285,7 +290,21 @@ export const getPortraitPlaces = (height: number): Places => {
         detail: { x: 0, y: yMax - heroDetailHeight, width: portraitWidth, height: heroDetailHeight },
         card: { x: 9.3, y: yMax - heroDetailHeight + 12.95, size: 15.2 }
       },
-      getTreasure(choices) {
+      getTreasure(choices, context) {
+        // While you bid, over the cards of the first tavern: its sign, the others and your coins stay in reach
+        if (!choices && getMode(context) === Mode.Bids) {
+          const { sign } = getLane(1, context)
+          const x = sign.x + sign.width + 0.8
+          const slab = { x, y: mainTop - 0.2, width: edge + width - x, height: 24 }
+          const step = (slab.width - 1.6) / 7
+          return {
+            slab,
+            choices: { ...slab, perLine: 1 },
+            title: slab.y,
+            grid: { x: x + 0.8 + step / 2, y: slab.y + 9, size: Math.min(step - 0.5, 5.6), perLine: 7, gap: { x: step, y: 5.9 } },
+            isBeside: true
+          }
+        }
         const lines = Math.ceil(choices / 2)
         const title = lines ? 12.4 + lines * 11.8 : 0
         const slabHeight = title + 32.4

@@ -10,6 +10,7 @@ import { LastBidsButton } from './table/LastBidsButton'
 import { PlayerPanels } from './table/PlayerPanels'
 import { Candlelight } from './table/Candlelight'
 import { PouchLabel } from './table/PouchLabel'
+import { isTableCovered } from './locator/TableLayout'
 import { LiveLog } from './log/LiveLog'
 import { Stage } from './table/stage/Stage'
 import { Taverns } from './table/Taverns'
@@ -31,7 +32,7 @@ export const GameDisplay = () => {
 }
 
 const Table = () => {
-  const { places } = useTable()
+  const { context, places } = useTable()
   const { yMin, yMax } = places.table
   const tableFontSize = (drawnScale * (100 - margin.top)) / (yMax - yMin)
   useNoNativeZoom()
@@ -43,20 +44,32 @@ const Table = () => {
         <Stage />
         <LiveLog />
         <FlightShield />
-        <PouchLabel />
-        <LastBidsButton />
-        <ArmyTitle />
-        <ArmyColumns />
-        <TakeCardButtons />
-        <PlayerPanels />
-        <ViewButtons />
-        <BackToMyArmy />
+        <div css={isTableCovered(context) ? coveredCss : tableCss}>
+          <PouchLabel />
+          <LastBidsButton />
+          <ArmyTitle />
+          <ArmyColumns />
+          <TakeCardButtons />
+          <PlayerPanels />
+          <ViewButtons />
+          <BackToMyArmy />
+        </div>
         {process.env.NODE_ENV === 'development' && <DevToolsHub />}
       </GameTable>
       <Global styles={style} />
     </>
   )
 }
+
+const tableCss = css`
+  display: contents;
+`
+
+/** Browsers do not always look at the depth to choose what is touched: what is under an open panel must not take its place */
+const coveredCss = css`
+  display: contents;
+  pointer-events: none;
+`
 
 const style = css`
   /* The light and the veil are wider than the screen: unlike hidden, clip never scrolls to them */
