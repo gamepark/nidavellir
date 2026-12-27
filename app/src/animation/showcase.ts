@@ -41,6 +41,12 @@ export const isChosenCard = (move: MaterialMove, rules: Rules) => {
   return origin !== LocationType.Army && armyLocations.includes(move.location.type!)
 }
 
+/** What you have just chosen yourself: you know what it is, it goes straight to its place. The coin you improve too: the panel told you what it becomes. The rest is still shown: a distinction, the coins of an exchange */
+export const isMyChoice = (move: MaterialMove, rules: Rules & Pick<MaterialRules, 'getActivePlayer'>, player?: PlayerId) =>
+  player !== undefined &&
+  rules.getActivePlayer() === player &&
+  (isChosenCard(move, rules) || (rules.game.rule?.id === RuleId.TransformCoin && (isGivenCoin(move, rules) || isGainedCoin(move, rules))))
+
 const getOrigin = (index: number, rules: Rules): LocationType | undefined => rules.material(MaterialType.Card).getItem(index)?.location.type
 
 /** Where the card is before it goes. The hero you recruit is the large one you were reading: the panel closes, and it flies from there */

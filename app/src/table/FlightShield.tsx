@@ -2,7 +2,7 @@ import { css, keyframes } from '@emotion/react'
 import { useAnimation } from '@gamepark/react-game'
 import { MaterialMove } from '@gamepark/rules-api'
 import { FC } from 'react'
-import { isChosenCard, isGivenCoin, isGreatGain } from '../animation/showcase'
+import { isChosenCard, isGivenCoin, isGreatGain, isMyChoice } from '../animation/showcase'
 import { stageDepth } from '../locator/TableLayout'
 import { placeCss } from './placeCss'
 import { useTable } from './useTable'
@@ -12,7 +12,7 @@ export const FlightShield: FC = () => {
   const { rules, player, places } = useTable()
   const animation = useAnimation<MaterialMove>(({ move }) => [isGreatGain, isChosenCard, isGivenCoin].some((isShown) => isShown(move, rules)))
   if (!animation) return null
-  const isGreat = isGreatGain(animation.move, rules)
+  const isGreat = isGreatGain(animation.move, rules) && !isMyChoice(animation.move, rules, player)
   const isMine = rules.getActivePlayer() === player
   if (!isGreat && !isMine) return null
   const { xMin, xMax, yMin, yMax } = places.table
