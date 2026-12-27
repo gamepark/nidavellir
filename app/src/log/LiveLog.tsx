@@ -12,7 +12,8 @@ export const LiveLog: FC = () => {
   const { xMin, xMax, yMax } = places.table
   // Nothing in front of what you are reading, nor of the steps of the tutorial
   if (rules.game.tutorial || isTableCovered(context)) return null
-  const height = places.isPortrait ? 16 : 34
+  // Room for a tavern with five players
+  const height = places.isPortrait ? 24 : 34
   const width = places.isPortrait ? xMax - xMin - 9 : 48
   return (
     <div css={[placeCss({ x: xMax - width - 1, y: yMax - height - 1, width, height }), liveCss]}>

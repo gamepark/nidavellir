@@ -49,7 +49,6 @@ export const roundLogCss = css`
 /** A tavern: a plank, where the sign hangs */
 export const tavernLogCss = css`
   margin-top: 0.8em;
-  overflow: visible;
   background: url(${wood}) center / cover;
   box-shadow:
     0 0.3em 0.7em #0008,
@@ -57,6 +56,11 @@ export const tavernLogCss = css`
     inset 0 0 1.5em #1a0f08b0;
   color: #fff;
   text-shadow: 0 0.06em 0.2em #000;
+
+  /* The sign goes over the edge of the plank: the live log would cut it */
+  && {
+    overflow: visible;
+  }
 `
 
 /** The power of an Ase only serves once: it takes more room than the other lines, on the picture of the Ase */
