@@ -38,6 +38,8 @@ export const GodPanel: FC = () => {
 }
 
 const panelCss = css`
+  /* It has little height: the card under the mouse goes further */
+  overflow: visible;
   display: flex;
   align-items: center;
   gap: 2em;

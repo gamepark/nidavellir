@@ -72,6 +72,11 @@ nidavellirAnimations
   .configure(and(isRule(RuleId.Bids), (move, { rules, player }) => isEndPlayerTurn(move) && (move.player === player || rules.game.rule?.players?.length === 1)))
   .duration(600)
 
+// One after the other, but five players must not wait too long
+nidavellirAnimations
+  .configure(and(isRule(RuleId.BidRevelation), isMoveItemType(MaterialType.Coin)))
+  .duration(700)
+
 // The last coin revealed can be read, then the coins and the names go to the order of the turn, all together
 nidavellirAnimations
   .configure(and(isRule(RuleId.BidRevelation), isStartPlayerTurn))
