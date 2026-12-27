@@ -48,12 +48,12 @@ export const ExpansionCardHelp: FC<MaterialHelpProps> = (props) => {
           <Trans i18nKey="giant.holds" components={[<CardLink key={0} card={captured} />]} />
         </p>
       )}
-      {isOwned && isGiant(card) && captured === undefined && <p>{t(isWaiting ? 'giant.waiting' : 'giant.lost')}</p>}
+      {isOwned && isGiant(card) && captured === undefined && !isWaiting && <p>{t('giant.lost')}</p>}
       {column !== undefined && player !== undefined && <ClassScore type={column} player={player} />}
       {score && !isMercenary(card) && !withoutPoints.includes(card) && (
         <p css={panelCss}>{t('card.worth', { score: isArtefact(card) ? score.getArtefact(card) : score.getMythology(card) })}</p>
       )}
-      {family && captured === undefined && <p>{t(`card.family.${family}.help`)}</p>}
+      {family && !(isOwned && isGiant(card) && !isWaiting) && <p>{t(`card.family.${family}.help`)}</p>}
       {withRule.includes(card) && (
         <FullRule>
           <p>{t(`card.rule.${card}`)}</p>
