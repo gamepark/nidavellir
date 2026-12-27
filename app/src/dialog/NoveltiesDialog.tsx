@@ -104,6 +104,7 @@ const ExpansionPages: FC<ExpansionPagesProps> = ({ expansions, close, closeLabel
       title={t(`novelties.${key}.title`)}
       hint={<Trans i18nKey={`novelties.${key}`} components={[<strong key={0} />]} />}
       close={close}
+      browse={families.flatMap(({ cards }) => cards)}
       back={step > 0 ? () => setStep(step - 1) : undefined}
     >
       <div css={familiesCss(columns)}>
