@@ -53,6 +53,11 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       box-shadow:
         0 0 2em #000c,
         inset -0.12em 0 #a58a5c;
+
+      /* As wide as on a phone for the size of its text: the lines need no more */
+      @media (orientation: landscape) {
+        width: max(16.6em, 332px);
+      }
     `,
     tab: css`
       ${steelCss};
@@ -66,6 +71,11 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
     tabSelected: css`
       box-shadow: inset 0 -0.15em ${colors.gold};
       color: ${colors.gold};
+    `,
+    historyEntry: css`
+      @media (orientation: landscape) {
+        font-size: max(1.3em, 13px);
+      }
     `,
     chatBar: css`
       ${steelCss};
