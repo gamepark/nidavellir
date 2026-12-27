@@ -48,7 +48,7 @@ const Plaque: FC<{ distinction: Distinction }> = ({ distinction }) => {
         </h3>
         <p css={textCss}>{t(`distinction.effect.${distinction}`)}</p>
         {!isOver && (
-          <p css={[textCss, countsCss]}>
+          <p css={[textCss, countsCss, isPortrait && leftCss]}>
             {counts.map(({ player, count }) => (
               <Count key={player} player={player} count={count} isBest={majority.includes(player)} />
             ))}
@@ -125,8 +125,12 @@ const iconCss = css`
 const countsCss = css`
   display: flex;
   flex-wrap: wrap;
-  justify-content: inherit;
+  justify-content: center;
   gap: 0 0.7em;
+`
+
+const leftCss = css`
+  justify-content: flex-start;
 `
 
 /** At the bottom, whatever is above: they are all on the same line */
