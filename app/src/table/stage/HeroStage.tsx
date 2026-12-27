@@ -4,6 +4,7 @@ import { DwarfType } from '@gamepark/nidavellir/cards/DwarfType'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
+import { Score } from '@gamepark/nidavellir/rules/helpers/Score'
 import { useLegalMoves } from '@gamepark/react-game'
 import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { FC } from 'react'
@@ -11,7 +12,6 @@ import { useTranslation } from 'react-i18next'
 import { cardRatio, getGridPlace, getReadHero, heroPlaces } from '../../locator/TableLayout'
 import { cardDescription } from '../../material/DwarfCardDescription'
 import { armyClasses } from '../../score/armyClasses'
-import { getScores } from '../../score/getGain'
 import { ScoreLabel } from '../../score/ScoreLabel'
 import { recruitButtonCss } from '../../theme/moveButtonCss'
 import { displayFont } from '../../theme/theme'
@@ -21,7 +21,7 @@ import { useTable } from '../useTable'
 import { ChoiceButton } from './ChoiceButton'
 import { CloseButton, depthCss, portraitTitleCss, Slab, textDepthCss, titleCss } from './Slab'
 
-/** Every hero, and the one you read at their side, with what you win and the button to recruit */
+/** Every hero, and the one you read at their side, with the button to recruit */
 export const HeroStage: FC = () => {
   const { t } = useTranslation()
   const { rules, context, places } = useTable()
@@ -68,7 +68,7 @@ const HeroDetail: FC<{ index: number; moves: MoveItem[] }> = ({ index, moves }) 
       <div css={textCss}>
         <h3>{name}</h3>
         <p>{t(`hero.text.${card}`, { grades: getHourya(card) })}</p>
-        {moves.length === 1 && <HeroGain move={moves[0]} />}
+        {moves.length === 1 && <CurrentScore move={moves[0]} />}
         {moves.length === 1 && (
           <ChoiceButton move={moves[0]} css={recruitButtonCss}>
             {t('hero.recruit', { hero: name })}
@@ -93,17 +93,16 @@ const HeroDetail: FC<{ index: number; moves: MoveItem[] }> = ({ index, moves }) 
   )
 }
 
-/** Only the class of the hero, before and after */
-const HeroGain: FC<{ move: MoveItem }> = ({ move }) => {
+/** What the class of the hero is worth now. The points the hero would bring are for the player to work out */
+const CurrentScore: FC<{ move: MoveItem }> = ({ move }) => {
   const { t } = useTranslation()
   const { rules, player } = useTable()
   if (player === undefined) return null
   const type: DwarfType = move.location.type === LocationType.Army ? move.location.id : DwarfType.Neutral
-  const [before, after] = getScores(rules.game, move, player)
   return (
-    <p css={gainCss}>
+    <p css={scoreCss}>
       <ScoreLabel type={type} />
-      <b>{t('hero.score', { before: before.get(type), after: after.get(type) })}</b>
+      <b>{t('help.points', { score: new Score(rules.game, player).get(type) })}</b>
     </p>
   )
 }
@@ -166,7 +165,7 @@ const textCss = css`
   }
 `
 
-const gainCss = css`
+const scoreCss = css`
   display: flex;
   align-items: center;
   flex-wrap: wrap;

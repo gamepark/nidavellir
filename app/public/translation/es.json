@@ -21,7 +21,6 @@
   "view.heroes.look": "Toque una carta para leerla.",
   "hero.recruit": "Reclutar a {hero}",
   "hero.column": "¿En qué columna?",
-  "hero.score": "{before} → {after} puntos",
   "hero.text.500": "3 rangos de Herrero. A cambio, descarte la última carta de otra columna.",
   "hero.text.501": "2 rangos de Herrero.",
   "hero.text.502": "3 rangos de Cazador. A cambio, descarte la última carta de otras dos columnas.",

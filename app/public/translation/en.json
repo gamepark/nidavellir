@@ -21,7 +21,6 @@
   "view.heroes.look": "Tap a card to read it.",
   "hero.recruit": "Recruit {hero}",
   "hero.column": "In which column?",
-  "hero.score": "{before} → {after} points",
   "hero.text.500": "3 Blacksmith ranks. In exchange, discard the last card of another column.",
   "hero.text.501": "2 Blacksmith ranks.",
   "hero.text.502": "3 Hunter ranks. In exchange, discard the last card of two other columns.",

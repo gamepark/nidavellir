@@ -8,12 +8,11 @@ import { uniqBy } from 'es-toolkit'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cardRatio, getOpenView, getSeats, getTavernCardPosition, isTavernHidden } from '../locator/TableLayout'
-import { getGain } from '../score/getGain'
 import { displayFont } from '../theme/theme'
 import { placeCss } from './placeCss'
 import { useTable } from './useTable'
 
-/** Under each card you can take: the button that takes it, with the points it brings right now, so that nobody has to open the scoring board */
+/** Under each card you can take: the button that takes it. The points it would bring are for the player to work out */
 export const TakeCardButtons: FC = () => {
   const { t } = useTranslation()
   const { rules, player, context, places } = useTable()
@@ -40,8 +39,6 @@ export const TakeCardButtons: FC = () => {
               onClick={() => play(move)}
             >
               <span>{t('tavern.card.take')}</span>
-              {/* A royal offering improves a coin: it brings no points by itself */}
-              {move.location.type === LocationType.Army && <span>+{getGain(rules.game, move, player)}</span>}
             </button>
           )
         })}
@@ -53,7 +50,6 @@ const buttonCss = css`
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1em;
   padding: 0;
   border: 0;
   border-radius: 0.5em;
@@ -76,9 +72,6 @@ const buttonCss = css`
 `
 
 const narrowCss = css`
-  flex-direction: column;
-  gap: 0;
-
   > span {
     font-size: 2.2em;
   }

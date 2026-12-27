@@ -21,7 +21,6 @@
   "view.heroes.look": "Toccate una carta per leggerla.",
   "hero.recruit": "Reclutare {hero}",
   "hero.column": "In quale colonna?",
-  "hero.score": "{before} → {after} punti",
   "hero.text.500": "3 ranghi Fabbro. In cambio, scartate l’ultima carta di un’altra colonna.",
   "hero.text.501": "2 ranghi Fabbro.",
   "hero.text.502": "3 ranghi Cacciatore. In cambio, scartate l’ultima carta di altre due colonne.",

@@ -97,7 +97,7 @@ const DwarfRules = (props: MaterialHelpProps) => {
     <>
       <HelpTitle type={type}>{t(`dwarf-card.class.${type}`)}</HelpTitle>
       <p>{t(`help.class.${type}`)}</p>
-      {player !== undefined && <ClassScore type={type} player={player} move={take} />}
+      {player !== undefined && <ClassScore type={type} player={player} />}
       <HelpActions>
         {take && <ColumnButton move={take} only {...props} />}
         {discard && (
@@ -160,7 +160,7 @@ const HeroRules = (props: MaterialHelpProps) => {
         {getHeroName(name)}
       </HelpTitle>
       <p>{t(`hero.text.${front}`, { grades: (Cards[front] as HeroDescription).minGrades })}</p>
-      {front !== Card.Thrud && scoreType !== undefined && owner !== undefined && <ClassScore type={scoreType} player={owner} move={take} />}
+      {front !== Card.Thrud && scoreType !== undefined && owner !== undefined && <ClassScore type={scoreType} player={owner} />}
       {heroesWithRule.includes(front) && (
         <FullRule>
           <p>

@@ -99,11 +99,11 @@ export const getWholeArmyButton = (context: TableContext): Rect | undefined => {
   return { x: neutral.x + neutral.width - 26, y: bottom - 5, width: 26, height: 4.4 }
 }
 
-/** The pennant of a class is as long as its cards */
+/** The pennant of a class goes past its last card, even under the bottom of the table: a tall screen shows more */
 export const getPennantHeight = (type: DwarfType, count: number, context: TableContext) => {
   const { y, bottom, header, cardWidth, isFolded } = getPlaces().getArmy(context)
   if (isFolded) return bottom - y - 0.5
-  return Math.min(bottom - y, header + (count ? 0.4 + cardWidth * cardRatio + (count - 1) * getGradeStep(type, count, context) : 6) + pennantPoint + 1)
+  return header + (count ? 0.4 + cardWidth * cardRatio + (count - 1) * getGradeStep(type, count, context) : 6) + pennantPoint + 1
 }
 
 /** The center and the width of a card in its column. Under a folded army, the cards are behind the header */

@@ -4,11 +4,9 @@ import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import Army from '@gamepark/nidavellir/rules/helpers/Army'
 import { Score } from '@gamepark/nidavellir/rules/helpers/Score'
 import { usePlayerId, usePlayerName } from '@gamepark/react-game'
-import { MoveItem } from '@gamepark/rules-api'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getCalculation } from '../../score/getCalculation'
-import { getScores } from '../../score/getGain'
 import { useTable } from '../../table/useTable'
 import { colors, displayFont } from '../../theme/theme'
 import { panelCss } from './HelpParts'
@@ -16,21 +14,18 @@ import { panelCss } from './HelpParts'
 type ClassScoreProps = {
   type: DwarfType
   player: PlayerId
-  /** The move that takes the card: its points are shown before and after */
-  move?: MoveItem
 }
 
 /** The points of a class in the army of a player, on the scale of the class when it only depends on the number of ranks */
-export const ClassScore: FC<ClassScoreProps> = ({ type, player, move }) => {
+export const ClassScore: FC<ClassScoreProps> = ({ type, player }) => {
   const { t } = useTranslation()
   const { rules } = useTable()
   const me = usePlayerId()
   const name = usePlayerName(player)
-  const [before, after] = move ? getScores(rules.game, move, player) : [new Score(rules.game, player)]
-  const score = after ?? before
-  const calculation = getCalculation(type, new Army(score.game, player), score)
-  const ranks = new Army(rules.game, player).countGradesOfType(type)
-  const nextRanks = after && new Army(after.game, player).countGradesOfType(type)
+  const score = new Score(rules.game, player)
+  const army = new Army(rules.game, player)
+  const calculation = getCalculation(type, army, score)
+  const ranks = army.countGradesOfType(type)
   const getPoints = scales[type]
   const first = Math.max(1, ranks - 2)
   return (
@@ -42,7 +37,7 @@ export const ClassScore: FC<ClassScoreProps> = ({ type, player, move }) => {
               <tr key={row}>
                 <th>{t(row ? 'help.score' : 'help.ranks')}</th>
                 {Array.from({ length: 6 }, (_, index) => first + index).map((count) => (
-                  <td key={count} css={[count === ranks && currentCss, count === nextRanks && nextRanks !== ranks && nextCss]}>
+                  <td key={count} css={count === ranks && currentCss}>
                     {getValue(count)}
                   </td>
                 ))}
@@ -54,7 +49,7 @@ export const ClassScore: FC<ClassScoreProps> = ({ type, player, move }) => {
       <p css={scoreCss}>
         <span>{player === me ? t('view.army.mine') : name}</span>
         {!!calculation && <span css={calculationCss}>{calculation}</span>}
-        <b>{after ? t('hero.score', { before: before.get(type), after: after.get(type) }) : t('help.points', { score: before.get(type) })}</b>
+        <b>{t('help.points', { score: score.get(type) })}</b>
       </p>
     </div>
   )
@@ -92,11 +87,6 @@ const scaleCss = css`
 
 const currentCss = css`
   background: #ffffff26;
-`
-
-const nextCss = css`
-  background: ${colors.playable};
-  color: #1d1506;
 `
 
 const scoreCss = css`

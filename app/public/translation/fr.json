@@ -21,7 +21,6 @@
   "view.heroes.look": "Touchez une carte pour la lire.",
   "hero.recruit": "Recruter {hero}",
   "hero.column": "Dans quelle colonne ?",
-  "hero.score": "{before} → {after} points",
   "hero.text.500": "3 grades de Forgeron. En échange, défaussez la dernière carte d’une autre colonne.",
   "hero.text.501": "2 grades de Forgeron.",
   "hero.text.502": "3 grades de Chasseur. En échange, défaussez la dernière carte de deux autres colonnes.",

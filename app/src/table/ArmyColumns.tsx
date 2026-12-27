@@ -71,9 +71,13 @@ export const ArmyColumns: FC = () => {
   )
 }
 
+/** Opaque under the header, then the map shows through */
+const getCloth = (top: string, bottom: string) =>
+  `linear-gradient(${top} 4em, color-mix(in srgb, ${top} 60%, transparent) 4em, color-mix(in srgb, ${bottom} 60%, transparent))`
+
 const columnCss = (color: string) => css`
   pointer-events: none;
-  background: linear-gradient(${color}, color-mix(in srgb, ${color}, #000 38%));
+  background: ${getCloth(color, `color-mix(in srgb, ${color}, #000 38%)`)};
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - ${pennantPoint}em), 50% 100%, 0 calc(100% - ${pennantPoint}em));
   transition: height 0.2s;
 `
@@ -81,6 +85,7 @@ const columnCss = (color: string) => css`
 /** Not a pennant: the heroes without a class and the distinctions do not belong to the lines */
 const neutralCss = css`
   pointer-events: none;
+  background: ${getCloth('#2d343b', '#171b20')};
   border-radius: 0.6em;
   box-shadow:
     0 0.4em 1em #000a,
