@@ -7,8 +7,10 @@ import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import { useLegalMoves, usePlayerName, useRules } from '@gamepark/react-game'
 import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { CSSProperties, FC } from 'react'
+import canvas from '../images/table/canvas.jpg'
 import wood from '../images/table/wood.jpg'
 import { getMe, getNextBid, getOpenTavern, getQueue, getSelectedCoin, getSignCoin, getShownPlayer, isBidding, isTavernHidden } from '../locator/TableLayout'
+import { useTranslation } from 'react-i18next'
 import { colors, displayFont, steelCss } from '../theme/theme'
 import { fitName } from './fitName'
 import { placeCss, tableTop } from './placeCss'
@@ -33,6 +35,7 @@ export const Taverns: FC = () => {
   const queue = queueRect ? getQueue(context) : []
   return (
     <>
+      <CampPlace />
       {taverns.filter((tavern) => !isTavernHidden(tavern, context)).map((tavern) => {
         const { sign, area, isSignOnly } = places.getTavern(tavern, context)
         if (isSignOnly) return null
@@ -58,6 +61,27 @@ export const Taverns: FC = () => {
           {queue.map((player, index) => (
             <QueuePlayer key={player} player={player} isDone={index < queue.indexOf(rules.getActivePlayer()!)} width={queueRect.width / rules.players.length - 1} />
           ))}
+        </div>
+      )}
+    </>
+  )
+}
+
+/** The canvas under the cards of the camp, and its sign that hangs like the others */
+const CampPlace: FC = () => {
+  const { t } = useTranslation()
+  const { context, places } = useTable()
+  const camp = places.getCamp(context)
+  if (!camp) return null
+  const { sign, area, title } = camp
+  return (
+    <>
+      {!places.isPortrait &&
+        [0.12, 0.88].map((side) => <div key={side} css={[placeCss({ x: sign.x + sign.width * side - 0.3, y: tableTop, width: 0.6, height: Math.max(0, sign.y - tableTop + 1.2) }), chainCss]} />)}
+      {area && <div css={[placeCss(area), canvasCss]} />}
+      {title && (
+        <div css={[placeCss(title), campTitleCss]}>
+          <span>{t('camp.or')}</span>
         </div>
       )}
     </>
@@ -92,6 +116,27 @@ const woodCss = css`
     inset 0 0 0 0.2em #2b1c12,
     inset 0 0 3em #1a0f08b0;
   pointer-events: none;
+`
+
+const canvasCss = css`
+  background: url(${canvas}) 0 0 / auto 100%;
+  border-radius: 0.8em;
+  box-shadow:
+    0 0.5em 1.4em #000a,
+    inset 0 0 2.4em #4a3a2490;
+  pointer-events: none;
+`
+
+const campTitleCss = css`
+  ${steelCss};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+
+  > span {
+    font: bold 2.4em/1 ${displayFont};
+  }
 `
 
 const lanternCss = css`

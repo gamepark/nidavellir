@@ -3,23 +3,36 @@ import { DwarfType } from '@gamepark/nidavellir/cards/DwarfType'
 import { NidavellirRules } from '@gamepark/nidavellir/NidavellirRules'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import { Score } from '@gamepark/nidavellir/rules/helpers/Score'
+import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { ScoringDescription, ScoringSum } from '@gamepark/react-game'
 import { Trans } from 'react-i18next'
 import { armyColumns } from '../locator/TableLayout'
-import { ScoreLabel } from './ScoreLabel'
+import { ExpansionLine, ScoreLabel } from './ScoreLabel'
 
 const coins = 'coins'
 const total = 'total'
-type ScoreKey = DwarfType | typeof coins | typeof total
+type ScoreLine = DwarfType | ExpansionLine | typeof coins
+type ScoreKey = ScoreLine | typeof total
 
-const getPoints = (key: DwarfType | typeof coins, score: Score) => (key === coins ? score.coinsTotal : score.get(key))
+const getPoints = (key: ScoreLine, score: Score) => {
+  if (key === coins) return score.coinsTotal
+  return key === 'artefacts' || key === 'mythology' ? score[key] : score.get(key)
+}
+
+/** One more line for each expansion played */
+export const getScoreLines = (rules: NidavellirRules): ScoreLine[] => [
+  ...armyColumns,
+  ...(rules.remind(Memory.Thingvellir) ? (['artefacts'] as const) : []),
+  ...(rules.remind(Memory.Idavoll) ? (['mythology'] as const) : []),
+  coins
+]
 
 /** One line per class of the army, then the coins: the points are counted in front of the players */
 export class NidavellirScoring implements ScoringDescription<PlayerId, NidavellirRules, ScoreKey> {
   revealResult = true
 
-  getScoringKeys(): ScoreKey[] {
-    return [...armyColumns, coins, total]
+  getScoringKeys(rules: NidavellirRules): ScoreKey[] {
+    return [...getScoreLines(rules), total]
   }
 
   isScoringTotal(key: ScoreKey) {
@@ -42,7 +55,7 @@ export class NidavellirScoring implements ScoringDescription<PlayerId, Nidavelli
     if (key !== total) return getPoints(key, score)
     return (
       <strong css={totalCss}>
-        <ScoringSum values={[...armyColumns, coins as typeof coins].map((line) => getPoints(line, score))} />
+        <ScoringSum values={getScoreLines(rules).map((line) => getPoints(line, score))} />
       </strong>
     )
   }

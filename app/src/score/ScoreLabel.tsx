@@ -2,12 +2,25 @@ import { css } from '@emotion/react'
 import { DwarfType } from '@gamepark/nidavellir/cards/DwarfType'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
+import mythology from '../images/score-pad/idavoll.png'
+import artefacts from '../images/score-pad/thungvellir.png'
 import Images from '../images/Images'
 import { armyClasses } from './armyClasses'
 
-/** What a line of the score counts: a class of the army, or the coins */
-export const ScoreLabel: FC<{ type?: DwarfType }> = ({ type }) => {
+export type ExpansionLine = 'artefacts' | 'mythology'
+const expansionPictures: Record<ExpansionLine, string> = { artefacts, mythology }
+
+/** What a line of the score counts: a class of the army, the cards of an expansion, or the coins */
+export const ScoreLabel: FC<{ type?: DwarfType | ExpansionLine }> = ({ type }) => {
   const { t } = useTranslation()
+  if (type === 'artefacts' || type === 'mythology') {
+    return (
+      <span css={labelCss}>
+        <img src={expansionPictures[type]} alt="" css={padCss} />
+        {t(`scoring.${type}`)}
+      </span>
+    )
+  }
   return (
     <span css={labelCss}>
       {type === undefined ? (
@@ -27,6 +40,13 @@ const labelCss = css`
   align-items: center;
   gap: 0.5em;
   text-align: left;
+`
+
+const padCss = css`
+  flex: none;
+  width: 1.7em;
+  height: 1.7em;
+  object-fit: contain;
 `
 
 const iconCss = css`

@@ -8,6 +8,8 @@ import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { LogDescription, MoveComponentContext, MovePlayedLogDescription } from '@gamepark/react-game'
 import {
   isCustomMoveType,
+  isCreateItemType,
+  isDeleteItemType,
   isEndGame,
   isMoveItemType,
   isStartPlayerTurn,
@@ -20,25 +22,37 @@ import {
 import { titleLogCss } from './logCss'
 import {
   AgeEndLog,
+  CampDiscardLog,
+  CaptureLog,
   CommandZoneLog,
   DiscardLog,
   DistinctionLog,
   DrawLog,
   FinalCoinsLog,
+  FreyaLog,
+  FriggLog,
   GemLog,
   HuntingMasterLog,
+  ImproveLog,
   KeepLog,
   LeftoverLog,
+  LokiLog,
+  LostCoinLog,
   LostDistinctionsLog,
   MoveCardLog,
   NoPioneerLog,
+  OdinLog,
+  OlrunLog,
+  RecoverLog,
   RecruitLog,
   RoundLog,
   RoyalOfferingLog,
   TavernLog,
+  ThorLog,
   TradeLog,
   TransformLog,
-  UlineLog
+  UlineLog,
+  ValkyrieLog
 } from './LogEntries'
 
 type Context = MoveComponentContext<MaterialMove, PlayerId, MaterialGame>
@@ -68,11 +82,11 @@ export class NidavellirLog implements LogDescription<MaterialMove, PlayerId, Mat
     if (isStartRule(move) || isStartPlayerTurn(move) || isStartSimultaneousRule(move)) return this.getRuleEntry(move.id, context)
     if (isEndGame(move)) return { Component: FinalCoinsLog, css: titleLogCss }
     if (isCustomMoveType(CustomMoveType.TradeCoins)(move)) return this.getTradeEntry(move.data, context)
-    if (isMoveItemType(MaterialType.Card)(move)) return this.getCardEntry(move, context)
+    if (isMoveItemType(MaterialType.Card)(move)) return this.getCardEntry(move, context) ?? this.getExpansionCardEntry(move, context)
     if (isMoveItemType(MaterialType.Coin)(move)) return this.getCoinEntry(move, context)
     if (isMoveItemType(MaterialType.Gem)(move)) return this.getGemEntry(move, context)
     if (isMoveItemType(MaterialType.Distinction)(move)) return { Component: DistinctionLog, player: move.location.player }
-    return undefined
+    return this.getTokenEntry(move, context)
   }
 
   getRuleEntry(id: RuleId, { game }: Context): Entry {
@@ -110,15 +124,18 @@ export class NidavellirLog implements LogDescription<MaterialMove, PlayerId, Mat
     switch (location.type) {
       case LocationType.Army:
       case LocationType.CommandZone:
-        if (from.type === LocationType.Hand && rule === RuleId.DrawCard) return { Component: KeepLog, player }
-        if (from.type === LocationType.Tavern || from.type === LocationType.HeroesDeck) return { Component: RecruitLog, player }
+        if (from.type === LocationType.Hand && drawRules.includes(rule)) return { Component: KeepLog, player }
+        if (from.type === LocationType.Discard) return { Component: RecoverLog, player }
+        if ([LocationType.Tavern, LocationType.HeroesDeck, LocationType.Camp].includes(from.type)) return { Component: RecruitLog, player }
         if (from.type === LocationType.DistinctionsDeck) return { Component: RecruitLog, depth: 1 }
         if (rule === RuleId.EndOfAge) return { Component: CommandZoneLog }
         return { Component: MoveCardLog, player }
       case LocationType.Discard:
-        if (from.type === LocationType.Army) return { Component: DiscardLog, player }
+        if (from.type === LocationType.Army) return { Component: DiscardLog, player: from.player }
+        if (from.type === LocationType.Discard) return { Component: RecoverLog, player }
+        if (rule === RuleId.CampDiscard) return { Component: CampDiscardLog, player }
         if (from.type === LocationType.Age2Deck) return { Component: NoPioneerLog }
-        if (rule === RuleId.ElvalandTurn || rule === RuleId.DrawCard) return { Component: RoyalOfferingLog, player }
+        if (rule === RuleId.ElvalandTurn || drawRules.includes(rule)) return { Component: RoyalOfferingLog, player }
         return { Component: LeftoverLog }
       default:
         return undefined
@@ -127,10 +144,37 @@ export class NidavellirLog implements LogDescription<MaterialMove, PlayerId, Mat
 
   getCoinEntry({ itemIndex, location }: MoveItem, { game }: Context): Entry {
     const from = game.items[MaterialType.Coin]![itemIndex].location
-    if (location.player === undefined) return undefined
+    if (location.player === undefined) {
+      if (improveRules.includes(game.rule?.id)) return { Component: ImproveLog, player: from.player }
+      // The exchange coin only leaves a player without a better one because of Járnglófi
+      const isLost = location.type === LocationType.Discard && from.player !== undefined && !coinRules.includes(game.rule?.id)
+      return isLost ? { Component: LostCoinLog, depth: 1 } : undefined
+    }
     if (from.type === LocationType.DistinctionsDeck) return { Component: HuntingMasterLog, depth: 1 }
     const isTransform = game.rule?.id === RuleId.TransformCoin || game.rule?.id === RuleId.Grid
     return isTransform && from.type === LocationType.Treasure ? { Component: TransformLog, player: location.player } : undefined
+  }
+
+  /** What only happens with Thingvellir or Idavoll */
+  getExpansionCardEntry({ itemIndex, location }: MoveItem, { game }: Context): Entry {
+    const { type } = game.items[MaterialType.Card]![itemIndex].location
+    const player: PlayerId | undefined = game.rule?.player
+    if (location.type === LocationType.Captured) return { Component: CaptureLog, player }
+    if (location.type === LocationType.HeroesDeck) return { Component: OdinLog, player }
+    if (type === LocationType.Tavern && ageDecks.includes(location.type!)) return { Component: FriggLog, player }
+    return undefined
+  }
+
+  /** The powers of the Ases, and the strength of the Valkyries */
+  getTokenEntry(move: MaterialMove, { game }: Context): Entry {
+    const player: PlayerId | undefined = game.rule?.player
+    if (isMoveItemType(MaterialType.PowerToken)(move)) return { Component: LokiLog, player }
+    if (isMoveItemType(MaterialType.ForceToken)(move)) return { Component: ValkyrieLog, depth: 1 }
+    if (isCreateItemType(MaterialType.ClassToken)(move)) return { Component: OlrunLog, player }
+    if (isDeleteItemType(MaterialType.PowerToken)(move)) return thorRules.includes(game.rule?.id) ? { Component: ThorLog, player: move.itemIndex === undefined ? undefined : game.items[MaterialType.PowerToken]![move.itemIndex].location.player } : undefined
+    if (isDeleteItemType(MaterialType.Card)(move)) return game.rule?.id === RuleId.CampDiscard ? { Component: CampDiscardLog, player } : undefined
+    if (isCustomMoveType(CustomMoveType.SwapCards)(move)) return { Component: FreyaLog, player }
+    return undefined
   }
 
   getGemEntry({ itemIndex, location }: MoveItem, { game }: Context): Entry {
@@ -139,6 +183,14 @@ export class NidavellirLog implements LogDescription<MaterialMove, PlayerId, Mat
     return from.player === location.player ? undefined : { Component: GemLog, depth: 1 }
   }
 }
+
+const ageDecks: LocationType[] = [LocationType.Age1Deck, LocationType.Age2Deck]
+/** A card is kept among those that were drawn */
+const drawRules: (RuleId | undefined)[] = [RuleId.DrawCard, RuleId.Frigg, RuleId.Skymir]
+const improveRules: (RuleId | undefined)[] = [RuleId.Vidofnir, RuleId.Khrad, RuleId.Hrungnir]
+/** Here, a coin that leaves is told with the one that replaces it */
+const coinRules: (RuleId | undefined)[] = [RuleId.TransformCoin, RuleId.Grid, RuleId.TradeCoin, RuleId.HuntingMaster]
+const thorRules: (RuleId | undefined)[] = [RuleId.Bonfur, RuleId.Dagda, RuleId.HofudDiscard, RuleId.Brisingamens]
 
 /** Between two distinctions, the ones that nobody won are skipped without a move */
 export const getLostDistinctions = (nextRule: RuleId, game: MaterialGame): Distinction[] => {

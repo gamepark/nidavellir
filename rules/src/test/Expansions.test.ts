@@ -1,3 +1,4 @@
+import { isMoveItemType } from '@gamepark/rules-api'
 import { describe, expect, it } from 'vitest'
 import { CardId, isAse, isCampCard, isHero, isMythology } from '../cards/Cards'
 import { Coins } from '../coins/Coins'
@@ -34,9 +35,15 @@ describe('Expansions', () => {
       const seen = new Set<RuleId>()
       for (let seed = 0; seed < 40; seed++) {
         const players = 2 + (seed % 4)
-        const rules = playGame({ players, ...variant }, seed, (rules) => {
+        const strengths = new Map<number, number>()
+        const rules = playGame({ players, ...variant }, seed, (rules, move) => {
           if (rules.game.rule) seen.add(rules.game.rule.id)
           check(rules)
+          // The token of a Valkyrie only goes down
+          if (isMoveItemType(MaterialType.ForceToken)(move)) {
+            expect(move.location.x, `seed ${seed}`).toBeGreaterThan(strengths.get(move.itemIndex) ?? 0)
+            strengths.set(move.itemIndex, move.location.x!)
+          }
         })
         const context = `seed ${seed}, ${players} players`
         expect(rules.isOver(), context).toBe(true)

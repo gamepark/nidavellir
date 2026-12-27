@@ -12,7 +12,9 @@ type Rules = Pick<MaterialRules, 'material' | 'game'>
 
 const coinShowcaseSize = 26
 
-const armyLocations = [LocationType.Army, LocationType.CommandZone]
+const armyLocations = [LocationType.Army, LocationType.CommandZone, LocationType.Captured]
+/** What is chosen in a dialog */
+const dialogLocations = [LocationType.HeroesDeck, LocationType.Hand, LocationType.Discard, LocationType.Reserve]
 
 /** A coin of the treasure that goes to a player */
 const isGainedCoin = (move: MaterialMove, rules: Rules) =>
@@ -43,13 +45,12 @@ export const isChosenCard = (move: MaterialMove, rules: Rules) => {
 
 const getOrigin = (index: number, rules: Rules): LocationType | undefined => rules.material(MaterialType.Card).getItem(index)?.location.type
 
-/** Where the card is before it goes. The hero you recruit is the large one you were reading: the panel closes, and it flies from there */
+/** Where the card is before it goes. The one you choose in a dialog comes from there, in the middle of the screen */
 class StartLocator extends Locator<PlayerId, MaterialType, LocationType> {
   placeItem(_item: MaterialItem<PlayerId, LocationType>, context: ItemContext<PlayerId, MaterialType, LocationType>) {
     const item = getItemFromContext(context)
-    if (item.location.type === LocationType.HeroesDeck && context.rules.getActivePlayer() === context.player) {
-      const { x, y, size } = getPlaces().stage.heroes.card
-      return [`translate3d(${x}em, ${y}em, ${stageDepth + 4}em)`, `scale(${size / cardDescription.width})`]
+    if (context.type === MaterialType.Card && dialogLocations.includes(item.location.type) && context.rules.getActivePlayer() === context.player) {
+      return showcaseLocator.placeItem(item, context)
     }
     const [, ...transforms] = context.material[context.type]!.getItemTransform(item, context)
     return transforms

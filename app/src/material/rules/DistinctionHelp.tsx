@@ -5,7 +5,7 @@ import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import { MaterialHelpProps, usePlayerId, usePlayerName } from '@gamepark/react-game'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DistinctionWinner, useDistinction } from '../../table/stage/useDistinction'
+import { DistinctionWinner, useDistinction } from '../../dialog/useDistinction'
 import { colors } from '../../theme/theme'
 import { FullRule, HelpTitle, panelCss } from './HelpParts'
 

@@ -22,6 +22,7 @@ import { DagdaHeader } from './headers/DagdaHeader'
 import { DrawCardHeader } from './headers/DrawCardHeader'
 import { ThrudHeader } from './headers/ThrudHeader'
 import { UlineHeader } from './headers/UlineHeader'
+import { ExpansionHeader } from './headers/ExpansionHeader'
 import { YludHeader } from './headers/YludHeader'
 
 export default function App() {
@@ -68,5 +69,23 @@ const RulesHeaders: Record<RuleId, FC> = {
   [RuleId.Ylud]: YludHeader,
   [RuleId.EndOfTurn]: () => <p></p>,
   [RuleId.EndOfAge]: () => <p></p>,
-  [RuleId.DrawCard]: DrawCardHeader
+  [RuleId.DrawCard]: DrawCardHeader,
+  [RuleId.CampDiscard]: ExpansionHeader,
+  [RuleId.PickDiscard]: ExpansionHeader,
+  [RuleId.PickCamp]: ExpansionHeader,
+  [RuleId.PlaceSpecialCard]: ExpansionHeader,
+  [RuleId.Vidofnir]: ExpansionHeader,
+  [RuleId.Khrad]: ExpansionHeader,
+  [RuleId.Hofud]: ExpansionHeader,
+  [RuleId.HofudDiscard]: ExpansionHeader,
+  [RuleId.EnrollmentOrder]: ExpansionHeader,
+  [RuleId.Enrollment]: ExpansionHeader,
+  [RuleId.Brisingamens]: ExpansionHeader,
+  [RuleId.Loki]: ExpansionHeader,
+  [RuleId.Freya]: ExpansionHeader,
+  [RuleId.Frigg]: ExpansionHeader,
+  [RuleId.Odin]: ExpansionHeader,
+  [RuleId.Skymir]: ExpansionHeader,
+  [RuleId.Hrungnir]: ExpansionHeader,
+  [RuleId.Olrun]: ExpansionHeader
 }

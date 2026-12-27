@@ -38,7 +38,7 @@ export class Tavern extends MaterialRulesPart {
   get expansionMoves(): MaterialMove[] {
     if (!this.hasExpansion) return []
     this.forget(Memory.CampVisited)
-    const moves: MaterialMove[] = new Mythology(this.game).isPlayed ? new Mythology(this.game).getReservation(this.tavern).deleteItems() : []
+    const moves: MaterialMove[] = []
     const camp = new Camp(this.game)
     const effects = new ExpansionEffects(this.game)
     for (const player of this.game.players) {

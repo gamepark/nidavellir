@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { NidavellirOptions } from '@gamepark/nidavellir/NidavellirOptions'
 import { NidavellirRules } from '@gamepark/nidavellir/NidavellirRules'
 import { NidavellirSetup } from '@gamepark/nidavellir/NidavellirSetup'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
@@ -17,8 +18,8 @@ vi.mock('../score/armyClasses', () => ({ armyClasses: {} }))
 const log = new NidavellirLog()
 
 /** Plays a random game, and gives the moves that changed something for a player without a line in the history */
-const play = (players: number) => {
-  const rules = new NidavellirRules(new NidavellirSetup().setup({ players } as never) as MaterialGame)
+const play = (players: number, expansions: NidavellirOptions = {} as NidavellirOptions) => {
+  const rules = new NidavellirRules(new NidavellirSetup().setup({ ...expansions, players } as never) as MaterialGame)
   const silent = new Set<string>()
   const told: Record<string, number> = {}
   const run = (move: MaterialMove, action: MaterialMove, playerId?: number) => {
@@ -85,4 +86,28 @@ it('tells everything that changes the game of a player', () => {
   expect(Object.keys(told)).toHaveLength(20)
   // Dealing, bidding in secret, and what the entry of another move already tells
   expect([...silent].sort()).toEqual(silentMoves)
+}, 50000)
+
+/** The camp and the taverns that are filled, the two cards that Freya swaps, the cards that go back to their deck, and the tokens that come and go with a card */
+const silentExpansionMoves = [
+  'Card CampDeck>Camp',
+  'Card Tavern>Tavern',
+  'Card Hand>Age1Deck',
+  'Card Hand>MythologyDeck',
+  'Card MythologyDeck>Hand',
+  'Card MythologyDeck>Tavern',
+  'Card Age1Deck>Hand'
+]
+
+it('tells what the expansions change', () => {
+  const silent = new Set<string>()
+  const told = new Set<string>()
+  for (let i = 0; i < 60; i++) {
+    const game = play(2 + (i % 4), { thingvellir: true, idavoll: true } as NidavellirOptions)
+    game.silent.forEach((key) => silent.add(key))
+    Object.keys(game.told).forEach((key) => told.add(key))
+  }
+  const expansionLogs = ['CampDiscardLog', 'CaptureLog', 'FreyaLog', 'FriggLog', 'ImproveLog', 'LokiLog', 'LostCoinLog', 'OdinLog', 'OlrunLog', 'RecoverLog', 'ThorLog', 'ValkyrieLog']
+  expect(expansionLogs.filter((name) => !told.has(name))).toEqual([])
+  expect([...silent].filter((key) => !silentMoves.includes(key) && !silentExpansionMoves.includes(key))).toEqual([])
 }, 50000)

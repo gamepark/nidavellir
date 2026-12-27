@@ -2,6 +2,7 @@ import { css } from '@emotion/react'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import Army from '@gamepark/nidavellir/rules/helpers/Army'
 import { Score } from '@gamepark/nidavellir/rules/helpers/Score'
+import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { RulesDialog, usePlayerName } from '@gamepark/react-game'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -33,6 +34,17 @@ export const ScoreDialog: FC<{ player: PlayerId; close: () => void }> = ({ playe
                 <td>{score.get(type)}</td>
               </tr>
             ))}
+            {(['artefacts', 'mythology'] as const)
+              .filter((line) => rules.remind(line === 'artefacts' ? Memory.Thingvellir : Memory.Idavoll))
+              .map((line) => (
+                <tr key={line}>
+                  <th>
+                    <ScoreLabel type={line} />
+                  </th>
+                  <td />
+                  <td>{score[line]}</td>
+                </tr>
+              ))}
             <tr>
               <th>
                 <ScoreLabel />

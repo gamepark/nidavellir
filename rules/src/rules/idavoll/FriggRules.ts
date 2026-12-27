@@ -2,6 +2,7 @@ import { isMoveItemType, ItemMove, MaterialMove } from '@gamepark/rules-api'
 import { LocationType } from '../../material/LocationType'
 import { MaterialType } from '../../material/MaterialType'
 import { EffectRule } from '../effect/EffectRule'
+import { Mythology } from '../helpers/Mythology'
 import PlayerTurn from '../helpers/PlayerTurn'
 import { TavernRecruitment } from '../helpers/TavernRecruitment'
 import { Memory } from '../Memory'
@@ -26,7 +27,9 @@ export class FriggRules extends EffectRule {
   afterItemMove(move: ItemMove): MaterialMove[] {
     if (!isMoveItemType(MaterialType.Card)(move) || move.location.type === LocationType.Hand || move.location.type === this.deck) return []
     const recruitment = new TavernRecruitment(this.game, this.player).afterMove(move)
-    return [...this.cards.moveItems({ type: this.deck, x: 0 }), ...recruitment, ...new PlayerTurn(this.game, this.player).pendingMoves]
+    // The card Loki reserved for this player is free again, like after any choice
+    const reservation = new Mythology(this.game).getReservation(this.remind(Memory.Tavern)).player(this.player).deleteItems()
+    return [...this.cards.moveItems({ type: this.deck, x: 0 }), ...reservation, ...recruitment, ...new PlayerTurn(this.game, this.player).pendingMoves]
   }
 
   get cards() {

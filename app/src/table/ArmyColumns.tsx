@@ -1,4 +1,5 @@
 import { css } from '@emotion/react'
+import { CardId, isHero } from '@gamepark/nidavellir/cards/Cards'
 import { DwarfType, dwarfTypes } from '@gamepark/nidavellir/cards/DwarfType'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
@@ -6,7 +7,8 @@ import Army from '@gamepark/nidavellir/rules/helpers/Army'
 import { Score } from '@gamepark/nidavellir/rules/helpers/Score'
 import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { armyColumns, getColumnRect, getGradesHeight, getPennantHeight, getShownPlayer, getWholeArmyButton, pennantPoint, View } from '../locator/TableLayout'
+import { CommandDialog } from '../dialog/CommandDialog'
+import { armyColumns, getColumnRect, getGradesHeight, getPennantHeight, getShownPlayer, getWholeArmyButton, hasExpansion, isCommandZoneWide, pennantPoint, View } from '../locator/TableLayout'
 import { armyClasses } from '../score/armyClasses'
 import { ScoreDialog } from '../score/ScoreDialog'
 import { displayFont, steelCss } from '../theme/theme'
@@ -22,13 +24,16 @@ export const ArmyColumns: FC = () => {
   const { rules, context, places } = useTable()
   const changeView = useChangeView()
   const [isScoreOpen, setScoreOpen] = useState(false)
+  const [isCommandOpen, setCommandOpen] = useState(false)
   const { isFolded } = places.getArmy(context)
   const player = getShownPlayer(context)
   const army = new Army(rules.game, player)
-  const neutrals = [MaterialType.Card, MaterialType.Distinction].reduce(
-    (sum, type) => sum + rules.material(type).location(LocationType.CommandZone).player(player).length,
-    0
-  )
+  const command = rules.material(MaterialType.Card).location(LocationType.CommandZone).player(player)
+  const heroes = command.id(({ front }: CardId) => front === undefined || isHero(front)).length
+  const distinctions = rules.material(MaterialType.Distinction).location(LocationType.CommandZone).player(player).length
+  const others = command.length - heroes
+  // On a wide screen, the cards of the expansions have their own column
+  const neutrals = isCommandZoneWide(context) ? Math.max(heroes + distinctions, others) : heroes + distinctions + others
   const score = new Score(rules.game, player)
   const lines = Math.min(...dwarfTypes.map((type) => army.countGradesOfType(type)))
   const first = getColumnRect(armyColumns[0], context)
@@ -49,11 +54,11 @@ export const ArmyColumns: FC = () => {
           <button
             css={[headerCss, places.isPortrait && portraitHeaderCss]}
             aria-label={t(`dwarf-card.class.${type}`)}
-            onClick={() => (isFolded ? changeView(View.MyArmy) : setScoreOpen(true))}
+            onClick={() => (isFolded ? changeView(View.MyArmy) : type === DwarfType.Neutral && hasExpansion(context) ? setCommandOpen(true) : setScoreOpen(true))}
           >
             <img src={armyClasses[type].icon} alt="" css={type !== DwarfType.Neutral && whiteCss} />
             {type !== DwarfType.Neutral && <small css={army.countGradesOfType(type) > 9 && places.isPortrait && longCountCss}>×{army.countGradesOfType(type)}</small>}
-            <b>{score.get(type)}</b>
+            <b>{type === DwarfType.Neutral ? score.get(type) + score.artefacts + score.mythology : score.get(type)}</b>
           </button>
         </div>
       ))}
@@ -66,6 +71,7 @@ export const ArmyColumns: FC = () => {
           <span>▲ {t('view.army.whole')}</span>
         </button>
       )}
+      {isCommandOpen && <CommandDialog player={player} close={() => setCommandOpen(false)} />}
       {isScoreOpen && <ScoreDialog player={player} close={() => setScoreOpen(false)} />}
     </>
   )

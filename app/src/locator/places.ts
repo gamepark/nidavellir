@@ -10,14 +10,7 @@ export const center = ({ x, y, width, height }: Rect): Point => ({ x: x + width 
 
 export const cardRatio = 8 / 5.4
 export const signRatio = 1.08
-/** One place per hero of the game, even once it is recruited */
-export const heroPlaces = 21
-
-/** From the center of the first piece */
-export type Grid = Round & { perLine: number; gap: Point }
-
-export const getGridPlace = ({ x, y, perLine, gap }: Grid, index: number): Point => ({ x: x + (index % perLine) * gap.x, y: y + Math.floor(index / perLine) * gap.y })
-
+export const campSignRatio = 0.71
 export type TavernLayout = {
   area: Rect
   sign: Rect
@@ -31,6 +24,17 @@ export type TavernLayout = {
   isSignOnly?: boolean
 }
 
+/** The camp of Thingvellir: 5 cards beside the taverns, or only its sign when nobody can go there any more */
+export type CampLayout = {
+  sign: Rect
+  /** Not when only the sign is left */
+  area?: Rect
+  /** Tells that this is the other choice, where the camp is below the tavern */
+  title?: Rect
+  cardWidth: number
+  cards: Point & { perLine: number; gap: Point }
+}
+
 export type ArmyLayout = {
   x: number
   y: number
@@ -39,6 +43,8 @@ export type ArmyLayout = {
   columnGap: number
   /** The neutral heroes and the distinctions stand apart: they are not a class, and never make a line */
   neutralGap: number
+  /** Larger with an expansion on a wide screen: two columns of cards */
+  neutralWidth?: number
   header: number
   cardWidth: number
   /** Only the headers of the columns are seen */
@@ -50,6 +56,7 @@ export type Places = {
   isPortrait: boolean
   table: { xMin: number; xMax: number; yMin: number; yMax: number }
   getTavern(tavern: Tavern, context: TableContext): TavernLayout
+  getCamp(context: TableContext): CampLayout | undefined
   /** Next to the sign of the open tavern: the coins of everybody, in the order they will play */
   getQueue(context: TableContext): Rect | undefined
   queueCoin: { size: number; top: number }
@@ -71,22 +78,15 @@ export type Places = {
   piles: { deck: Point; discard: Point; cardWidth: number }
   /** Where a card can be dropped to discard it */
   getDiscardArea(context: TableContext): Rect
-  stage: {
-    heroes: {
-      slab: Rect
-      grid: Grid
-      /** The hero someone reads */
-      detail: Rect
-      /** Its large card */
-      card: Round
-    }
-    /** With the coins you can choose above it, when you have to */
-    /** With nothing to choose, it leaves all that you play with in sight */
-    getTreasure(choices: number, context: TableContext): { slab: Rect; choices: Rect & { perLine: number }; title: number; grid: Grid; isBeside?: boolean }
-    distinctions: { crown: Rect; getPlaque(index: number): Rect; getCard(index: number): Round }
+  /** What opens in front of a part of the table only, while the rest of it can still be played */
+  panels: {
+    /** The treasure when you only look at it: it leaves all that you play with in sight */
+    getTreasure(context: TableContext): Rect
+    /** A question about the cards of the taverns: they stay in sight, and it takes the place of your coins */
+    getUnderTaverns(context: TableContext): Rect
+    /** A question about your army: it takes the place of the taverns */
+    getOverTaverns(context: TableContext): Rect
   }
-  drawnCardWidth: number
-  getDrawnCards(context: TableContext): Point
 }
 
 /** A tavern without its cards: they are hidden behind the sign */

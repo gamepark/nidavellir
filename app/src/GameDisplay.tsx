@@ -12,7 +12,8 @@ import { Candlelight } from './table/Candlelight'
 import { PouchLabel } from './table/PouchLabel'
 import { isTableCovered } from './locator/TableLayout'
 import { LiveLog } from './log/LiveLog'
-import { Stage } from './table/stage/Stage'
+import { NoveltiesDialog } from './dialog/NoveltiesDialog'
+import { Stage } from './dialog/Stage'
 import { Taverns } from './table/Taverns'
 import { useNoNativeZoom } from './table/useNoNativeZoom'
 import { useTable } from './table/useTable'
@@ -42,6 +43,7 @@ const Table = () => {
         <Candlelight />
         <Taverns />
         <Stage />
+        <NoveltiesDialog />
         <LiveLog />
         <FlightShield />
         <div css={isTableCovered(context) ? coveredCss : tableCss}>

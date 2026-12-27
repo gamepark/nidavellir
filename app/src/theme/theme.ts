@@ -2,6 +2,7 @@ import { css } from '@emotion/react'
 import { GameProvider } from '@gamepark/react-game'
 import { ComponentProps } from 'react'
 import map from '../images/table/map.jpg'
+import { DialogBackButton } from './DialogBackButton'
 import { DialogCloseButton } from './DialogCloseButton'
 import { PageNavigation } from './PageNavigation'
 import { colors, displayFont } from './style'
@@ -55,6 +56,12 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       font-size: 1.6em;
     `,
     table: css`
+      @media (orientation: landscape) {
+        > div {
+          padding-block: 0.25em;
+        }
+      }
+
       /* The whole count fits in the height of a phone */
       @media (orientation: landscape) and (max-height: 500px) {
         > div {
@@ -102,7 +109,8 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       }
     `,
     navigation: PageNavigation,
-    closeButton: DialogCloseButton
+    closeButton: DialogCloseButton,
+    backButton: DialogBackButton
   },
   header: {
     bar: css`

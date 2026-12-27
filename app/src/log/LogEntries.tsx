@@ -1,6 +1,5 @@
 import { css } from '@emotion/react'
-import { Card, CardId, Cards, isHero } from '@gamepark/nidavellir/cards/Cards'
-import { getTypes } from '@gamepark/nidavellir/cards/DwarfDescription'
+import { Card, CardId, isHero } from '@gamepark/nidavellir/cards/Cards'
 import { DwarfType } from '@gamepark/nidavellir/cards/DwarfType'
 import { Coins } from '@gamepark/nidavellir/coins/Coins'
 import { Coin } from '@gamepark/nidavellir/material/Coin'
@@ -13,10 +12,12 @@ import { TurnOrder } from '@gamepark/nidavellir/rules/helpers/TurnOrder'
 import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { MaterialLogProps, usePlayerName } from '@gamepark/react-game'
-import { CustomMove, isMoveItemType, isStartPlayerTurn, isStartRule, MaterialGame, MoveItem } from '@gamepark/rules-api'
+import { CreateItem, CustomMove, DeleteItem, isMoveItemType, isStartPlayerTurn, isStartRule, MaterialGame, MoveItem } from '@gamepark/rules-api'
 import { merge, orderBy } from 'es-toolkit/compat'
 import { FC, ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { getNotch } from '../material/tokens/tracks'
+import { useCardTexts } from '../material/useCardTexts'
 import { armyClasses } from '../score/armyClasses'
 import { getGain } from '../score/getGain'
 import { getHeroName } from '../table/heroName'
@@ -138,38 +139,38 @@ export const RecruitLog: MoveLog = ({ move, context: { game } }) => {
   const hero = isHero(card.front!) ? getHeroName(t(`hero.name.${card.front}`)) : undefined
   return (
     <Sentence i18nKey={hero ? 'log.recruit.hero' : 'log.recruit'} player={player} values={{ hero }} pictures={[<CardPicture id={card} />]}>
-      <ClassIcon type={getColumn(move, card)} />
+      <ClassIcon type={getColumn(move)} />
       <Gain move={move} game={game} player={player} />
     </Sentence>
   )
 }
 
-const getColumn = ({ location }: MoveItem, card: CardId): DwarfType =>
-  location.type === LocationType.Army ? location.id : (getTypes(Cards[card.front!] as Parameters<typeof getTypes>[0])[0] ?? DwarfType.Neutral)
+const getColumn = ({ location }: MoveItem): DwarfType =>
+  location.type === LocationType.Army ? location.id : DwarfType.Neutral
 
 export const KeepLog: MoveLog = ({ move, context: { game } }) => {
   const card = getMovedCard(move, game)
   const player: PlayerId = move.location.player!
   return (
     <Sentence i18nKey="log.keep" player={player} pictures={[<CardPicture id={card} />]}>
-      <ClassIcon type={getColumn(move, card)} />
+      <ClassIcon type={getColumn(move)} />
       <Gain move={move} game={game} player={player} />
     </Sentence>
   )
 }
 
 export const RoyalOfferingLog: MoveLog = ({ move, context: { game } }) => (
-  <Sentence i18nKey={game.rule?.id === RuleId.DrawCard ? 'log.keep' : 'log.offering'} player={game.rule?.player} pictures={[<CardPicture id={getMovedCard(move, game)} />]} />
+  <Sentence i18nKey={game.rule?.id === RuleId.ElvalandTurn ? 'log.offering' : 'log.keep'} player={game.rule?.player} pictures={[<CardPicture id={getMovedCard(move, game)} />]} />
 )
 
 /** Thrud, moved by the card that would have covered her, and Ylud at the end of an age */
 export const MoveCardLog: MoveLog = ({ move, context: { game } }) => {
-  const { t } = useTranslation()
+  const { getName } = useCardTexts()
   const card = getMovedCard(move, game)
   const player: PlayerId = move.location.player!
   return (
-    <Sentence i18nKey="log.move" player={player} values={{ hero: getHeroName(t(`hero.name.${card.front}`)) }} pictures={[<CardPicture id={card} />]}>
-      <ClassIcon type={getColumn(move, card)} />
+    <Sentence i18nKey="log.move" player={player} values={{ hero: getName(card.front!) }} pictures={[<CardPicture id={card} />]}>
+      <ClassIcon type={getColumn(move)} />
       <Gain move={move} game={game} player={player} />
     </Sentence>
   )
@@ -182,8 +183,8 @@ export const CommandZoneLog: MoveLog = ({ move, context: { game } }) => {
 }
 
 export const DiscardLog: MoveLog = ({ move, context: { game } }) => {
-  const player: PlayerId = game.rule!.player!
   const { location } = game.items[MaterialType.Card]![move.itemIndex]
+  const player: PlayerId = location.player!
   return (
     <Sentence i18nKey="log.discard" player={player} pictures={[<CardPicture id={getMovedCard(move, game)} />]}>
       <ClassIcon type={location.id} />
@@ -216,8 +217,58 @@ export const TradeLog: FC<MaterialLogProps<CustomMove>> = ({ move, context: { ga
   // The coins of an opponent are unknown until they are turned over
   if (!low || !high) return <Sentence i18nKey="log.trade" player={game.rule?.player} pictures={[]} />
   const taken = new ExchangeCoin(game, new NidavellirRules(game).material(MaterialType.Coin).index(indexes)).treasureCoin.getItem<Coin>()!.id
-  return <Sentence i18nKey="log.trade" player={game.rule?.player} pictures={[low, high, high, taken].map((coin, index) => <CoinPicture key={index} id={coin} />)} />
+  return <Sentence i18nKey="log.trade" player={game.rule?.player} pictures={[low, high, game.memory[Memory.Zolkur]?.[game.rule?.player ?? 0] ? low : high, taken].map((coin, index) => <CoinPicture key={index} id={coin} />)} />
 }
+
+/** One of the coins that the same card improves */
+export const ImproveLog: MoveLog = ({ move, context: { game } }) => {
+  const coin = new NidavellirRules(game).material(MaterialType.Coin).index(move.itemIndex)
+  const taken = new ExchangeCoin(game, coin, game.memory[Memory.TransformBonus]).treasureCoin.getItem<Coin>()!.id
+  return <Sentence i18nKey="log.transform" player={coin.getItem()!.location.player} pictures={[<CoinPicture id={getCoin(move.itemIndex, game)} />, <CoinPicture id={taken} />]} />
+}
+
+export const LostCoinLog: MoveLog = ({ move, context: { game } }) => (
+  <Sentence i18nKey="log.lost-coin" player={game.items[MaterialType.Coin]![move.itemIndex].location.player} pictures={[<CoinPicture id={getCoin(move.itemIndex, game)} />]} />
+)
+
+const getCard = (index: number, game: MaterialGame) => game.items[MaterialType.Card]![index].id as CardId
+
+export const RecoverLog: MoveLog = ({ move, context: { game } }) => <Sentence i18nKey="log.recover" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.itemIndex, game)} />]} />
+
+export const CaptureLog: MoveLog = ({ move, context: { game } }) => (
+  <Sentence i18nKey="log.capture" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.itemIndex, game)} />, <CardPicture id={getCard(move.location.parent!, game)} />]} />
+)
+
+export const OdinLog: MoveLog = ({ move, context: { game } }) => <Sentence i18nKey="log.odin" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.itemIndex, game)} />]} />
+
+export const FriggLog: MoveLog = ({ move, context: { game } }) => <Sentence i18nKey="log.frigg" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.itemIndex, game)} />]} />
+
+export const LokiLog: MoveLog = ({ move, context: { game } }) => <Sentence i18nKey="log.loki" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.location.parent!, game)} />]} />
+
+export const FreyaLog: FC<MaterialLogProps<CustomMove>> = ({ move, context: { game } }) => (
+  <Sentence i18nKey="log.freya" player={game.rule?.player} pictures={(move.data as number[]).map((index) => <CardPicture key={index} id={getCard(index, game)} />)} />
+)
+
+export const ThorLog: FC<MaterialLogProps<DeleteItem>> = ({ move, context: { game } }) => <Sentence i18nKey="log.thor" player={game.items[MaterialType.PowerToken]![move.itemIndex].location.player} />
+
+export const OlrunLog: FC<MaterialLogProps<CreateItem>> = ({ move, context: { game } }) => (
+  <Sentence i18nKey="log.olrun" player={game.rule?.player}>
+    <ClassIcon type={move.item.id as DwarfType} />
+  </Sentence>
+)
+
+/** The token of a Valkyrie goes down */
+export const ValkyrieLog: MoveLog = ({ move, context: { game } }) => {
+  const { getName } = useCardTexts()
+  const token = game.items[MaterialType.ForceToken]![move.itemIndex]
+  const { front } = getCard(token.location.parent!, game)
+  return <Sentence i18nKey="log.valkyrie" player={token.location.player} values={{ valkyrie: getName(front!), points: getNotch(front!, move.location.x ?? 0).value }} />
+}
+
+/** With 2 players, whoever goes to the camp also discards a card of the tavern */
+export const CampDiscardLog: FC<MaterialLogProps<MoveItem | DeleteItem>> = ({ move, context: { game } }) => (
+  <Sentence i18nKey="log.camp.discard" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.itemIndex, game)} />]} />
+)
 
 export const HuntingMasterLog: MoveLog = ({ move, context: { game } }) => (
   <Sentence i18nKey="log.transform" player={move.location.player} pictures={[<CoinPicture id={Coin.Coin0} />, <CoinPicture id={getCoin(move.itemIndex, game)} />]} />

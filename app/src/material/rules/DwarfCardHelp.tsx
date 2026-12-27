@@ -1,4 +1,4 @@
-import { Card, CardDeck, CardId, Cards, isHero, isRoyalOffering } from '@gamepark/nidavellir/cards/Cards'
+import { Card, CardDeck, CardId, Cards, isAnyClassCard, isHero, isRoyalOffering } from '@gamepark/nidavellir/cards/Cards'
 import { DwarfDescription, getTypes } from '@gamepark/nidavellir/cards/DwarfDescription'
 import { DwarfType } from '@gamepark/nidavellir/cards/DwarfType'
 import { HeroDescription } from '@gamepark/nidavellir/cards/HeroDescription'
@@ -12,8 +12,11 @@ import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { Trans, useTranslation } from 'react-i18next'
 import { getHeroName, getHeroNickname } from '../../table/heroName'
 import { moveButtonCss } from '../../theme/moveButtonCss'
+import { getCardFamily } from '../useCardTexts'
 import { ClassScore } from './ClassScore'
 import { ColumnButton } from './ColumnButton'
+import { ExpansionCardHelp } from './ExpansionCardHelp'
+import { GiantButton } from './GiantButton'
 import { HelpActions } from './HelpActions'
 import { FullRule, HelpTitle, panelCss } from './HelpParts'
 
@@ -74,6 +77,9 @@ const CardRule = (props: MaterialHelpProps) => {
     return <RoyalOfferingRules {...props} />
   }
 
+  if (cardId.front !== undefined && (getCardFamily(cardId.front) || isAnyClassCard(cardId.front)) && !isHero(cardId.front)) {
+    return <ExpansionCardHelp {...props} />
+  }
   if ((cardId.front !== undefined && isHero(cardId.front)) || cardId.back === CardDeck.Hero) {
     return <HeroRules {...props} />
   }
@@ -90,6 +96,9 @@ const DwarfRules = (props: MaterialHelpProps) => {
   const take = legalMoves.find((move) => move.location.type === LocationType.Army)
   const discard = legalMoves.find((move) => move.location.type === LocationType.Discard)
   const player = item.location?.type === LocationType.Army ? item.location.player : me
+  const captured = legalMoves.find((move) => move.location.type === LocationType.Captured)
+  if (front === undefined && back === CardDeck.Mythology) return <HelpTitle>{t('card.mythology')}</HelpTitle>
+  if (front === undefined && (back === CardDeck.Camp1 || back === CardDeck.Camp2)) return <HelpTitle>{t('camp.name')}</HelpTitle>
   if (front === undefined) return <HelpTitle>{t('rule.age-deck', { age: back === CardDeck.Age2 ? 2 : 1 })}</HelpTitle>
 
   const type = getTypes(Cards[front] as DwarfDescription)[0]
@@ -99,7 +108,7 @@ const DwarfRules = (props: MaterialHelpProps) => {
       <p>{t(`help.class.${type}`)}</p>
       {player !== undefined && <ClassScore type={type} player={player} />}
       <HelpActions>
-        {take && <ColumnButton move={take} only {...props} />}
+        {take && captured ? <GiantButton {...props} /> : take && <ColumnButton move={take} only {...props} />}
         {discard && (
           <PlayMoveButton move={discard} onPlay={closeDialog} css={moveButtonCss}>
             {t('rule.card.moves.discard')}

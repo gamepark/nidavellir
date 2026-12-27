@@ -7,10 +7,10 @@ import { fitTableHeight, getScreen } from '@gamepark/react-game'
 import { landscapePlaces } from './landscapePlaces'
 import { cardRatio, Places, Point, Rect } from './places'
 import { getPortraitPlaces, portraitHeights, portraitWidth } from './portraitPlaces'
-import { countCoinChoices, getOpenTavern, getOpenView, getQueue, getSeats, getSelectedCoin, getShownPlayer, isArmyAsked, isChoosingCoin, isLateBidding, isOnlyPouch, isPlacingBids, isWholeArmy, TableContext } from './tableState'
+import { countCoinChoices, getNeededView, getOpenTavern, getOpenView, getQueue, getSeats, getSelectedCoin, getShownPlayer, getSwappedCard, isArmyAsked, isCampOpen, isChoosingCoin, isLateBidding, isOnlyPouch, isPlacingBids, isWholeArmy, TableContext } from './tableState'
 
 export * from './tableState'
-export { cardRatio, center, getGridPlace, heroPlaces } from './places'
+export { cardRatio, center } from './places'
 export type { Point, Rect } from './places'
 
 /** Kept: the same screen gives the same places */
@@ -36,6 +36,18 @@ export const getTavernCardPosition = (tavern: Tavern, index: number, context: Ta
   return { x: cards.x + ((index % cards.perLine) - (inLine - 1) / 2) * cards.gap.x, y: cards.y + line * cards.gap.y }
 }
 
+/** Five places at the camp: the cards left stay where they are */
+export const getCampCardPosition = (index: number, context: TableContext): Point | undefined => {
+  const camp = getPlaces().getCamp(context)
+  if (!camp) return
+  const { cards } = camp
+  const line = Math.floor(index / cards.perLine)
+  const inLine = Math.min(cards.perLine, campSize - line * cards.perLine)
+  return { x: cards.x + ((index % cards.perLine) - (inLine - 1) / 2) * cards.gap.x, y: cards.y + line * cards.gap.y }
+}
+
+const campSize = 5
+
 export const getQueueCoinPosition = (player: PlayerId, context: TableContext): Point | undefined => {
   const { getQueue: getQueueRect, queueCoin } = getPlaces()
   const rect = getQueueRect(context)
@@ -57,9 +69,10 @@ export const armyColumns = [...dwarfTypes, DwarfType.Neutral]
 export const pennantPoint = 2.7
 
 export const getColumnRect = (type: DwarfType, context: TableContext): Rect => {
-  const { x, y, bottom, columnWidth, columnGap, neutralGap } = getPlaces().getArmy(context)
+  const { x, y, bottom, columnWidth, columnGap, neutralGap, neutralWidth = columnWidth } = getPlaces().getArmy(context)
   const left = x + armyColumns.indexOf(type) * (columnWidth + columnGap)
-  return { x: type === DwarfType.Neutral ? left + neutralGap - columnGap : left, y, width: columnWidth, height: bottom - y }
+  if (type === DwarfType.Neutral) return { x: left + neutralGap - columnGap, y, width: neutralWidth, height: bottom - y }
+  return { x: left, y, width: columnWidth, height: bottom - y }
 }
 
 /** The grades printed on a card are this far apart, for a width of 1 */
@@ -107,18 +120,24 @@ export const getPennantHeight = (type: DwarfType, count: number, context: TableC
 }
 
 /** The center and the width of a card in its column. Under a folded army, the cards are behind the header */
-export const getArmyCardPlace = (type: DwarfType, index: number, count: number, context: TableContext): Point & { width: number } => {
+export const getArmyCardPlace = (type: DwarfType, index: number, count: number, context: TableContext, column = 0): Point & { width: number } => {
   const { header, cardWidth, isFolded } = getPlaces().getArmy(context)
   const { x, y, width } = getColumnRect(type, context)
   if (isFolded) return { x: x + width / 2, y: y + 2, width: 2 }
-  return { x: x + width / 2, y: y + header + 0.4 + (cardWidth * cardRatio) / 2 + index * getGradeStep(type, count, context), width: cardWidth }
+  // Two columns of cards in a wide command zone
+  const columns = Math.round(width / (cardWidth + 1))
+  const center = columns > 1 ? x + ((column + 0.5) * width) / columns : x + width / 2
+  return { x: center, y: y + header + 0.4 + (cardWidth * cardRatio) / 2 + index * getGradeStep(type, count, context), width: cardWidth }
 }
 
 export const isArmyFolded = (context: TableContext) => !!getPlaces().getArmy(context).isFolded
 
 export const getPouchPosition = (space: PlayerBoardSpace, context: TableContext) => getPlaces().getPouchCoin(space === PlayerBoardSpace.Pouch1 ? 0 : 1, context)
 
-/** What is laid out in front of the table, and the table steps back */
+/** The command zone has two columns of cards: the heroes and the distinctions, then what comes with the expansions */
+export const isCommandZoneWide = (context: TableContext) => getPlaces().getArmy(context).neutralWidth !== undefined
+
+/** A card that stops on its way is in front of the table */
 export const stageDepth = 30
 
 /** What moves the pieces without moving them in the game: the locators depend on it */
@@ -129,6 +148,8 @@ export const getLayoutKey = (context: TableContext) => {
     getPlaces().isPortrait,
     context.rules.players.length,
     openTavern,
+    isCampOpen(context),
+    getNeededView(context),
     isOnlyPouch(getShownPlayer(context), context),
     getOpenView(context),
     getShownPlayer(context),
@@ -139,6 +160,7 @@ export const getLayoutKey = (context: TableContext) => {
     isLateBidding(context),
     isPlacingBids(context),
     getSelectedCoin(context),
+    getSwappedCard(context),
     context.rules.game.rule?.id,
     openTavern === undefined ? undefined : getQueue(context)
   ]

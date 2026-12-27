@@ -972,10 +972,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
             <em />
           </Trans>
         )
-      },
-      focus: (game) => ({
-        materials: [this.material(game, MaterialType.Card).location(LocationType.HeroesDeck)]
-      })
+      }
     },
     {
       popup: {
@@ -987,14 +984,6 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           </Trans>
         )
       },
-      focus: (game) => ({
-        locations: [this.location(LocationType.Army).player(me).id(DwarfType.Hunter).location],
-        materials: [
-          this.material(game, MaterialType.Card)
-            .location(LocationType.HeroesDeck)
-            .id<CardId>((id) => id.front === Card.Aral)
-        ]
-      }),
       move: {
         player: me,
         filter: (move, game) =>
@@ -1032,10 +1021,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
             <em />
           </Trans>
         )
-      },
-      focus: (game) => ({
-        materials: [this.material(game, MaterialType.Distinction).location(LocationType.DistinctionsDeck)]
-      })
+      }
     },
     {
       popup: {

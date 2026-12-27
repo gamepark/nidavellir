@@ -63,9 +63,10 @@ export class TransformCoinRules extends EffectRule {
         this.forget(Memory.TransformedCoinItemLocation)
         const oldCoin = this.material(MaterialType.Coin).index(move.itemIndex)
         const newCoin = new ExchangeCoin(this.game, oldCoin, this.additionalValue).treasureCoin
-        const moves: MaterialMove[] = newCoin.moveItems(location)
         const wantedValue = Coins[oldCoin.getItem<Coin>()!.id].value + this.additionalValue
-        moves.push(...new CoinGains(this.game, this.player).save(newCoin.getItem()!, oldCoin.getItem()!, wantedValue))
+        // The arrival of the new coin ends this rule: Svafa has to progress before
+        const moves: MaterialMove[] = new CoinGains(this.game, this.player).save(newCoin.getItem()!, oldCoin.getItem()!, wantedValue)
+        moves.push(...newCoin.moveItems(location))
         this.saveCoins(oldCoin.getItem()!, newCoin.getItem()!)
 
         if (location.type === LocationType.Hand && this.mustShuffleHand) {

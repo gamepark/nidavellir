@@ -1,6 +1,6 @@
 import { Tavern } from '@gamepark/nidavellir/material/Tavern'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
-import { ArmyLayout, cardRatio, getSignOnly, Grid, heroPlaces, Places, Round, signRatio, TavernLayout } from './places'
+import { ArmyLayout, campSignRatio, CampLayout, cardRatio, getSignOnly, Places, Round, signRatio, TavernLayout } from './places'
 import {
   getFullPouchCells,
   getMe,
@@ -8,8 +8,11 @@ import {
   getSeat,
   getSeats,
   getShownPlayer,
+  hasCamp,
   isArmyAsked,
   isBiddingFromArmy,
+  isCampOpen,
+  isOverTavernsAsked,
   isWholeArmy,
   isBidding,
   isChoosingCoin,
@@ -50,7 +53,7 @@ enum Mode {
 
 const getMode = (context: TableContext): Mode => {
   const isOpen = getOpenTavern(context) !== undefined
-  if (isWholeArmy(context)) return Mode.Army
+  if (isWholeArmy(context) || isOverTavernsAsked(context)) return Mode.Army
   if (isArmyAsked(context)) return isOpen && !isChoosingCoin(context) ? Mode.Choice : Mode.Army
   if (isChoosingCoin(context)) return Mode.Coins
   if (isOpen) return Mode.Choice
@@ -59,19 +62,6 @@ const getMode = (context: TableContext): Mode => {
 
 const viewButtons = [View.Heroes, View.Treasure, View.Distinctions]
 const buttonsWidth = 3 * (buttons.width + buttons.gap)
-
-const heroDetailHeight = 26
-
-/** The heroes, as large as the height allows */
-const getHeroGrid = (top: number, bottom: number): Grid => {
-  const gap = 0.8
-  const grids = [5, 6, 7].map((perLine) => {
-    const lines = Math.ceil(heroPlaces / perLine)
-    const size = Math.min((portraitWidth - 2.6 - (perLine - 1) * gap) / perLine, ((bottom - top) / lines - gap) / cardRatio)
-    return { x: portraitWidth / 2 - ((perLine - 1) / 2) * (size + gap), y: top + (size * cardRatio) / 2, size, perLine, gap: { x: size + gap, y: size * cardRatio + gap } }
-  })
-  return grids.reduce((best, grid) => (grid.size > best.size ? grid : best))
-}
 
 export const getPortraitPlaces = (height: number): Places => {
   const yMax = yMin + height
@@ -83,19 +73,25 @@ export const getPortraitPlaces = (height: number): Places => {
   const pouchCoin = isTall ? 8.8 : 6.6
   const handHeight = isTall ? handCoin + 0.8 + pouchCoin : 9.6
   const handTop = foldedTop - handHeight - 0.9
-  const lane = (handTop - 0.8 - mainTop) / 3
+  /** The camp is one more lane, above the taverns */
+  const getLaneHeight = (context: TableContext) => (handTop - 0.8 - mainTop) / (hasCamp(context) ? 4 : 3)
 
   // While choosing: the taverns that wait, the queue, the table
   const waitingHeight = isTall ? 9 : 0
   const queueTop = mainTop + waitingHeight
   const queueSign = 9.4
   const boardTop = queueTop + queueSign * signRatio + 0.9
-  const getChoiceCard = (seats: number) => Math.min(17, (width - 2 - (seats - 1) * 1.1) / seats)
-  const getBoardHeight = (seats: number) => getChoiceCard(seats) * cardRatio + 6.2
+  const getChoiceCard = (context: TableContext, seats = getSeats(context)) => Math.min(isCampOpen(context) ? 14 : 17, (width - 2 - (seats - 1) * 1.1) / seats)
+  const getBoardHeight = (context: TableContext) => getChoiceCard(context) * cardRatio + 6.2
+
+  /** While the first player can go there, the camp is under the tavern */
+  const campCard = 9.7
+  const getCampTop = (context: TableContext) => boardTop + getBoardHeight(context) + 1
+  const campHeight = 7.7 + campCard * cardRatio + 6.4
 
   /** With Uline, your coins come between the cards and your army */
   const lateCoin = 9
-  const getChoiceBottom = (context: TableContext) => boardTop + getBoardHeight(getSeats(context)) + 1
+  const getChoiceBottom = (context: TableContext) => getCampTop(context) + (isCampOpen(context) ? campHeight + 0.8 : 0)
 
   // While exchanging a coin: the three signs, then the pouch or the hand
   const coinSign = 15.6
@@ -109,7 +105,8 @@ export const getPortraitPlaces = (height: number): Places => {
 
   const getLane = (tavern: Tavern, context: TableContext): TavernLayout => {
     const seats = getSeats(context)
-    const y = mainTop + (tavern - 1) * lane
+    const lane = getLaneHeight(context)
+    const y = mainTop + (tavern - (hasCamp(context) ? 0 : 1)) * lane
     const signWidth = Math.min(11, (lane - 2) / signRatio)
     const cardsX = edge + 0.8 + signWidth + 1.2
     const cardsWidth = edge + width - 0.8 - cardsX
@@ -127,9 +124,9 @@ export const getPortraitPlaces = (height: number): Places => {
 
   const getOpen = (context: TableContext): TavernLayout => {
     const seats = getSeats(context)
-    const cardWidth = getChoiceCard(seats)
+    const cardWidth = getChoiceCard(context)
     return {
-      area: { x: edge, y: boardTop, width, height: getBoardHeight(seats) },
+      area: { x: edge, y: boardTop, width, height: getBoardHeight(context) },
       sign: { x: edge, y: queueTop, width: queueSign, height: queueSign * signRatio },
       cardWidth,
       cards: { x: portraitWidth / 2, y: boardTop + 1 + (cardWidth * cardRatio) / 2, perLine: seats, gap: { x: cardWidth + 1.1, y: 0 } },
@@ -138,10 +135,47 @@ export const getPortraitPlaces = (height: number): Places => {
     }
   }
 
+  const isCampFolded = (context: TableContext) => hasCamp(context) && !isCampOpen(context)
+
+  const getCamp = (context: TableContext): CampLayout | undefined => {
+    const mode = getMode(context)
+    if (!hasCamp(context) || (mode !== Mode.Bids && mode !== Mode.Choice)) return
+    const count = 5
+    if (mode === Mode.Bids) {
+      const lane = getLaneHeight(context)
+      const signWidth = Math.min(10, (lane - 2) / campSignRatio)
+      const cardsX = edge + 0.8 + signWidth + 1.2
+      const cardsWidth = edge + width - 0.8 - cardsX
+      const gap = 0.8
+      const cardWidth = Math.min((cardsWidth - (count - 1) * gap) / count, (lane - 2.4) / cardRatio)
+      const height = signWidth * campSignRatio
+      return {
+        area: { x: edge, y: mainTop, width, height: lane - 0.8 },
+        sign: { x: edge + 0.8, y: mainTop + (lane - 0.8 - height) / 2, width: signWidth, height },
+        cardWidth,
+        cards: { x: cardsX + cardsWidth / 2, y: mainTop + (lane - 0.8) / 2, perLine: count, gap: { x: cardWidth + gap, y: 0 } }
+      }
+    }
+    if (isCampOpen(context)) {
+      const y = getCampTop(context)
+      return {
+        area: { x: edge, y: y + 7.7, width, height: campHeight - 7.7 },
+        sign: { x: edge, y, width: 11, height: 11 * campSignRatio },
+        title: { x: 13.2, y: y + 1.6, width: 30, height: 4.6 },
+        cardWidth: campCard,
+        cards: { x: portraitWidth / 2, y: y + 8.8 + (campCard * cardRatio) / 2, perLine: count, gap: { x: campCard + 0.9, y: 0 } }
+      }
+    }
+    if (!isTall) return
+    const sign = { x: edge + 2 * (17.6 + 0.8) + 3, y: mainTop + 0.6, width: 10, height: 10 * campSignRatio }
+    return { sign, cardWidth: 2, cards: { x: sign.x + 5, y: sign.y + 3.5, perLine: count, gap: { x: 0, y: 0 } } }
+  }
+
   /** The two other taverns, side by side, in the order of the taverns */
   const getWaiting = (tavern: Tavern, open: Tavern, context: TableContext): TavernLayout => {
     const seats = getSeats(context)
-    const half = (width - 0.8) / 2
+    // The folded sign of the camp comes third
+    const half = isCampFolded(context) ? 17.6 : (width - 0.8) / 2
     const x = edge + (tavern - (tavern > open ? 2 : 1)) * (half + 0.8)
     const signWidth = 6.6
     const cardWidth = Math.min(5.2, (half - signWidth - 0.6 - (seats - 1) * 0.3) / seats)
@@ -179,10 +213,21 @@ export const getPortraitPlaces = (height: number): Places => {
     }
   }
 
-  // The distinctions are one above the other, below the crown
-  const plaque = Math.min(16.1, (height - 15) / 5)
-  const plaquesTop = yMax - 5 * plaque
-  const crown = Math.min(80, (plaquesTop - yMin) * 2.5)
+  const getArmy = (context: TableContext): ArmyLayout => {
+    const mode = getMode(context)
+    const army: ArmyLayout = { x: edge, y: foldedTop, bottom: yMax, columnWidth, columnGap, neutralGap, header, cardWidth: columnWidth - 1.1 }
+    if (isOverTavernsAsked(context)) return { ...army, y: mainTop + (isTall ? 50 : 40) }
+    switch (mode) {
+      case Mode.Bids:
+        return { ...army, isFolded: true }
+      case Mode.Choice:
+        return { ...army, y: getChoiceBottom(context) + (isLateBidding(context) ? lateCoin + 1.6 : 0) }
+      case Mode.Coins:
+        return { ...army, y: coinsRow + 8.4 }
+      case Mode.Army:
+        return { ...army, y: isBiddingFromArmy(context) ? armySignsY + armySign * signRatio + 1.4 : armyCoinsY + 5.4 }
+    }
+  }
 
   return {
     isPortrait: true,
@@ -198,26 +243,15 @@ export const getPortraitPlaces = (height: number): Places => {
       return { ...getLane(tavern, context), isHidden: mode !== Mode.Bids }
     },
 
+    getCamp,
+
     getQueue: (context) => (getMode(context) === Mode.Choice ? { x: edge + queueSign + 1, y: queueTop + 0.3, width: width - queueSign - 1, height: 9.6 } : undefined),
 
     queueCoin: { size: 5.6, top: 0.7 },
 
-    getArmy(context) {
-      const mode = getMode(context)
-      const army: ArmyLayout = { x: edge, y: foldedTop, bottom: yMax, columnWidth, columnGap, neutralGap, header, cardWidth: columnWidth - 1.1 }
-      switch (mode) {
-        case Mode.Bids:
-          return { ...army, isFolded: true }
-        case Mode.Choice:
-          return { ...army, y: getChoiceBottom(context) + (isLateBidding(context) ? lateCoin + 1.6 : 0) }
-        case Mode.Coins:
-          return { ...army, y: coinsRow + 8.4 }
-        case Mode.Army:
-          return { ...army, y: isBiddingFromArmy(context) ? armySignsY + armySign * signRatio + 1.4 : armyCoinsY + 5.4 }
-      }
-    },
+    getArmy,
 
-    hasCoins: (context) => isLateBidding(context) || getMode(context) !== Mode.Choice,
+    hasCoins: (context) => !isOverTavernsAsked(context) && (isLateBidding(context) || getMode(context) !== Mode.Choice),
 
     getPouchCoin,
 
@@ -260,7 +294,7 @@ export const getPortraitPlaces = (height: number): Places => {
       return isTall ? { x: edge, y: handTop - 0.2, width, height: handCoin + 0.4 } : { x: edge, y: handTop, width: 40.6, height: handHeight }
     },
 
-    getArmyTitle: (context) => (getMode(context) === Mode.Army ? { x: edge, y: mainTop, width, height: 5.2 } : undefined),
+    getArmyTitle: (context) => (getMode(context) === Mode.Army && !isOverTavernsAsked(context) ? { x: edge, y: mainTop, width, height: 5.2 } : undefined),
 
     getPanel(player, context) {
       const count = context.rules.players.length
@@ -279,52 +313,25 @@ export const getPortraitPlaces = (height: number): Places => {
       const armyTop = getChoiceBottom(context)
       if (context.rules.game.rule?.id === RuleId.ElvalandTurn) return { x: edge, y: armyTop, width, height: yMax - armyTop }
       return getMode(context) === Mode.Choice
-        ? { x: edge, y: boardTop, width, height: getBoardHeight(getSeats(context)) }
+        ? { x: edge, y: boardTop, width, height: getBoardHeight(context) }
         : { x: edge, y: panels.y, width, height: mainTop - panels.y }
     },
 
-    stage: {
-      heroes: {
-        slab: { x: 0, y: yMin, width: portraitWidth, height },
-        grid: getHeroGrid(yMin + 10, yMax - heroDetailHeight - 1),
-        detail: { x: 0, y: yMax - heroDetailHeight, width: portraitWidth, height: heroDetailHeight },
-        card: { x: 9.3, y: yMax - heroDetailHeight + 12.95, size: 15.2 }
-      },
-      getTreasure(choices, context) {
+    panels: {
+      getTreasure(context) {
         // While you bid, over the cards of the first tavern: its sign, the others and your coins stay in reach
-        if (!choices && getMode(context) === Mode.Bids) {
+        if (getMode(context) === Mode.Bids) {
           const { sign } = getLane(1, context)
           const x = sign.x + sign.width + 0.8
-          const slab = { x, y: mainTop - 0.2, width: edge + width - x, height: 24 }
-          const step = (slab.width - 1.6) / 7
-          return {
-            slab,
-            choices: { ...slab, perLine: 1 },
-            title: slab.y,
-            grid: { x: x + 0.8 + step / 2, y: slab.y + 9, size: Math.min(step - 0.5, 5.6), perLine: 7, gap: { x: step, y: 5.9 } },
-            isBeside: true
-          }
+          return { x, y: getLane(1, context).area.y - 0.2, width: edge + width - x, height: 24 }
         }
-        const lines = Math.ceil(choices / 2)
-        const title = lines ? 12.4 + lines * 11.8 : 0
-        const slabHeight = title + 32.4
-        const y = yMax - slabHeight
-        return {
-          slab: { x: 0, y, width: portraitWidth, height: slabHeight },
-          choices: { x: 1.6, y: y + 12.4, width: portraitWidth - 3.2, height: 10.6, perLine: 2 },
-          title: y + title,
-          grid: { x: 5.5, y: y + title + 11.4, size: 6.7, perLine: 7, gap: { x: 7.5, y: 7.4 } }
-        }
+        const panelHeight = 32.4
+        return { x: 0, y: yMax - panelHeight, width: portraitWidth, height: panelHeight }
       },
-      distinctions: {
-        crown: { x: (portraitWidth - crown) / 2, y: yMin, width: crown, height: crown },
-        getPlaque: (index) => ({ x: 1.2, y: plaquesTop + index * plaque, width: portraitWidth - 2.4, height: plaque - 1.3 }),
-        getCard: (index) => ({ x: 7.4, y: plaquesTop + index * plaque + (plaque - 1.3) / 2, size: Math.min(8.6, (plaque - 3.3) / cardRatio) })
-      }
-    },
 
-    drawnCardWidth: 16.4,
+      getUnderTaverns: () => ({ x: edge, y: handTop - 0.4, width, height: foldedTop - handTop - 0.2 }),
 
-    getDrawnCards: () => ({ x: portraitWidth / 2, y: boardTop + 13 })
+      getOverTaverns: (context) => ({ x: edge, y: mainTop, width, height: Math.min(47, getArmy(context).y - mainTop - 1) })
+    }
   }
 }

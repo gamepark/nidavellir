@@ -3,6 +3,9 @@ import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { PlayerBoardSpace, tokenSpaces } from '@gamepark/nidavellir/material/PlayerBoardSpace'
 import { Tavern } from '@gamepark/nidavellir/material/Tavern'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
+import { Card } from '@gamepark/nidavellir/cards/Cards'
+import { Camp } from '@gamepark/nidavellir/rules/helpers/Camp'
+import { Mythology } from '@gamepark/nidavellir/rules/helpers/Mythology'
 import { TurnOrder } from '@gamepark/nidavellir/rules/helpers/TurnOrder'
 import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
@@ -25,10 +28,26 @@ export enum View {
   MyArmy,
   /** You have just chosen: nothing opens until your choice is on the table (see Stage) */
   Chosen,
+  /** Everything that was discarded, to look at or to choose from */
+  Discard,
+  /** Cards to choose from: drawn, or at the camp */
+  Cards,
+  /** The class where a card goes */
+  Class,
+  Odin,
+  /** Loki or Freya, under the taverns */
+  God,
+  Enrollment,
+  /** Your army must lose a card, and Thor can prevent it */
+  Thor,
+  /** The card that Frigg replaces */
+  Frigg,
   /** From here, a whole army, in place of the taverns: the id of its player is added */
   WholeArmy = 200,
   /** From here, a hero to read: its index is added */
-  Hero = 1000
+  Hero = 1000,
+  /** From here, a card of a tavern that can lie under a giant: its index is added */
+  Giant = 5000
 }
 
 export const isPlayerView = (view?: number): view is PlayerId => view !== undefined && view < View.Heroes
@@ -61,6 +80,7 @@ export const getOpenView = (context: TableContext): View | undefined => {
   const { rules } = context
   const current = getView(rules)
   if (current === View.MyArmy || current === View.Chosen || isWholeArmy(context)) return undefined
+  if (current !== undefined && current >= View.Giant) return View.Giant
   if (current !== undefined && current >= View.Hero) return View.Heroes
   const view = current === getMe(context) ? undefined : current
   if (view !== undefined) return isPlayerView(view) ? undefined : view
@@ -71,15 +91,49 @@ export const getOpenView = (context: TableContext): View | undefined => {
 export const getNeededView = (context: TableContext): View | undefined => {
   const { rules } = context
   if (distinctionRules.includes(rules.game.rule?.id)) return View.Distinctions
-  if (rules.game.rule?.id === RuleId.RecruitHero && rules.getActivePlayer() === context.player) return View.Heroes
-  return countCoinChoices(context) ? View.Treasure : undefined
+  if (context.player === undefined || !rules.isTurnToPlay(context.player)) return undefined
+  const view = neededViews[rules.game.rule?.id as RuleId]
+  if (view === View.Thor && !canUseThor(context)) return undefined
+  return view ?? (countCoinChoices(context) ? View.Treasure : undefined)
 }
 
-/** The treasure when you only look at it: nothing goes dark, you still play */
-export const isTreasureBeside = (context: TableContext) => getOpenView(context) === View.Treasure && !countCoinChoices(context)
+/** What the active player needs to make up their mind */
+const neededViews: Partial<Record<RuleId, View>> = {
+  [RuleId.RecruitHero]: View.Heroes,
+  [RuleId.DrawCard]: View.Cards,
+  [RuleId.Frigg]: View.Cards,
+  [RuleId.Skymir]: View.Cards,
+  [RuleId.PickCamp]: View.Cards,
+  [RuleId.PickDiscard]: View.Discard,
+  [RuleId.Thrud]: View.Class,
+  [RuleId.Ylud]: View.Class,
+  [RuleId.PlaceSpecialCard]: View.Class,
+  [RuleId.Olrun]: View.Class,
+  [RuleId.Odin]: View.Odin,
+  [RuleId.Loki]: View.God,
+  [RuleId.Freya]: View.God,
+  [RuleId.EnrollmentOrder]: View.Enrollment,
+  [RuleId.Enrollment]: View.Enrollment,
+  [RuleId.Bonfur]: View.Thor,
+  [RuleId.Dagda]: View.Thor,
+  [RuleId.HofudDiscard]: View.Thor,
+  [RuleId.Brisingamens]: View.Thor
+}
+
+export const canUseThor = ({ rules, player }: TableContext) => player !== undefined && new Mythology(rules.game).hasPower(player, Card.Thor)
+
+/** These ones only take a part of the table: the rest of it can still be played */
+export const isPanel = (context: TableContext, view = getOpenView(context)) =>
+  view !== undefined && (panelViews.includes(view) || (view === View.Treasure && !countCoinChoices(context)))
+
+const overTaverns = [View.Class, View.Enrollment, View.Thor]
+const panelViews = [...overTaverns, View.God, View.Frigg]
+
+/** You choose for your army: it stays in sight below the question, that takes the place of the taverns */
+export const isOverTavernsAsked = (context: TableContext) => overTaverns.includes(getOpenView(context)!)
 
 /** What is open is in front of the table */
-export const isTableCovered = (context: TableContext) => getOpenView(context) !== undefined && !isTreasureBeside(context)
+export const isTableCovered = (context: TableContext) => getOpenView(context) !== undefined && !isPanel(context)
 
 /** The troops are evaluated at the end of the first age: everybody watches */
 const distinctionRules: (RuleId | undefined)[] = [
@@ -95,10 +149,32 @@ export const hasJustChosen = ({ rules }: TableContext) => getView(rules) === Vie
 /** The index of the hero someone reads */
 export const getReadHero = ({ rules }: TableContext) => {
   const view = getView(rules)
-  return view !== undefined && view >= View.Hero ? view - View.Hero : undefined
+  return view !== undefined && view >= View.Hero && view < View.Giant ? view - View.Hero : undefined
 }
 
-const biddingRules: (RuleId | undefined)[] = [undefined, RuleId.EnterDwarves, RuleId.Bids, RuleId.EndOfAge]
+/** The index of the card that can lie under a giant */
+export const getGiantCard = ({ rules }: TableContext) => {
+  const view = getView(rules)
+  return view !== undefined && view >= View.Giant ? view - View.Giant : undefined
+}
+
+/** Freya swaps two cards: the first one you touched */
+export const getSwappedCard = ({ rules }: TableContext): number | undefined =>
+  rules.game.rule?.id === RuleId.Freya ? rules.material(MaterialType.Card).location(LocationType.Tavern).selected().getIndexes()[0] : undefined
+
+export const hasCamp = ({ rules }: TableContext) => !!rules.remind(Memory.Thingvellir)
+export const hasExpansion = ({ rules }: TableContext) => !!rules.remind(Memory.Thingvellir) || !!rules.remind(Memory.Idavoll)
+
+/** The first player of the tavern, or the owner of Fafnir Báleygr, can still go to the camp */
+export const isCampOpen = (context: TableContext) => {
+  const { rules } = context
+  if (!hasCamp(context) || rules.remind(Memory.CampVisited)) return false
+  const rule = rules.game.rule?.id
+  if (rule === RuleId.BidRevelation || rule === RuleId.UlineBid) return true
+  return rule === RuleId.ElvalandTurn && new Camp(rules.game).canVisit(rules.getActivePlayer()!)
+}
+
+const biddingRules: (RuleId | undefined)[] = [undefined, RuleId.EnterDwarves, RuleId.Loki, RuleId.Freya, RuleId.Bids, RuleId.EndOfAge]
 
 export const isBidding = ({ rules }: TableContext) => biddingRules.includes(rules.game.rule?.id)
 
@@ -159,16 +235,20 @@ export const getQueue = ({ rules }: TableContext): PlayerId[] => {
   return queue
 }
 
-const coinRules: (RuleId | undefined)[] = [RuleId.TransformCoin, RuleId.Grid, RuleId.TradeCoin]
+const coinRules: (RuleId | undefined)[] = [RuleId.TransformCoin, RuleId.Grid, RuleId.TradeCoin, RuleId.Vidofnir, RuleId.Khrad, RuleId.Hrungnir]
 
 /** You are exchanging one of your coins */
 export const isChoosingCoin = ({ rules, player }: TableContext) =>
   player !== undefined && coinRules.includes(rules.game.rule?.id) && rules.getActivePlayer() === player
 
+const multipleTransformations: RuleId[] = [RuleId.Vidofnir, RuleId.Khrad, RuleId.Hrungnir]
+
 /** How many ways you have to improve a coin, or to exchange two */
 export const countCoinChoices = (context: TableContext) => {
   if (!isChoosingCoin(context)) return 0
   const coins = context.rules.material(MaterialType.Coin).player(context.player)
+  // The other transformations are played at once when they leave no choice
+  if (multipleTransformations.includes(context.rules.game.rule!.id)) return context.rules.getLegalMoves(context.player!).length
   if (context.rules.game.rule?.id !== RuleId.TradeCoin) return coins.filter((coin) => !isExchangeCoin(coin)).length
   // Only Uline chooses, among the coins in her hand
   const count = coins.location(LocationType.Hand).length
@@ -201,7 +281,7 @@ export const isBiddingFromArmy = (context: TableContext) => isStillBidding(conte
 /** Until the bids of the player displayed are placed, their coins are what matters */
 export const isPlacingBids = (context: TableContext) => {
   const { rules } = context
-  if (rules.game.rule?.id === RuleId.EnterDwarves) return true
+  if ([RuleId.EnterDwarves, RuleId.Loki, RuleId.Freya].includes(rules.game.rule?.id as RuleId)) return true
   return isStillBidding(getShownPlayer(context), context)
 }
 

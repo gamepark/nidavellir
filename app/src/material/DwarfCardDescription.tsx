@@ -2,11 +2,14 @@ import { Card, CardDeck } from '@gamepark/nidavellir/cards/Cards'
 import { css } from '@emotion/react'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
+import { CustomMoveType } from '@gamepark/nidavellir/moves/CustomMoveType'
+import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { CardDescription, ItemContext } from '@gamepark/react-game'
-import { MaterialItem, MaterialMove, MaterialMoveBuilder } from '@gamepark/rules-api'
+import { isCustomMoveType, isMoveItemType, MaterialItem, MaterialMove, MaterialMoveBuilder } from '@gamepark/rules-api'
 import { sharpCss } from '../animation/sharpCss'
-import { getOpenTavern, getPlaces, getReadHero, View } from '../locator/TableLayout'
+import { getOpenTavern, getPlaces, getSwappedCard, View } from '../locator/TableLayout'
 import { goldCss } from '../theme/goldCss'
+import { expansionBacks, expansionImages } from './expansionImages'
 import { DwarfCardHelp } from './rules/DwarfCardHelp'
 import Blacksmith1 from '../images/cards/age-card/blacksmith/Blacksmith1.jpg'
 import Blacksmith2 from '../images/cards/age-card/blacksmith/Blacksmith2.jpg'
@@ -88,7 +91,8 @@ export class DwarfCardDescription extends CardDescription {
   backImages = {
     [CardDeck.Age1]: Age1Back,
     [CardDeck.Age2]: Age2Back,
-    [CardDeck.Hero]: HeroBack
+    [CardDeck.Hero]: HeroBack,
+    ...expansionBacks
   }
 
   images = {
@@ -158,7 +162,8 @@ export class DwarfCardDescription extends CardDescription {
     [Card.Ylud]: Ylud,
     [Card.Skaa]: Skaa,
     [Card.Uline]: Uline,
-    [Card.Grid]: Grid
+    [Card.Grid]: Grid,
+    ...expansionImages
   }
 
   help = DwarfCardHelp
@@ -167,32 +172,52 @@ export class DwarfCardDescription extends CardDescription {
     return goldCss(0.13)
   }
 
-  /** A hero is read first, then recruited with the button: the army is behind */
+  /** Before the bids, Loki reserves the card you touch, and Freya swaps it with the one you touched before */
+  canShortClick(move: MaterialMove, context: ItemContext) {
+    const { index } = context
+    if (isMoveItemType(MaterialType.PowerToken)(move)) return move.location.type === LocationType.OnCard && move.location.parent === index
+    if (isCustomMoveType(CustomMoveType.SwapCards)(move)) {
+      const first = getSwappedCard(context)
+      return first !== undefined && first !== index && move.data.includes(first) && move.data.includes(index)
+    }
+    return super.canShortClick(move, context)
+  }
+
+  /** With Freya, the first card you touch stays selected (see the menu of the coins) */
+  getItemMenu(item: MaterialItem, { index }: ItemContext, legalMoves: MaterialMove[]) {
+    if (item.location.type !== LocationType.Tavern) return undefined
+    return legalMoves.some((move) => isCustomMoveType(CustomMoveType.SwapCards)(move) && move.data.includes(index)) ? <></> : undefined
+  }
+
+  /** The discard pile can be opened, but there is nothing to play there */
+  highlight(item: MaterialItem) {
+    return item.location.type === LocationType.Discard ? false : undefined
+  }
+
+  /** The discard pile opens as a whole */
   getShortClickLocalMove(context: ItemContext) {
-    return isHeroOnStage(context) ? MaterialMoveBuilder.changeView(View.Hero + context.index) : super.getShortClickLocalMove(context)
+    const isDiscarded = context.rules.material(MaterialType.Card).getItem(context.index)?.location.type === LocationType.Discard
+    return isDiscarded ? MaterialMoveBuilder.changeView(View.Discard) : super.getShortClickLocalMove(context)
   }
 
-  canLongClick(move: MaterialMove, context: ItemContext) {
-    return !isHeroOnStage(context) && super.canLongClick(move, context)
-  }
-
+  /** When a giant waits for this card, the player must see both choices */
   canDrag(move: MaterialMove, context: ItemContext) {
-    return !isHeroOnStage(context) && super.canDrag(move, context)
+    return super.canDrag(move, context) && !isAwaitedByGiant(context)
   }
 
   getItemExtraCss(item: MaterialItem, context: ItemContext) {
-    if (item.location.type === LocationType.HeroesDeck) return [sharpCss, getReadHero(context) === context.index && readCss]
     // The taverns that are not being played step back
     if (item.location.type !== LocationType.Tavern) return undefined
+    if (item.selected) return selectedCss
     return getPlaces().getTavern(item.location.id, context).isBehind ? dimCss : getOpenTavern(context) === item.location.id && sharpCss
   }
 }
 
-const isHeroOnStage = ({ rules, index }: ItemContext) => rules.material(MaterialType.Card).getItem(index)?.location.type === LocationType.HeroesDeck
+const isAwaitedByGiant = ({ rules, player, index }: ItemContext) =>
+  player !== undefined && !!rules.remind(Memory.Idavoll) && rules.getLegalMoves(player).some((move) => isMoveItemType(MaterialType.Card)(move) && move.itemIndex === index && move.location.type === LocationType.Captured)
 
-const readCss = css`
-  outline: 0.13em solid #fff;
-  outline-offset: 0.05em;
+const selectedCss = css`
+  outline: 0.3em solid #ffd15c;
 `
 
 const dimCss = css`

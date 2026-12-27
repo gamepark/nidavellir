@@ -6,7 +6,6 @@ import { DropAreaDescription, ItemContext, MaterialContext } from '@gamepark/rea
 import { Location, MaterialItem } from '@gamepark/rules-api'
 import { orderBy } from 'es-toolkit/compat'
 import { coinDescription } from '../material/CoinDescription'
-import { cardDescription } from '../material/DwarfCardDescription'
 import { getPanelPlace, PlacedLocator } from './PlacedLocator'
 import { center, getMe, getPlaces, isShown } from './TableLayout'
 
@@ -24,7 +23,7 @@ class HandDescription extends DropAreaDescription {
   }
 }
 
-/** The coins at the left of the army, by value. The cards drawn to choose one are in the middle of the screen */
+/** The coins at the left of the army, by value. The cards drawn to choose one are in a dialog */
 export class PlayerHandLocator extends PlacedLocator {
   locationDescription = new HandDescription()
 
@@ -41,9 +40,8 @@ export class PlayerHandLocator extends PlacedLocator {
     const { player } = item.location
     if (this.isHidden(item, context)) return getPanelPlace(player!, context)
     if (context.type === MaterialType.Card) {
-      const { drawnCardWidth, getDrawnCards } = getPlaces()
-      const { x, y } = getDrawnCards(context)
-      return { x: x + (item.location.x! - (this.countItems(item.location, context) - 1) / 2) * (drawnCardWidth + 1.4), y, z: 6, scale: drawnCardWidth / cardDescription.width }
+      const { xMin, xMax, yMin, yMax } = getPlaces().table
+      return { x: (xMin + xMax) / 2 + (item.location.x ?? 0), y: (yMin + yMax) / 2, z: 6, scale: 2 }
     }
     const { x, y, size } = getPlaces().getHandCoin(this.getItemIndex(item, context), this.countItems(item.location, context), player, context)
     // The one you have just touched rises from the others, until you touch its place
@@ -56,7 +54,7 @@ export class PlayerHandLocator extends PlacedLocator {
   }
 
   hide(item: MaterialItem, context: ItemContext) {
-    return this.isHidden(item, context)
+    return context.type === MaterialType.Card || this.isHidden(item, context)
   }
 
   getItemIndex(item: MaterialItem, { player, rules, index }: ItemContext) {
