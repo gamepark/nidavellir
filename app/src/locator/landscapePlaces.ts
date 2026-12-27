@@ -99,7 +99,7 @@ const getPouchPlace = (index: number, context: TableContext): Round => ({
 })
 
 const panels = { x: 152.9, y: 9.3, width: 23.1, height: 7.8, gap: 1.3 }
-const viewButtons = [View.WholeArmy, View.Heroes, View.Treasure, View.Distinctions, View.Expansions]
+const viewButtons = [View.WholeArmy, View.Armies, View.Heroes, View.Treasure, View.Distinctions, View.Expansions]
 
 /** The deck and the discard, in the bottom right corner */
 const piles = { deck: { x: 159, y: 91.6 }, discard: { x: 170, y: 91.6 }, cardWidth: 8.6 }

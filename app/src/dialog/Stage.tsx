@@ -5,6 +5,7 @@ import { CoinTransformations, DrawCard, Memory } from '@gamepark/nidavellir/rule
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { FC, useEffect } from 'react'
 import { getMe, getNeededView, getOpenView, hasJustChosen, isWholeArmy, TableContext, View } from '../locator/TableLayout'
+import { ArmiesDialog } from '../score/ArmiesDialog'
 import { useChangeView, useTable } from '../table/useTable'
 import { CardsDialog } from './CardsDialog'
 import { ClassPanel } from './ClassPanel'
@@ -34,7 +35,8 @@ const dialogs: Partial<Record<View, FC>> = {
   [View.Enrollment]: EnrollmentPanel,
   [View.Thor]: ThorPanel,
   [View.Giant]: GiantDialog,
-  [View.Expansions]: ExpansionsDialog
+  [View.Expansions]: ExpansionsDialog,
+  [View.Armies]: ArmiesDialog
 }
 
 /** Among the cards drawn, all those you keep are chosen at once: until the others are back in their deck, nothing opens again */
@@ -86,5 +88,5 @@ export const Stage: FC = () => {
   const Dialog = view && dialogs[view]
   if (!Dialog) return null
   // Each decision starts with a new dialog, but what you are reading stays while the others play
-  return <Dialog key={view === View.Expansions ? view : `${view} ${rules.game.rule?.id} ${rules.game.rule?.player}`} />
+  return <Dialog key={view === View.Expansions || view === View.Armies ? view : `${view} ${rules.game.rule?.id} ${rules.game.rule?.player}`} />
 }

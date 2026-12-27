@@ -6,8 +6,8 @@ import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { RulesDialog, usePlayerName } from '@gamepark/react-game'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
-import { armyColumns } from '../locator/TableLayout'
-import { useTable } from '../table/useTable'
+import { armyColumns, View } from '../locator/TableLayout'
+import { useChangeView, useTable } from '../table/useTable'
 import { colors, displayFont } from '../theme/theme'
 import { ClassCards } from './ClassCards'
 import { getCalculation } from './getCalculation'
@@ -17,6 +17,7 @@ import { ScoreLabel } from './ScoreLabel'
 export const ScoreDialog: FC<{ player: PlayerId; close: () => void }> = ({ player, close }) => {
   const { t } = useTranslation()
   const { rules, places } = useTable()
+  const changeView = useChangeView()
   const name = usePlayerName(player)
   const score = new Score(rules.game, player)
   const army = new Army(rules.game, player)
@@ -64,6 +65,15 @@ export const ScoreDialog: FC<{ player: PlayerId; close: () => void }> = ({ playe
         </table>
         <div>
           <ClassCards />
+          <button
+            css={linkCss}
+            onClick={() => {
+              close()
+              changeView(View.Armies)
+            }}
+          >
+            {t('view.armies')}
+          </button>
         </div>
       </div>
     </RulesDialog>
@@ -73,7 +83,12 @@ export const ScoreDialog: FC<{ player: PlayerId; close: () => void }> = ({ playe
 const contentCss = css`
   padding: 2.4em 3em;
 
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: start;
+
   > h2 {
+    grid-column: 1 / -1;
     margin: 0 2em 0.4em 0;
     font: bold 4.4em/1.1 ${displayFont};
   }
@@ -83,8 +98,9 @@ const contentCss = css`
     font-size: 2.8em;
   }
 
+  /* The cards of the game are beside the points on a wide screen, under them on a vertical one */
   > div {
-    margin-top: 1.6em;
+    margin-left: 1.6em;
     font-size: 2.4em;
   }
 
@@ -123,6 +139,11 @@ const contentCss = css`
 /** The dialog has the width of the screen */
 const portraitCss = css`
   padding: 2em;
+  grid-template-columns: auto;
+
+  > div {
+    margin: 1em 0 0;
+  }
 
   > table {
     width: 100%;
@@ -132,4 +153,14 @@ const portraitCss = css`
   td {
     padding-left: 0.6em;
   }
+`
+
+const linkCss = css`
+  width: 100%;
+  padding: 0.7em;
+  border: 0;
+  background: #0b0e1599;
+  color: ${colors.gold};
+  font: bold 1.2em/1 ${displayFont};
+  cursor: pointer;
 `

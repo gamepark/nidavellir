@@ -6,7 +6,13 @@ import { colors, displayFont, steelCss } from '../theme/theme'
 import { placeCss } from './placeCss'
 import { useChangeView, useTable } from './useTable'
 
-const labels = { [View.Heroes]: 'view.heroes', [View.Treasure]: 'view.treasure', [View.Distinctions]: 'view.distinctions', [View.Expansions]: 'view.expansions' }
+const labels = {
+  [View.Armies]: 'view.armies',
+  [View.Heroes]: 'view.heroes',
+  [View.Treasure]: 'view.treasure',
+  [View.Distinctions]: 'view.distinctions',
+  [View.Expansions]: 'view.expansions'
+}
 
 type ButtonView = keyof typeof labels
 
@@ -16,7 +22,7 @@ export const ViewButtons: FC = () => {
   const { context, places } = useTable()
   const changeView = useChangeView()
   const open = getOpenView(context)
-  const views: ButtonView[] = [View.Heroes, View.Treasure, View.Distinctions, ...(hasExpansion(context) ? [View.Expansions as const] : [])]
+  const views: ButtonView[] = [...(places.isPortrait ? [] : [View.Armies as const]), View.Heroes, View.Treasure, View.Distinctions, ...(hasExpansion(context) ? [View.Expansions as const] : [])]
   const isWhole = isWholeArmy(context)
   return (
     <>
