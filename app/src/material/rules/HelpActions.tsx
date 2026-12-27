@@ -11,11 +11,18 @@ const actionsCss = css`
   position: sticky;
   bottom: 0;
   z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.5em;
   margin-top: 0.8em;
   padding: 0.6em 0;
   background: #242a31;
   box-shadow: 0 -0.6em 0.6em #242a31;
+
+  > button {
+    flex: 1 1 8em;
+    justify-content: center;
+    max-width: 14em;
+  }
 `
