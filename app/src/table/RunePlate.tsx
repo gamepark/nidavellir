@@ -1,11 +1,10 @@
 import { FC, useId } from 'react'
 
-/** Carved in the plate: the rune of Tyr upside down, for what goes in your army, two arrows for an exchange, a flame for what is discarded, a tick to confirm */
+/** Carved in the plate: the rune of Tyr upside down, for what goes in your army, two arrows for an exchange, a flame for what is discarded */
 const runes = {
   army: 'M28 12V41M17.5 29.5 28 41 38.5 29.5',
   exchange: 'M16 21H38M31 13.5 38.5 21 31 28.5M40 35H18M25 27.5 17.5 35 25 42.5',
-  discard: 'M30 10 28.6 18.5 36 25 34.6 19.6 40 28.5V34.5L36 41 31.5 44H24.5L20 41 16 34.5V29L20.5 21 21.6 27 25.5 22 24.8 15.5ZM28 28 23 35.5 25.5 40.5H30.5L33 35.5Z',
-  confirm: 'M16.5 27.5 25 36.5 40 17'
+  discard: 'M30 10 28.6 18.5 36 25 34.6 19.6 40 28.5V34.5L36 41 31.5 44H24.5L20 41 16 34.5V29L20.5 21 21.6 27 25.5 22 24.8 15.5ZM28 28 23 35.5 25.5 40.5H30.5L33 35.5Z'
 }
 
 /** A plate of dark steel with a golden edge: what you can play on the table */
