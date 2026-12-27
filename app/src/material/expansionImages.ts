@@ -1,4 +1,6 @@
 import { Card, CardDeck } from '@gamepark/nidavellir/cards/Cards'
+import { Memory } from '@gamepark/nidavellir/rules/Memory'
+import { MaterialGame } from '@gamepark/rules-api'
 import Andumia from '../images/cards/heroes/Andumia.jpg'
 import Holda from '../images/cards/heroes/Holda.jpg'
 import Khrad from '../images/cards/heroes/Khrad.jpg'
@@ -55,8 +57,7 @@ import Camp1Back from '../images/cards/camp/back1.jpg'
 import Camp2Back from '../images/cards/camp/back2.jpg'
 import MythologyBack from '../images/cards/mythology/back.jpg'
 
-/** The cards of Thingvellir and Idavoll */
-export const expansionImages = {
+const thingvellirImages = {
   [Card.Andumia]: Andumia,
   [Card.Holda]: Holda,
   [Card.Khrad]: Khrad,
@@ -87,6 +88,10 @@ export const expansionImages = {
   [Card.Hrafnsmerki]: Hrafnsmerki,
   [Card.Jarnglofi]: Jarnglofi,
   [Card.Gjallarhorn]: Gjallarhorn,
+  [Card.OlwynDouble]: OlwynDouble
+}
+
+const idavollImages = {
   [Card.Gymir]: Gymir,
   [Card.Surt]: Surt,
   [Card.Thrivaldi]: Thrivaldi,
@@ -107,12 +112,20 @@ export const expansionImages = {
   [Card.Hildr]: Hildr,
   [Card.Brynhildr]: Brynhildr,
   [Card.Sigrdrifa]: Sigrdrifa,
-  [Card.OlwynDouble]: OlwynDouble,
   [Card.Gullinbursti]: Gullinbursti
 }
+
+/** The cards of Thingvellir and Idavoll */
+export const expansionImages = { ...thingvellirImages, ...idavollImages }
 
 export const expansionBacks = {
   [CardDeck.Camp1]: Camp1Back,
   [CardDeck.Camp2]: Camp2Back,
   [CardDeck.Mythology]: MythologyBack
 }
+
+/** The pictures this game does not need. The expansions are unknown while it is loading */
+export const getUnusedImages = (game?: MaterialGame): string[] => [
+  ...(game?.memory[Memory.Thingvellir] ? [] : [...Object.values(thingvellirImages), Camp1Back, Camp2Back]),
+  ...(game?.memory[Memory.Idavoll] ? [] : [...Object.values(idavollImages), MythologyBack])
+]

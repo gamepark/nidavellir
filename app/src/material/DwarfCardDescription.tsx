@@ -6,11 +6,11 @@ import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { CustomMoveType } from '@gamepark/nidavellir/moves/CustomMoveType'
 import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { CardDescription, ItemContext } from '@gamepark/react-game'
-import { isCustomMoveType, isMoveItemType, MaterialItem, MaterialMove, MaterialMoveBuilder } from '@gamepark/rules-api'
+import { isCustomMoveType, isMoveItemType, MaterialGame, MaterialItem, MaterialMove, MaterialMoveBuilder } from '@gamepark/rules-api'
 import { sharpCss } from '../animation/sharpCss'
 import { getOpenTavern, getPlaces, getSwappedCard, isCampOpen, View } from '../locator/TableLayout'
 import { goldCss } from '../theme/goldCss'
-import { expansionBacks, expansionImages } from './expansionImages'
+import { expansionBacks, expansionImages, getUnusedImages } from './expansionImages'
 import { getCaptured } from './captured'
 import { CardHelpDisplay } from './rules/CardHelpDisplay'
 import { DwarfCardHelp } from './rules/DwarfCardHelp'
@@ -91,9 +91,10 @@ export class DwarfCardDescription extends CardDescription {
   height = 8
   borderRadius = 0.3
 
-  /** The first pieces to load also bring the pictures that belong to no piece */
-  getImages() {
-    return [...interfaceImages, ...super.getImages()]
+  /** The first pieces to load also bring the pictures that belong to no piece. The cards of an expansion only come with it */
+  getImages(game?: MaterialGame) {
+    const unused = getUnusedImages(game)
+    return [...interfaceImages, ...super.getImages()].filter((image) => !unused.includes(image))
   }
 
   helpDisplay = CardHelpDisplay
