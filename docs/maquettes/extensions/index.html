@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Nidavellir, extensions : maquettes</title>
+<meta name="claude:search" content="Interactive mock-ups for adding two expansions, Thingvellir and Idavoll, to the digital board game Nidavellir. Pick a moment of the game, a screen (computer, upright phone, sideways phone), a number of players and the expansions, then touch the cards. Also holds the work plan and the open questions. Slate and map backgrounds, runic titles. In French.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="mock.css">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#262c3a;color:#f0ede5;font:17px/1.55 system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Norse,serif;line-height:1.05;margin:0}
+h1{font-size:46px}h2{font-size:34px}h3{font-size:24px}
+.w{max-width:1320px;margin:auto;padding:0 20px}
+header.w{padding-top:26px;padding-bottom:16px}
+header p{margin:8px 0 0;max-width:66ch}
+.tool{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:start}
+#moments{display:grid;gap:16px}#moments div{display:grid;gap:4px}#moments h3{font-size:20px;color:#ffd15c;margin-bottom:2px}
+.tool button,.opts button{font:inherit;font-size:15px;line-height:1.2;color:#f0ede5;background:#1a1f2a;border:0;border-radius:4px;min-height:40px;padding:8px 12px;text-align:left;cursor:pointer}
+.tool button:hover{background:#353d4c}
+.tool .opts button[aria-pressed=true],#moments button[aria-pressed=true]{background:#e2a92b;color:#17120a;font-weight:650}
+:focus-visible{outline:3px solid #ffd15c;outline-offset:2px}
+.opts{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:12px;align-items:center}.opts>div{display:flex;gap:3px;flex-wrap:wrap}[hidden]{display:none!important}
+#hold{display:grid;justify-items:center;scroll-margin-top:8px}
+.screen button{min-height:0;border-radius:0;text-align:center;line-height:1;font-size:inherit}
+.tool .screen button{background:none;padding:0;border-radius:0;min-height:0;font-size:inherit;line-height:1;text-align:center}
+.tool .screen .panel{text-align:left}.tool .screen .steel{background:linear-gradient(#2d343bf2,#171b20f2)}.tool .screen .take{border-radius:.5em}.tool .screen .ring,.tool .screen .x{border-radius:50%}.tool .screen .hd{text-align:left}
+.tool .screen .home button{border:1px solid #c79a45;border-radius:4px;background:#1b2632;font:700 24px/1 Norse,serif;min-height:54px}.tool .screen .home .sel,.tool .screen .home .main{background:#c79a45;color:#14100a}.tool .screen .home .main{font-size:28px}.tool .screen .home .ext{text-align:left}.tool .screen .home .ext.sel{color:#f3ead6}.tool .screen .load .go{background:linear-gradient(#f9d777,#d3951a)}.tool .screen .home .two button{font-size:20px}.tool .screen.C .home button{min-height:42px}
+#say{margin:16px 0 0;max-width:70ch}#say p{margin:6px 0 0}#say .ask{font-size:20px;color:#ffd15c}
+#quit{display:none}
+.big{overflow:hidden}.big #hold{position:fixed;inset:0;background:#000;z-index:100;align-content:center}
+.big #quit{display:grid;place-items:center;position:fixed;right:10px;bottom:10px;z-index:101;width:48px;height:48px;border-radius:50%;background:#0d1118;border:2px solid #ffd15c;color:#fff;font-size:24px;padding:0}
+section.band{margin-top:52px;padding:40px 0;background:linear-gradient(#2b3140cc,#2b3140cc),url(img/map.webp) center/cover}
+section.band.b{margin:0;background:#1a1f2a}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:26px 40px;margin-top:20px}
+.cols p,.cols ul{margin:6px 0 0}ul{padding-left:20px}li{margin:4px 0}
+ol.ask{padding-left:26px;margin:18px 0 0;display:grid;gap:14px;max-width:80ch}ol.ask b{color:#ffd15c}ol.ask span{display:block;color:#cfd3da}
+ol.s{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:2px}ol.s li{display:grid;grid-template-columns:210px 1fr;gap:4px 22px;padding:12px 0;border-top:1px solid #ffffff26;margin:0}
+@media(max-width:899px){.tool{grid-template-columns:minmax(0,1fr);gap:14px}#moments{display:flex;overflow-x:auto;gap:14px;padding-bottom:8px;margin:0 -20px;padding-inline:20px}#moments div{flex:none;display:flex;flex-wrap:nowrap;gap:4px;align-items:center}#moments h3{margin:0 4px 0 0}#moments button{white-space:nowrap}h1{font-size:36px}ol.s li{grid-template-columns:1fr}.opts{gap:8px 14px}}
+</style>
+</head>
+<body>
+<header class="w">
+<h1>Thingvellir et Idavoll dans Nidavellir</h1>
+<p>Choisissez un moment, un écran, puis touchez les cartes et les boutons. Une carte touchée s’ouvre en grand. Rien n’est encore codé dans le jeu : c’est le moment de changer d’avis.</p>
+</header>
+<main class="w tool">
+<nav id="moments" aria-label="Moments de la partie"></nav>
+<div>
+<div class="opts">
+<div role="group" aria-label="Écran"><button data-d="pc">Ordinateur</button><button data-d="tel">Téléphone</button><button data-d="couche">Téléphone couché</button></div>
+<div id="table" style="display:contents">
+<div role="group" aria-label="Joueurs"><button data-n="2">2 joueurs</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button></div>
+<div role="group" aria-label="Extensions"><button data-x="t">Thingvellir</button><button data-x="i">Idavoll</button><button data-x="ti">Les deux</button></div>
+</div>
+<div id="variant" role="group" aria-label="Place du Camp"><button data-b="0">Camp sur la table (conseillé)</button><button data-b="1">Camp derrière un bouton</button></div>
+<div id="fail" role="group" aria-label="Chargement"><button data-f="0">Ça charge</button><button data-f="1">Une image manque</button></div>
+<div id="gods" role="group" aria-label="Dieu"><button data-g="Loki">Loki</button><button data-g="Freya">Freya</button></div>
+<div><button data-again="1">Recommencer</button><button data-big="1">Plein écran</button></div>
+</div>
+<div id="hold"><div id="screen" class="screen"></div><button id="quit" data-big="1" aria-label="Quitter le plein écran">×</button></div>
+<div id="say"></div>
+</div>
+</main>
+
+<section class="band"><div class="w">
+<h2>Ma recommandation</h2>
+<div class="cols">
+<div><h3>Un quatrième lieu, pas un quatrième écran</h3><p>Le Camp est posé à côté des tavernes tant qu’on mise, car il décide de la mise. Ensuite, il s’ouvre seulement pour celui qui peut y aller.</p></div>
+<div><h3>Le commandement s’élargit</h3><p>C’est là que tout s’accumule. Sur ordinateur, il passe à deux rangées : Héros et Distinctions à gauche, extensions à droite. Sur téléphone, il s’ouvre d’un toucher.</p></div>
+<div><h3>Un pouvoir se propose, il ne s’impose pas</h3><p>Loki, Freya, Frigg, Odin et Thor apparaissent au seul moment où ils servent, chez leur seul propriétaire, avec un bouton pour les garder.</p></div>
+<div><h3>Sans extension, rien ne bouge</h3><p>Aucune taille, aucune place, aucun texte ne change dans le jeu de base. Les parties en cours continuent comme avant.</p></div>
+</div>
+</div></section>
+
+<section class="band b"><div class="w">
+<h2>Ce que disent les livrets</h2>
+<div class="cols">
+<div><h3>Thingvellir</h3><ul><li>2 à 5 joueurs. 12 Mercenaires, 12 Artefacts, 6 Héros.</li><li>Le Camp montre 5 cartes, complétées à chaque tour. Le premier de chaque taverne peut y prendre une carte au lieu d’une carte de la taverne.</li><li>À 2 joueurs, il doit alors aussi défausser une carte de la taverne.</li><li>Les Mercenaires attendent la fin de l’âge pour choisir leur classe, avant les Distinctions ou le décompte.</li></ul></div>
+<div><h3>Idavoll</h3><ul><li>2 à 5 joueurs. 20 cartes Mythologie : Géants, Animaux, Ases et Valkyries, 5 de chaque.</li><li>Elles remplissent la taverne du Dragon pendant les 3 premiers tours.</li><li>L’âge 1 dure un tour de plus : 5 tours à 2 ou 3 joueurs, 4 tours à 4 ou 5.</li><li>La fiche de décompte gagne une ligne.</li></ul></div>
+<div><h3>Les deux ensemble</h3><ul><li>C’est permis, de 2 à 5 joueurs. Le livret conseille une ou deux parties avec Idavoll seul avant.</li><li>Les cartes Mythologie non prises quittent la partie : on ne les retrouve pas dans la défausse.</li><li>Thor bloque aussi Höfud et Brísingamens.</li><li>Thrivaldi recrute un Héros même avec Megingjord.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" style="margin:0"><div class="w">
+<h2>Comment je découperais le travail</h2>
+<ol class="s">
+<li><h3>1. Règles de Thingvellir</h3><div>Le Camp, les Artefacts, les Héros, la fin d’âge. Des centaines de parties simulées, et la preuve que le jeu de base se comporte exactement comme avant.</div></li>
+<li><h3>2. Écrans de Thingvellir</h3><div>Table, choix, défausse, enrôlement, 27 Héros, sur les trois formats. Je te donne un lien d’essai à part, sans toucher à celui de ton ami.</div></li>
+<li><h3>3. Règles d’Idavoll</h3><div>Géants, Animaux, Ases, Valkyries, et tous les croisements avec Thingvellir.</div></li>
+<li><h3>4. Écrans d’Idavoll</h3><div>Captures, pouvoirs, pistes de Force, et la table chargée à 5 joueurs avec les deux extensions.</div></li>
+<li><h3>5. Accueil et options</h3><div>La page d’essai avec le choix des extensions. Sur Game Park, deux cases à cocher à la création de la partie, avec leurs textes d’explication.</div></li>
+<li><h3>6. Écran de chargement</h3><div>Une seule modification du framework, à part des deux déjà ouvertes : plusieurs boîtes, barre de progression, bouton «&nbsp;Recharger&nbsp;». Les autres jeux gardent leur écran actuel.</div></li>
+<li><h3>7. Aides, journal, décompte</h3><div>Une fiche par carte nouvelle, une ligne de journal par action, deux lignes de décompte.</div></li>
+<li><h3>8. Tutoriel</h3><div>Celui du jeu de base ne change pas. Voir la question 2.</div></li>
+<li><h3>9. Traductions</h3><div>Tout à la fin, quand tu auras validé les textes français.</div></li>
+</ol>
+</div></section>
+
+<section class="band b"><div class="w">
+<h2>Tes décisions</h2>
+<ol class="ask">
+<li><b>Le Camp : toujours sur la table pendant les mises, ou derrière un bouton ?</b><span>Les deux sont dans «&nbsp;Miser, avec le Camp&nbsp;». Je conseille la table : on mise en fonction de lui.</span></li>
+<li><b>Le tutoriel : que veux-tu pour les extensions ?</b><span>Je conseille de garder celui du jeu de base, et d’expliquer chaque nouveauté en quelques mots la première fois qu’elle apparaît. L’autre voie est un tutoriel par extension, bien plus long à faire.</span></li>
+<li><b>Je peux modifier le framework pour l’écran de chargement ?</b><span>Le détail est à l’étape 6 du découpage. Je le ferais quand tu auras validé la maquette.</span></li>
+<li><b>As-tu l’image de la boîte d’Idavoll ?</b><span>Pour l’écran de chargement. <a href="https://en.1jour-1jeu.com/cardgame/2022-nidavellir-idavoll" style="color:inherit">Cette page</a> semble avoir la vue de trois quarts, mais je n’y ai pas accès. Il me manque aussi le livret d’Idavoll en anglais, utile seulement pour les traductions.</span></li>
+</ol>
+<h2 style="margin-top:40px">Questions de règles, pour l’auteur ou l’éditeur</h2>
+<ol class="ask">
+<li><b>Járnglófi vaut-il 24 ou 28 points ?</b><span>24 sur la carte et dans le livret, 28 sur la carte résumé. Je prendrais 24.</span></li>
+<li><b>Que peuvent défausser Dagda, Bonfur et Brísingamens ?</b><span>Les doubles d’Olwyn, oui, c’est écrit. Rien sur les Mercenaires, les Animaux, Vegvisir et Gullinbursti. Je dirais : tout sauf les Héros, comme Höfud.</span></li>
+<li><b>Une carte réservée par Loki est-elle protégée de tout ?</b><span>De l’échange de Freya, et de la défausse imposée à 2 joueurs quand on va au Camp. Je dirais oui.</span></li>
+<li><b>Que devient ce qu’Olwyn a apporté si Odin le rend ?</b><span>Je laisserais ses deux doubles dans l’armée.</span></li>
+<li><b>Vidofnir et Zolkur, avec Uline ?</b><span>Uline garde ses pièces en main, donc il n’y a rien dans la bourse. Je n’ai pas trouvé de réponse dans le livret.</span></li>
+<li><b>Járnglófi, puis la Distinction des Chasseurs ?</b><span>Il n’y a plus de pièce d’échange à remplacer par le 3 spécial. Je dirais qu’on ne le reçoit pas.</span></li>
+<li><b>Une carte reprise dans la défausse peut-elle être capturée par un Géant ?</b><span>Le glossaire limite la capture aux cartes recrutées dans une taverne. Je dirais non, et que le jeton Capture reste en attente.</span></li>
+</ol>
+</div></section>
+<script src="mock.js"></script>
+</body>
+</html>
