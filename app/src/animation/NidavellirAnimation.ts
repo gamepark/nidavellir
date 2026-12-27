@@ -13,9 +13,6 @@ const afterChoice = 0.7
 const cardRules: (RuleId | undefined)[] = [RuleId.ElvalandTurn, RuleId.RecruitHero, RuleId.DrawCard, RuleId.Thrud, RuleId.Ylud, RuleId.PlaceSpecialCard, RuleId.Olrun, RuleId.PickCamp, RuleId.PickDiscard, RuleId.Skymir, RuleId.Odin]
 /** Then the ring is on the next player, before their card leaves: the computer plays at once */
 const beforeChoice = 0.4
-/** The table is on the next tavern: time to look at the coins before they turn over */
-const nextTavern = 0.8
-
 const isRuleChange = (move: MaterialMove): move is MaterialMove & { id: RuleId } => isStartRule(move) || isStartPlayerTurn(move) || isStartSimultaneousRule(move)
 
 /** In seconds, to see what has just been played before the tutorial shows something else, or covers it with a text */
@@ -33,9 +30,8 @@ class NidavellirAnimations extends MaterialGameAnimations {
   getDuration(...[move, context]: Parameters<MaterialGameAnimations['getDuration']>) {
     if (isSetTutorialStep(move)) return context.step === AnimationStep.BEFORE_MOVE && isTutorialPause(move.step, context) ? tutorialPause : 0
     if (isRuleChange(move)) {
-      if (context.step === AnimationStep.BEFORE_MOVE && cardRules.includes(context.game.rule?.id)) return afterChoice
-      if (context.step === AnimationStep.AFTER_MOVE && move.id === RuleId.BidRevelation) return nextTavern
-      if (context.step === AnimationStep.AFTER_MOVE && move.id === RuleId.ElvalandTurn) return beforeChoice
+      if (context.step === AnimationStep.BEFORE_MOVE && cardRules.includes(context.game.rule?.id)) return Math.max(afterChoice, super.getDuration(move, context))
+      if (context.step === AnimationStep.AFTER_MOVE && move.id === RuleId.ElvalandTurn) return Math.max(beforeChoice, super.getDuration(move, context))
     }
     return super.getDuration(move, context)
   }

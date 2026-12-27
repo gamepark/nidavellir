@@ -4,7 +4,7 @@ import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { Tavern, taverns } from '@gamepark/nidavellir/material/Tavern'
 import { NidavellirRules } from '@gamepark/nidavellir/NidavellirRules'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
-import { useLegalMoves, usePlayerName, useRules } from '@gamepark/react-game'
+import { layoutTransition, useLegalMoves, usePlayerName, useRules } from '@gamepark/react-game'
 import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { CSSProperties, FC } from 'react'
 import canvas from '../images/table/canvas.jpg'
@@ -46,7 +46,8 @@ export const Taverns: FC = () => {
               <div key={side} css={[placeCss({ x: sign.x + sign.width * side - 0.3, y: tableTop, width: 0.6, height: sign.y - tableTop + 1.2 }), chainCss]} />
             ))}
             {isLit && !places.isPortrait && <div css={[placeCss({ x: sign.x - sign.width, y: tableTop, width: sign.width * 3, height: sign.height * 2 }), lanternCss, !isCurrent(tavern) && dimCss]} />}
-            {(isLit || isCurrent(tavern)) && <div css={[placeCss(area), woodCss, isLit && targets.length > 0 && !isCurrent(tavern) && shadeCss]} />}
+            {/* Under a tavern that waits, its table fades out while the open one grows */}
+            <div css={[placeCss(area), woodCss, isLit && targets.length > 0 && !isCurrent(tavern) && shadeCss, !isLit && !isCurrent(tavern) && hiddenCss]} />
           </div>
         )
       })}
@@ -124,6 +125,10 @@ const woodCss = css`
   pointer-events: none;
 `
 
+const hiddenCss = css`
+  opacity: 0;
+`
+
 const canvasCss = css`
   background: url(${canvas}) 0 0 / auto 100%;
   border-radius: 0.8em;
@@ -192,7 +197,7 @@ const queuePlayerCss = css`
   left: 0;
   height: 100%;
   box-sizing: border-box;
-  transition: transform 0.2s ease-in-out;
+  transition: ${layoutTransition(['transform'])};
   display: flex;
   align-items: flex-end;
   justify-content: center;

@@ -88,7 +88,6 @@ const columnCss = (color: string) => css`
   pointer-events: none;
   background: ${getCloth(color, `color-mix(in srgb, ${color}, #000 38%)`)};
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - ${pennantPoint}em), 50% 100%, 0 calc(100% - ${pennantPoint}em));
-  transition: height 0.2s;
 `
 
 /** Not a pennant: the heroes without a class and the distinctions do not belong to the lines */
@@ -99,7 +98,6 @@ const neutralCss = css`
   box-shadow:
     0 0.4em 1em #000a,
     inset 0 0 0 0.2em #a58a5c;
-  transition: height 0.2s;
 `
 
 /** Shorter, without the room for the cards */

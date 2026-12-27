@@ -1,6 +1,6 @@
 import { NidavellirRules } from '@gamepark/nidavellir/NidavellirRules'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
-import { usePlay, usePlayerId, useRules, useScreen } from '@gamepark/react-game'
+import { getGameView, usePlay, usePlayerId, useRules, useScreen } from '@gamepark/react-game'
 import { MaterialMoveBuilder } from '@gamepark/rules-api'
 import { getMe, getNeededView, getPlaces, View } from '../locator/TableLayout'
 
@@ -14,7 +14,9 @@ export const useTable = () => {
 
 export const useChangeView = () => {
   const play = usePlay()
-  return (view: View | PlayerId) => play(MaterialMoveBuilder.changeView(view), { transient: true })
+  const { rules, context } = useTable()
+  // Your own army is what the game shows: from there, the table follows the game again
+  return (view: View | PlayerId) => play(MaterialMoveBuilder.changeView(view === getMe(context) ? getGameView<number>(rules)! : view), { transient: true })
 }
 
 /** What the game asks for would open again by itself: it gives way to your army. The rest gives way to the table */

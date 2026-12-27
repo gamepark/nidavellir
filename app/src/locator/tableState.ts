@@ -10,7 +10,7 @@ import { TurnOrder } from '@gamepark/nidavellir/rules/helpers/TurnOrder'
 import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { isExchangeCoin } from '@gamepark/nidavellir/utils/coin.utils'
-import { MaterialContext } from '@gamepark/react-game'
+import { GameViews, getGameView, MaterialContext } from '@gamepark/react-game'
 import { MaterialRules } from '@gamepark/rules-api'
 import { orderBy } from 'es-toolkit'
 
@@ -48,6 +48,8 @@ export enum View {
   Gems,
   /** From here, a whole army, in place of the taverns: the id of its player is added */
   WholeArmy = 200,
+  /** What the game shows when nobody looks at something else: the three taverns, or from here, the one that is open: its id is added */
+  Taverns = 300,
   /** From here, a hero to read: its index is added */
   Hero = 1000,
   /** From here, a card of a tavern that can lie under a giant: its index is added */
@@ -56,7 +58,20 @@ export enum View {
 
 export const isPlayerView = (view?: number): view is PlayerId => view !== undefined && view < View.Heroes
 
-const getView = (rules: MaterialRules) => (rules.game as { view?: number }).view
+const isGameView = (view: number) => view >= View.Taverns && view < View.Hero
+
+/** What someone asked to look at. Nothing when it is what the game shows */
+const getView = (rules: MaterialRules) => {
+  const { view } = rules.game as { view?: number }
+  return view === undefined || isGameView(view) ? undefined : view
+}
+
+/** The moments of a round: the framework goes from one to the next, with the time to see each of them (see GameViews) */
+export const gameViews: GameViews<number, MaterialRules> = {
+  getView: (rules) => View.Taverns + (findOpenTavern({ rules }) ?? 0),
+  hold: 700,
+  transition: 600
+}
 
 /** The player in front of the table: the first one for a spectator */
 export const getMe = ({ rules, player }: TableContext): PlayerId => player ?? rules.players[0]
@@ -185,7 +200,9 @@ const biddingRules: (RuleId | undefined)[] = [undefined, RuleId.EnterDwarves, Ru
 export const isBidding = ({ rules }: TableContext) => biddingRules.includes(rules.game.rule?.id)
 
 /** The tavern where the players are choosing a card: it grows, and the other two step back */
-export const getOpenTavern = (context: TableContext): Tavern | undefined => {
+export const getOpenTavern = ({ rules }: TableContext): Tavern | undefined => (getGameView<number>(rules) ?? gameViews.getView(rules)!) - View.Taverns || undefined
+
+const findOpenTavern = (context: TableContext): Tavern | undefined => {
   const { rules } = context
   if (isBidding(context)) return undefined
   const tavern: Tavern | undefined = rules.remind(Memory.Tavern)
