@@ -88,7 +88,8 @@ const PlayerArmy: FC<PlayerArmyProps> = ({ player, columnWidth, most }) => {
           const pieces = getPieces(type)
           const height = pieces.length ? (Math.max(...pieces.map(({ step }) => step)) * gradeStep + cardRatio) * cardWidth : 0
           return (
-            <div key={type} css={[columnCss(type), css`padding-bottom: ${pennantPoint + 0.6}em;`]}>
+            <div key={type}>
+              <div css={[columnCss(type), clothCss]} />
               <header css={[columnHeaderCss, narrowHeaderCss, ranks === most.get(type) && mostCss]}>
                 <ColumnHeader type={type} ranks={ranks} points={type === DwarfType.Neutral ? score.get(type) + score.artefacts + score.mythology : score.get(type)} isNarrow />
               </header>
@@ -138,14 +139,21 @@ const columnsCss = css`
   gap: ${columnGap}em;
   align-items: start;
 
-  /* The card under the mouse grows out of its column */
-  > div:hover {
-    clip-path: none;
+  > div {
+    position: relative;
+    padding-bottom: ${pennantPoint + 0.6}em;
   }
+`
+
+/** Behind the cards, for the one under the mouse to grow out of its column */
+const clothCss = css`
+  position: absolute;
+  inset: 0;
 `
 
 /** The most ranks of this class */
 const mostCss = css`
+  position: relative;
   box-shadow: inset 0 0 0 0.3em ${colors.gold};
 `
 
