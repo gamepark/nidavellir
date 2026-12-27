@@ -17,7 +17,9 @@ export const Candlelight: FC = () => {
         const height = places.isPortrait ? area.height * 1.9 : 56
         const y = places.isPortrait ? area.y - area.height * 0.45 : sign.y - 8
         return (
-          <div key={tavern} css={[placeCss({ x: x - width / 2, y, width, height }), lightCss, isBehind && farCss]} style={{ animationDelay: `${-tavern * 1.7}s` }} />
+          <div key={tavern} css={[placeCss({ x: x - width / 2, y, width, height }), haloCss]}>
+            <div css={[lightCss, isBehind && farCss]} style={{ animationDelay: `${-tavern * 1.7}s` }} />
+          </div>
         )
       })}
     </>
@@ -32,9 +34,19 @@ const flicker = keyframes`
   74% { opacity: 0.8; }
 `
 
-const lightCss = css`
-  background: radial-gradient(closest-side, #e0802a70, #b8621d38 55%, transparent);
+const haloCss = css`
   pointer-events: none;
+`
+
+/** A light has no detail: drawn small then stretched, it looks the same and takes 64 times less memory */
+const stretch = 8
+
+const lightCss = css`
+  width: ${100 / stretch}%;
+  height: ${100 / stretch}%;
+  transform: scale(${stretch});
+  transform-origin: 0 0;
+  background: radial-gradient(closest-side, #e0802a70, #b8621d38 55%, transparent);
   animation: ${flicker} 5s ease-in-out infinite;
 
   @media (prefers-reduced-motion: reduce) {

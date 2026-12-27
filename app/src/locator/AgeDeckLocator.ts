@@ -5,9 +5,10 @@ import { MaterialItem } from '@gamepark/rules-api'
 import { cardDescription } from '../material/DwarfCardDescription'
 import { getLayoutKey, getPlaces } from './TableLayout'
 
-/** Only the deck of the current age */
+/** Only the deck of the current age. A few cards, further from each other, look as thick as many: each one takes memory */
 export class AgeDeckLocator extends DeckLocator {
-  limit = 10
+  limit = 4
+  gap = { x: -0.13, y: -0.13 }
 
   getCoordinates() {
     return { ...getPlaces().piles.deck, z: 0.5 }

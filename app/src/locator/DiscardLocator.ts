@@ -8,7 +8,7 @@ import { center, getLayoutKey, getPlaces } from './TableLayout'
 /** The cards discarded, next to the deck */
 export class DiscardLocator extends PileLocator {
   locationDescription = new DiscardLocationDescription()
-  limit = 10
+  limit = 3
 
   getCoordinates() {
     return { ...getPlaces().piles.discard, z: 0.5 }
