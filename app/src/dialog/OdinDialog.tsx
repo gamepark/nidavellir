@@ -6,6 +6,7 @@ import { useLegalMoves } from '@gamepark/react-game'
 import { CustomMove, isCustomMoveType } from '@gamepark/rules-api'
 import { FC, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { fitCards } from '../locator/fitCards'
 import { useTable } from '../table/useTable'
 import { CardFace } from './CardFace'
 import { CardLink } from './CardLink'
@@ -13,7 +14,7 @@ import { CardSummary } from './CardSummary'
 import { ChoiceButton } from './ChoiceButton'
 import { actionsCss, cardsCss, goldButtonCss, plainButtonCss, smallTitleCss } from './dialogCss'
 import { GameDialog } from './GameDialog'
-import { fitCards, useDialogSize } from './useDialogSize'
+import { useDialogSize } from './useDialogSize'
 
 /** Odin takes a neutral hero back, and gives another one */
 export const OdinDialog: FC = () => {

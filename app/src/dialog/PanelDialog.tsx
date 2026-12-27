@@ -4,7 +4,7 @@ import { FC, PropsWithChildren, useEffect, useRef, useState } from 'react'
 import { Rect } from '../locator/TableLayout'
 import { placeCss } from '../table/placeCss'
 import { useTable } from '../table/useTable'
-import { colors, slateCss } from '../theme/theme'
+import { panelCss, panelTextCss } from './panelCss'
 
 type PanelDialogProps = {
   /** In the coordinates of the table */
@@ -33,8 +33,8 @@ export const PanelDialog: FC<PropsWithChildren<PanelDialogProps>> = ({ rect, clo
     <>
       <div ref={place} css={[placeCss(rect), hiddenCss]} />
       {box && (
-        <RulesDialog open close={close} backdropCss={noVeilCss} css={panelCss} style={{ ...box, fontSize: `${box.width / rect.width}px` }}>
-          <div css={[contentCss, places.isPortrait && portraitCss]} className={className}>
+        <RulesDialog open close={close} backdropCss={noVeilCss} css={[panelCss, fixedCss]} style={{ ...box, fontSize: `${box.width / rect.width}px` }}>
+          <div css={[contentCss, places.isPortrait && panelTextCss]} className={className}>
             {children}
           </div>
         </RulesDialog>
@@ -42,10 +42,6 @@ export const PanelDialog: FC<PropsWithChildren<PanelDialogProps>> = ({ rect, clo
     </>
   )
 }
-
-const portraitCss = css`
-  --text: 0.8;
-`
 
 const hiddenCss = css`
   visibility: hidden;
@@ -59,16 +55,11 @@ const noVeilCss = css`
   z-index: 800;
 `
 
-const panelCss = css`
-  ${slateCss};
+const fixedCss = css`
   position: fixed;
   max-width: none;
   max-height: none;
-  border-radius: 0.6em;
   clip-path: none;
-  box-shadow:
-    0 0.6em 2em #000c,
-    inset 0 0 0 0.15em ${colors.playable}80;
   pointer-events: auto;
 `
 

@@ -6,7 +6,7 @@ import { ItemContext, MaterialContext } from '@gamepark/react-game'
 import { Location, MaterialItem } from '@gamepark/rules-api'
 import { cardDescription } from '../material/DwarfCardDescription'
 import { CommandZoneDescription } from './CommandZoneDescription'
-import { getPanelPlace, growReadable, PlacedLocator } from './PlacedLocator'
+import { getPanelPlace, getSpreadPlace, growReadable, PlacedLocator } from './PlacedLocator'
 import { center, getArmyCardPlace, getColumnRect, getShownPlayer, isArmyFolded, isCommandZoneWide, isShown } from './TableLayout'
 
 /** The last column: the neutral heroes, then the distinctions. The cards of the expansions come after them, or beside them on a wide screen */
@@ -41,10 +41,12 @@ export class CommandZoneLocator extends PlacedLocator {
 
   /** The heroes and the distinctions cover each other */
   getHoverTransform(item: MaterialItem, context: ItemContext) {
-    return growReadable(this.getPlace(item, context), cardDescription)
+    const spread = getSpreadPlace(item, context)
+    return growReadable(spread ?? this.getPlace(item, context), cardDescription, !!spread)
   }
 
   hide(item: MaterialItem, context: ItemContext) {
+    if (getSpreadPlace(item, context)) return false
     return isArmyFolded(context) || !isShown(item.location.player, context)
   }
 

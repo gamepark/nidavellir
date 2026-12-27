@@ -32,7 +32,7 @@ export const CardFace: FC<PropsWithChildren<CardFaceProps>> = ({ card, width, is
   const { isLongPress, ...longPress } = useLongPress(() => (move ? choose(move) : openCard(card)))
   return (
     <button
-      css={[cardCss, isSelected ? selectedCss : isPlayable && playableCss]}
+      css={[cardCss, isSelected && selectedCss]}
       style={{ width: `${width}em` }}
       className={className}
       aria-label={getName(card)}
@@ -47,7 +47,7 @@ export const CardFace: FC<PropsWithChildren<CardFaceProps>> = ({ card, width, is
       onPointerLeave={(event) => (event.currentTarget.firstElementChild as HTMLElement).hidePopover?.()}
     >
       <div popover="manual" css={faceCss}>
-        <Piece type={MaterialType.Card} itemId={{ front: card }} width={width} />
+        <Piece type={MaterialType.Card} itemId={{ front: card }} width={width} isPlayable={isPlayable && !isSelected} />
         {children}
       </div>
     </button>
@@ -111,12 +111,6 @@ const growReadable = (element: HTMLElement, width: number) => {
   face.style.setProperty('--hover', `translate(${left}px, ${top}px) scale(${growth})`)
   face.showPopover?.()
 }
-
-const playableCss = css`
-  && {
-    outline: 0.3em solid #f0b532;
-  }
-`
 
 /** It rises from the others */
 const selectedCss = css`

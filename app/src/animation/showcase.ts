@@ -6,6 +6,7 @@ import { getItemFromContext, ItemContext, Locator, MaterialContext } from '@game
 import { isMoveItemType, Location, MaterialItem, MaterialMove, MaterialRules } from '@gamepark/rules-api'
 import { coinDescription } from '../material/CoinDescription'
 import { cardDescription } from '../material/DwarfCardDescription'
+import { getSpreadPlace } from '../locator/PlacedLocator'
 import { getPlaces, isShown, isTavernHidden, stageDepth } from '../locator/TableLayout'
 
 type Rules = Pick<MaterialRules, 'material' | 'game'>
@@ -103,7 +104,7 @@ export const getLanding = (move: MaterialMove, player?: PlayerId) =>
 class StartLocator extends Locator<PlayerId, MaterialType, LocationType> {
   placeItem(_item: MaterialItem<PlayerId, LocationType>, context: ItemContext<PlayerId, MaterialType, LocationType>) {
     const item = getItemFromContext(context)
-    if (context.type === MaterialType.Card && dialogLocations.includes(item.location.type) && context.rules.getActivePlayer() === context.player) {
+    if (context.type === MaterialType.Card && dialogLocations.includes(item.location.type) && !getSpreadPlace(item, context) && context.rules.getActivePlayer() === context.player) {
       return showcaseLocator.placeItem(item, context)
     }
     const [, ...transforms] = context.material[context.type]!.getItemTransform(item, context)

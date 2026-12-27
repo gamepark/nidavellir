@@ -342,11 +342,11 @@ export const getPortraitPlaces = (height: number): Places => {
 
     /** A royal offering is dropped on your army, a card of your army on the table */
     getDiscardArea(context) {
-      // On the right, under the cards to choose from
+      // All the room under the cards to choose from
       if (isLosingCard(context)) {
         const { y, height } = this.panels.getOverTaverns(context)
         const top = y + height + 0.8
-        return { x: edge + width * 0.52, y: top, width: width * 0.48, height: yMax - top - 0.8 }
+        return { x: edge, y: top, width, height: yMax - top - 0.8 }
       }
       const armyTop = getChoiceBottom(context)
       if (context.rules.game.rule?.id === RuleId.ElvalandTurn) return { x: edge, y: armyTop, width, height: yMax - armyTop }

@@ -11,14 +11,16 @@ type PieceProps = {
   itemId: number | Partial<CardId>
   /** In em of its container */
   width: number
+  /** It shines, like the pieces to play on the table */
+  isPlayable?: boolean
 } & HTMLAttributes<HTMLDivElement>
 
 /** A card, a distinction or a coin out of the table: the same component as on it, at the size of the place it has */
-export const Piece: FC<PieceProps> = ({ type, itemId, width, style, ...props }) => {
+export const Piece: FC<PieceProps> = ({ type, itemId, width, isPlayable, style, ...props }) => {
   const isCoin = type === MaterialType.Coin
   return (
     <div css={pieceCss} style={{ width: `${width}em`, height: `${isCoin ? width : width * cardRatio}em`, ...style }} {...props}>
-      <MaterialComponent type={type} itemId={itemId} style={{ fontSize: `${width / (isCoin ? coinDescription.diameter : cardWidth)}em` }} />
+      <MaterialComponent type={type} itemId={itemId} highlight={isPlayable} style={{ fontSize: `${width / (isCoin ? coinDescription.diameter : cardWidth)}em` }} />
     </div>
   )
 }

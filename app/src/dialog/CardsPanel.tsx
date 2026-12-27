@@ -8,6 +8,7 @@ import { useLegalMoves } from '@gamepark/react-game'
 import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { FC, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { fitCards } from '../locator/fitCards'
 import { useCloseView, useTable } from '../table/useTable'
 import { CardFace } from './CardFace'
 import { CardLink } from './CardLink'
@@ -18,7 +19,6 @@ import { MoveButtons } from './MoveButtons'
 import { getOnlyMove } from './onlyMove'
 import { PanelDialog } from './PanelDialog'
 import { hasCard } from './sources'
-import { fitCards } from './useDialogSize'
 
 const SKYMIR_LEFT = 3
 

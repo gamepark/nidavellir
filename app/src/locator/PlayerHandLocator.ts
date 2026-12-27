@@ -6,7 +6,8 @@ import { DropAreaDescription, ItemContext, MaterialContext } from '@gamepark/rea
 import { Location, MaterialItem } from '@gamepark/rules-api'
 import { orderBy } from 'es-toolkit/compat'
 import { coinDescription } from '../material/CoinDescription'
-import { getPanelPlace, PlacedLocator } from './PlacedLocator'
+import { cardDescription } from '../material/DwarfCardDescription'
+import { getPanelPlace, getSpreadPlace, growReadable, PlacedLocator } from './PlacedLocator'
 import { center, getMe, getPlaces, isShown } from './TableLayout'
 
 /** Only a coin dropped here comes back in hand: a click on the area would say nothing about which one */
@@ -54,7 +55,14 @@ export class PlayerHandLocator extends PlacedLocator {
   }
 
   hide(item: MaterialItem, context: ItemContext) {
-    return context.type === MaterialType.Card || this.isHidden(item, context)
+    if (context.type === MaterialType.Card) return !getSpreadPlace(item, context)
+    return this.isHidden(item, context)
+  }
+
+  /** Only Thrud, that waits for a new class */
+  getHoverTransform(item: MaterialItem, context: ItemContext) {
+    const spread = getSpreadPlace(item, context)
+    return spread ? growReadable(spread, cardDescription) : []
   }
 
   getItemIndex(item: MaterialItem, { player, rules, index }: ItemContext) {

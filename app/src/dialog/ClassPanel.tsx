@@ -4,12 +4,14 @@ import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
+import { getSpread } from '../locator/spread'
 import { cardRatio } from '../locator/TableLayout'
 import { useCardTexts } from '../material/useCardTexts'
 import { useCloseView, useTable } from '../table/useTable'
 import { CardFace } from './CardFace'
 import { textCss, titleCss } from './dialogCss'
 import { PanelDialog } from './PanelDialog'
+import { TablePanel } from './TablePanel'
 
 /** The card to place, or that follows a class: the choice is made on the columns of your army, in sight below (see PlaceCardButtons) */
 export const ClassPanel: FC = () => {
@@ -21,14 +23,28 @@ export const ClassPanel: FC = () => {
   const card: Card = { [RuleId.Thrud]: Card.Thrud, [RuleId.Ylud]: Card.Ylud, [RuleId.Olrun]: Card.Olrun }[rule as number] ?? rules.remind(Memory.SpecialCard)
   const rect = places.panels.getOverTaverns(context)
   const width = places.isPortrait ? 15 : Math.min(26, (rect.height - 5) / cardRatio)
+  const spread = getSpread(context)
+  const info = (
+    <div css={infoCss}>
+      <h2 css={titleCss}>{t(rule === RuleId.Olrun ? 'class.choose.olrun' : 'class.choose', { card: getName(card) })}</h2>
+      <p css={textCss}>{getText(card)}</p>
+    </div>
+  )
+  // Olrun stays where she is: only her picture is here. The others come on the panel, and are dragged from there
+  if (rule === RuleId.Olrun) {
+    return (
+      <PanelDialog rect={rect} close={close} css={[panelCss, places.isPortrait && portraitCss]}>
+        <CardFace card={card} width={width} />
+        {info}
+      </PanelDialog>
+    )
+  }
+  if (!spread) return null
   return (
-    <PanelDialog rect={rect} close={close} css={[panelCss, places.isPortrait && portraitCss]}>
-      <CardFace card={card} width={width} />
-      <div css={infoCss}>
-        <h2 css={titleCss}>{t(rule === RuleId.Olrun ? 'class.choose.olrun' : 'class.choose', { card: getName(card) })}</h2>
-        <p css={textCss}>{getText(card)}</p>
-      </div>
-    </PanelDialog>
+    <TablePanel rect={rect} close={close} css={[panelCss, places.isPortrait && portraitCss]}>
+      <div style={{ flex: 'none', width: `${spread.cardWidth}em` }} />
+      {info}
+    </TablePanel>
   )
 }
 
@@ -41,11 +57,10 @@ const panelCss = css`
 `
 
 const portraitCss = css`
-  flex-wrap: wrap;
   gap: 1.8em;
   padding: 1.6em;
 
-  > div:first-of-type {
+  > :last-child {
     flex: 1 1 0;
   }
 `

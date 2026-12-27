@@ -10,7 +10,6 @@ import { CardDescription, ItemContext } from '@gamepark/react-game'
 import { isCustomMoveType, isMoveItemType, MaterialGame, MaterialItem, MaterialMove } from '@gamepark/rules-api'
 import { sharpCss } from '../animation/sharpCss'
 import { getOpenTavern, getPlaces, getSwappedCard, isCampOpen } from '../locator/TableLayout'
-import { goldCss } from '../theme/goldCss'
 import { expansionBacks, expansionImages, getUnusedImages } from './expansionImages'
 import { getCaptured } from './captured'
 import { CardHelpDisplay } from './rules/CardHelpDisplay'
@@ -185,10 +184,6 @@ export class DwarfCardDescription extends CardDescription {
   }
 
   help = DwarfCardHelp
-
-  getHighlightCss() {
-    return goldCss(0.13)
-  }
 
   /** Before the bids, Loki reserves the card you touch, and Freya swaps it with the one you touched before */
   canShortClick(move: MaterialMove, context: ItemContext) {

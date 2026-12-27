@@ -9,6 +9,7 @@ import { useLegalMoves } from '@gamepark/react-game'
 import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { fitCards } from '../locator/fitCards'
 import { cardRatio } from '../locator/TableLayout'
 import { useCardTexts } from '../material/useCardTexts'
 import { ScoreLabel } from '../score/ScoreLabel'
@@ -18,7 +19,7 @@ import { textCss, titleCss } from './dialogCss'
 import { GameDialog } from './GameDialog'
 import { MoveButtons } from './MoveButtons'
 import { getOnlyMove } from './onlyMove'
-import { fitCards, useDialogSize } from './useDialogSize'
+import { useDialogSize } from './useDialogSize'
 
 const gap = 1.2
 
