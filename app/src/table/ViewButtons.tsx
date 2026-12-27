@@ -1,22 +1,25 @@
 import { css } from '@emotion/react'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
-import { getMe, getOpenView, View } from '../locator/TableLayout'
+import { getMe, getOpenView, hasExpansion, View } from '../locator/TableLayout'
 import { colors, displayFont, steelCss } from '../theme/theme'
 import { placeCss } from './placeCss'
 import { useChangeView, useTable } from './useTable'
 
-const labels = { [View.Heroes]: 'view.heroes', [View.Treasure]: 'view.treasure', [View.Distinctions]: 'view.distinctions' }
+const labels = { [View.Heroes]: 'view.heroes', [View.Treasure]: 'view.treasure', [View.Distinctions]: 'view.distinctions', [View.Expansions]: 'view.expansions' }
 
-/** The heroes, the treasure and the distinctions stay closed until someone needs them */
+type ButtonView = keyof typeof labels
+
+/** The heroes, the treasure, the distinctions and the cards of the expansions stay closed until someone needs them */
 export const ViewButtons: FC = () => {
   const { t } = useTranslation()
   const { context, places } = useTable()
   const changeView = useChangeView()
   const open = getOpenView(context)
+  const views: ButtonView[] = [View.Heroes, View.Treasure, View.Distinctions, ...(hasExpansion(context) ? [View.Expansions as const] : [])]
   return (
     <>
-      {([View.Heroes, View.Treasure, View.Distinctions] as const).map((view) => (
+      {views.map((view) => (
         <button
           key={view}
           css={[placeCss(places.getViewButton(view, context)), steelCss, buttonCss, places.isPortrait && portraitCss, view === open && openCss]}

@@ -42,6 +42,8 @@ export enum View {
   Thor,
   /** The card that Frigg replaces */
   Frigg,
+  /** What the expansions of the game add, opened from its button */
+  Expansions,
   /** From here, a whole army, in place of the taverns: the id of its player is added */
   WholeArmy = 200,
   /** From here, a hero to read: its index is added */

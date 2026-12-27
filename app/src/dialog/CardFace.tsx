@@ -14,16 +14,18 @@ type CardFaceProps = {
   isPlayable?: boolean
   /** By default, a click opens its sheet */
   onClick?: () => void
+  /** Under the mouse, how much a small card grows, and from which point */
+  hover?: { scale: number; origin: string }
   className?: string
 }
 
 /** A card in a dialog. What is given as children lies on it */
-export const CardFace: FC<PropsWithChildren<CardFaceProps>> = ({ card, width, isSelected, isPlayable, onClick, className, children }) => {
+export const CardFace: FC<PropsWithChildren<CardFaceProps>> = ({ card, width, isSelected, isPlayable, onClick, hover, className, children }) => {
   const { getName } = useCardTexts()
   const openCard = useOpenCard()
   return (
     <button
-      css={[cardCss, isSelected ? selectedCss : isPlayable && playableCss]}
+      css={[cardCss, isSelected ? selectedCss : isPlayable && playableCss, hover && hoverCss(hover)]}
       style={{ width: `${width}em` }}
       className={className}
       aria-label={getName(card)}
@@ -61,6 +63,23 @@ const cardCss = css`
   @media (hover: hover) {
     &:hover {
       filter: brightness(1.08);
+    }
+  }
+`
+
+/** Like the cards on the table: only what is drawn grows, the neighbours are still under the mouse */
+const hoverCss = ({ scale, origin }: { scale: number; origin: string }) => css`
+  @media (hover: hover) {
+    &&:hover {
+      z-index: 3;
+      filter: none;
+
+      > img:first-of-type {
+        pointer-events: none;
+        transform-origin: ${origin};
+        transform: scale(${scale});
+        box-shadow: 0 0.2em 0.8em #000c;
+      }
     }
   }
 `

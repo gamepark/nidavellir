@@ -9,6 +9,7 @@ import {
   getSeats,
   getShownPlayer,
   hasCamp,
+  hasExpansion,
   isArmyAsked,
   isBiddingFromArmy,
   isCampOpen,
@@ -60,7 +61,9 @@ const getMode = (context: TableContext): Mode => {
   return isBidding(context) && context.rules.game.rule ? Mode.Bids : Mode.Army
 }
 
-const viewButtons = [View.Heroes, View.Treasure, View.Distinctions]
+const viewButtons = [View.Heroes, View.Treasure, View.Distinctions, View.Expansions]
+/** With an expansion, a fourth button takes its place in the same line */
+const narrowButtons = [8.6, 9.6, 13.1, 11.8]
 const buttonsWidth = 3 * (buttons.width + buttons.gap)
 
 export const getPortraitPlaces = (height: number): Places => {
@@ -304,7 +307,12 @@ export const getPortraitPlaces = (height: number): Places => {
 
     gem: { x: 4.8, y: -1.4, scale: 0.4 },
 
-    getViewButton: (view) => ({ x: edge + viewButtons.indexOf(view) * (buttons.width + buttons.gap), y: buttons.y, width: buttons.width, height: buttons.height }),
+    getViewButton(view, context) {
+      const index = viewButtons.indexOf(view)
+      const widths = hasExpansion(context) ? narrowButtons : viewButtons.map(() => buttons.width)
+      const left = widths.slice(0, index).reduce((sum, width) => sum + width + buttons.gap, edge)
+      return { x: left, y: buttons.y, width: widths[index], height: buttons.height }
+    },
 
     piles: { deck: { x: edge + buttonsWidth + 2.5, y: buttons.y + 2.35 }, discard: { x: edge + buttonsWidth + 6.8, y: buttons.y + 2.35 }, cardWidth: 3.5 },
 

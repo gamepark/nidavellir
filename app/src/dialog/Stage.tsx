@@ -12,6 +12,7 @@ import { DiscardDialog } from './DiscardDialog'
 import { DistinctionsDialog } from './DistinctionsDialog'
 import { EnrollmentPanel } from './EnrollmentPanel'
 import { GiantDialog } from './GiantDialog'
+import { ExpansionsDialog } from './NoveltiesDialog'
 import { GodPanel } from './GodPanel'
 import { HeroesDialog } from './HeroesDialog'
 import { OdinDialog } from './OdinDialog'
@@ -32,7 +33,8 @@ const dialogs: Partial<Record<View, FC>> = {
   [View.God]: GodPanel,
   [View.Enrollment]: EnrollmentPanel,
   [View.Thor]: ThorPanel,
-  [View.Giant]: GiantDialog
+  [View.Giant]: GiantDialog,
+  [View.Expansions]: ExpansionsDialog
 }
 
 /** Among the cards drawn, all those you keep are chosen at once: until the others are back in their deck, nothing opens again */
@@ -79,6 +81,7 @@ export const Stage: FC = () => {
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [needed, heroes, rules.game.rule?.id, rules.game.rule?.player])
   const Dialog = view && dialogs[view]
-  // Each decision starts with a new dialog
-  return Dialog ? <Dialog key={`${view} ${rules.game.rule?.id} ${rules.game.rule?.player}`} /> : null
+  if (!Dialog) return null
+  // Each decision starts with a new dialog, but what you are reading stays while the others play
+  return <Dialog key={view === View.Expansions ? view : `${view} ${rules.game.rule?.id} ${rules.game.rule?.player}`} />
 }
