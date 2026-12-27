@@ -6,6 +6,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { nidavellirAnimations } from './animation/NidavellirAnimation'
 import App from './App'
+import { modals } from './dialog/modals'
 import { Locators } from './locator/Locators'
 import { gameViews } from './locator/tableState'
 import { NidavellirLog } from './log/NidavellirLog'
@@ -26,6 +27,7 @@ createRoot(document.getElementById('root')!).render(
       locators={Locators}
       tutorial={new Tutorial()}
       views={gameViews}
+      windows={modals}
       animations={nidavellirAnimations}
       ai={ai}
       theme={theme}

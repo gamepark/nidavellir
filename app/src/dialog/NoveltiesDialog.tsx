@@ -4,8 +4,8 @@ import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { FC, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { cardRatio, getMe } from '../locator/TableLayout'
-import { useChangeView, useTable } from '../table/useTable'
+import { cardRatio } from '../locator/TableLayout'
+import { useTable } from '../table/useTable'
 import { CardFace } from './CardFace'
 import { goldButtonCss, smallTitleCss, textCss } from './dialogCss'
 import { GameDialog } from './GameDialog'
@@ -74,12 +74,10 @@ export const NoveltiesDialog: FC = () => {
 }
 
 /** The same window, whenever someone asks for it */
-export const ExpansionsDialog: FC = () => {
-  const { rules, context } = useTable()
-  const changeView = useChangeView()
+export const ExpansionsDialog: FC<{ close: () => void }> = ({ close }) => {
+  const { rules } = useTable()
   const played = expansions.filter(({ memory }) => rules.remind(memory))
-  // The decision you had to make opens again
-  return <ExpansionPages expansions={played} close={() => changeView(getMe(context))} closeLabel="novelties.close" />
+  return <ExpansionPages expansions={played} close={close} closeLabel="novelties.close" />
 }
 
 type ExpansionPagesProps = { expansions: Expansion[]; close: () => void; closeLabel: string }

@@ -1,10 +1,12 @@
 import { Tavern } from '@gamepark/nidavellir/material/Tavern'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
+import { ButtonId, Modal } from './Modal'
 import { ArmyLayout, campSignRatio, CampLayout, cardRatio, getSignOnly, Places, Round, signRatio, TavernLayout } from './places'
 import {
   getFullPouchCells,
   getMe,
   getOpenTavern,
+  isLosingCard,
   getSeat,
   getSeats,
   getShownPlayer,
@@ -64,7 +66,7 @@ const getMode = (context: TableContext): Mode => {
   return isBidding(context) && context.rules.game.rule ? Mode.Bids : Mode.Army
 }
 
-const viewButtons = [View.Heroes, View.Treasure, View.Distinctions, View.Expansions]
+const viewButtons: ButtonId[] = [Modal.Heroes, View.Treasure, Modal.Distinctions, Modal.Expansions]
 /** With an expansion, a fourth button takes its place in the same line */
 const narrowButtons = [8.6, 9.6, 13.1, 11.8]
 const buttonsWidth = 3 * (buttons.width + buttons.gap)
@@ -340,6 +342,12 @@ export const getPortraitPlaces = (height: number): Places => {
 
     /** A royal offering is dropped on your army, a card of your army on the table */
     getDiscardArea(context) {
+      // On the right, under the cards to choose from
+      if (isLosingCard(context)) {
+        const { y, height } = this.panels.getOverTaverns(context)
+        const top = y + height + 0.8
+        return { x: edge + width * 0.52, y: top, width: width * 0.48, height: yMax - top - 0.8 }
+      }
       const armyTop = getChoiceBottom(context)
       if (context.rules.game.rule?.id === RuleId.ElvalandTurn) return { x: edge, y: armyTop, width, height: yMax - armyTop }
       return getMode(context) === Mode.Choice

@@ -4,7 +4,6 @@ import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { PlayerBoardSpace, tokenSpaces } from '@gamepark/nidavellir/material/PlayerBoardSpace'
 import { Tavern } from '@gamepark/nidavellir/material/Tavern'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
-import { Card } from '@gamepark/nidavellir/cards/Cards'
 import { Camp } from '@gamepark/nidavellir/rules/helpers/Camp'
 import { Mythology } from '@gamepark/nidavellir/rules/helpers/Mythology'
 import { TurnOrder } from '@gamepark/nidavellir/rules/helpers/TurnOrder'
@@ -19,7 +18,7 @@ export type TableContext = Pick<MaterialContext, 'rules' | 'player'>
 
 /**
  * What the main area shows, and whose army lies below: a local view, that changes nothing in the game.
- * A view is the id of a player, or one of these.
+ * A view is the id of a player, or one of these. What only opens in front of the table is not a view (see Modal).
  */
 export enum View {
   Heroes = 101,
@@ -39,29 +38,21 @@ export enum View {
   /** Loki or Freya, under the taverns */
   God,
   Enrollment,
-  /** Your army must lose a card, and Thor can prevent it */
-  Thor,
+  /** Your army must lose a card */
+  LoseCard,
   /** The card that Frigg replaces */
   Frigg,
-  /** What the expansions of the game add, opened from its button */
-  Expansions,
   /** The tutorial shows the gems in the middle of the table */
   Gems,
-  /** The armies of all the players, class by class */
-  Armies,
   /** From here, a whole army, in place of the taverns: the id of its player is added */
   WholeArmy = 200,
   /** What the game shows when nobody looks at something else: the three taverns, or from here, the one that is open: its id is added */
-  Taverns = 300,
-  /** From here, a hero to read: its index is added */
-  Hero = 1000,
-  /** From here, a card of a tavern that can lie under a giant: its index is added */
-  Giant = 5000
+  Taverns = 300
 }
 
 export const isPlayerView = (view?: number): view is PlayerId => view !== undefined && view < View.Heroes
 
-const isGameView = (view: number) => view >= View.Taverns && view < View.Hero
+const isGameView = (view: number) => view >= View.Taverns
 
 /** What someone asked to look at. Nothing when it is what the game shows */
 const getView = (rules: MaterialRules) => {
@@ -82,7 +73,7 @@ export const getMe = ({ rules, player }: TableContext): PlayerId => player ?? ru
 /** The army takes all the height, when its columns are too long */
 export const isWholeArmy = ({ rules }: TableContext) => {
   const view = getView(rules)
-  return view !== undefined && view > View.WholeArmy && view < View.Hero
+  return view !== undefined && view > View.WholeArmy
 }
 
 /** The player whose army and coins are displayed at the bottom of the table */
@@ -97,13 +88,11 @@ export const isShown = (player: PlayerId | undefined, context: TableContext) => 
 /** Someone asked to see an army, even their own */
 export const isArmyAsked = (context: TableContext) => getView(context.rules) === View.MyArmy || isWholeArmy(context) || getShownPlayer(context) !== getMe(context)
 
-/** The heroes, the treasure and the distinctions take the place of the taverns, only when someone needs them */
+/** What the game needs, or what someone opened on the table */
 export const getOpenView = (context: TableContext): View | undefined => {
   const { rules } = context
   const current = getView(rules)
   if (current === View.MyArmy || current === View.Chosen || current === View.Gems || isWholeArmy(context)) return undefined
-  if (current !== undefined && current >= View.Giant) return View.Giant
-  if (current !== undefined && current >= View.Hero) return View.Heroes
   const view = current === getMe(context) ? undefined : current
   if (view !== undefined) return isPlayerView(view) ? undefined : view
   return getNeededView(context)
@@ -115,7 +104,6 @@ export const getNeededView = (context: TableContext): View | undefined => {
   if (distinctionRules.includes(rules.game.rule?.id)) return View.Distinctions
   if (context.player === undefined || !rules.isTurnToPlay(context.player)) return undefined
   const view = neededViews[rules.game.rule?.id as RuleId]
-  if (view === View.Thor && !canUseThor(context)) return undefined
   return view ?? (countCoinChoices(context) ? View.Treasure : undefined)
 }
 
@@ -136,11 +124,14 @@ const neededViews: Partial<Record<RuleId, View>> = {
   [RuleId.Freya]: View.God,
   [RuleId.EnrollmentOrder]: View.Enrollment,
   [RuleId.Enrollment]: View.Enrollment,
-  [RuleId.Bonfur]: View.Thor,
-  [RuleId.Dagda]: View.Thor,
-  [RuleId.HofudDiscard]: View.Thor,
-  [RuleId.Brisingamens]: View.Thor
+  [RuleId.Bonfur]: View.LoseCard,
+  [RuleId.Dagda]: View.LoseCard,
+  [RuleId.HofudDiscard]: View.LoseCard,
+  [RuleId.Brisingamens]: View.LoseCard
 }
+
+/** You must discard a card of your army */
+export const isLosingCard = (context: TableContext) => getNeededView(context) === View.LoseCard
 
 /** You choose a column of your army, for a card or for what it follows */
 export const isChoosingColumn = (context: TableContext) => getNeededView(context) === View.Class && getShownPlayer(context) === context.player && !hasJustChosen(context)
@@ -165,13 +156,11 @@ export const getRoomAboveArmy = (context: TableContext, plateWidth: number) => {
   return getWaitingGiants(context).length ? giantToken * 0.6 : 0
 }
 
-export const canUseThor = ({ rules, player }: TableContext) => player !== undefined && new Mythology(rules.game).hasPower(player, Card.Thor)
-
 /** These ones only take a part of the table: the rest of it can still be played */
 export const isPanel = (context: TableContext, view = getOpenView(context)) =>
   view !== undefined && (panelViews.includes(view) || (view === View.Treasure && !countCoinChoices(context)))
 
-const overTaverns = [View.Cards, View.Class, View.Enrollment, View.Thor]
+const overTaverns = [View.Cards, View.Class, View.Enrollment, View.LoseCard]
 const panelViews = [...overTaverns, View.God, View.Frigg]
 
 /** You choose for your army: it stays in sight below the question, that takes the place of the taverns */
@@ -193,18 +182,6 @@ export const isGemShowcase = ({ rules }: TableContext) => getView(rules) === Vie
 
 export const hasJustChosen = ({ rules }: TableContext) => getView(rules) === View.Chosen
 
-/** The index of the hero someone reads */
-export const getReadHero = ({ rules }: TableContext) => {
-  const view = getView(rules)
-  return view !== undefined && view >= View.Hero && view < View.Giant ? view - View.Hero : undefined
-}
-
-/** The index of the card that can lie under a giant */
-export const getGiantCard = ({ rules }: TableContext) => {
-  const view = getView(rules)
-  return view !== undefined && view >= View.Giant ? view - View.Giant : undefined
-}
-
 /** Freya swaps two cards: the first one you touched */
 export const getSwappedCard = ({ rules }: TableContext): number | undefined =>
   rules.game.rule?.id === RuleId.Freya ? rules.material(MaterialType.Card).location(LocationType.Tavern).selected().getIndexes()[0] : undefined
@@ -221,7 +198,8 @@ export const isCampOpen = (context: TableContext) => {
   return rule === RuleId.ElvalandTurn && new Camp(rules.game).canVisit(rules.getActivePlayer()!)
 }
 
-const biddingRules: (RuleId | undefined)[] = [undefined, RuleId.EnterDwarves, RuleId.Loki, RuleId.Freya, RuleId.Bids, RuleId.EndOfAge]
+/** Not the end of an age: the last tavern stays open until the next cards are dealt, whatever happens in between, or the table would change twice for nothing */
+const biddingRules: (RuleId | undefined)[] = [undefined, RuleId.EnterDwarves, RuleId.Loki, RuleId.Freya, RuleId.Bids]
 
 export const isBidding = ({ rules }: TableContext) => biddingRules.includes(rules.game.rule?.id)
 
@@ -233,7 +211,7 @@ const findOpenTavern = (context: TableContext): Tavern | undefined => {
   if (isBidding(context)) return undefined
   const tavern: Tavern | undefined = rules.remind(Memory.Tavern)
   if (tavern === undefined) return undefined
-  // During the distinctions of the end of an age, nothing is left on the last tavern
+  // Its coins stay there until the next round
   const hasCards = rules.material(MaterialType.Card).location(LocationType.Tavern).locationId(tavern).length > 0
   const hasCoins = rules.material(MaterialType.Coin).location(LocationType.PlayerBoard).locationId(tavern).length > 0
   return hasCards || hasCoins ? tavern : undefined

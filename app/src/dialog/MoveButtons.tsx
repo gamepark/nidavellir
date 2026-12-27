@@ -6,7 +6,7 @@ import { MoveItem } from '@gamepark/rules-api'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCardTexts } from '../material/useCardTexts'
-import { armyClasses } from '../score/armyClasses'
+import { ClassIcon } from '../score/ClassIcon'
 import { useTable } from '../table/useTable'
 import { ChoiceButton } from './ChoiceButton'
 import { actionsCss, classButtonCss, goldButtonCss } from './dialogCss'
@@ -45,8 +45,8 @@ export const MoveButtons: FC<MoveButtonsProps> = ({ moves, label }) => {
 export const ClassButton: FC<{ type: DwarfType; move: MoveItem }> = ({ type, move }) => {
   const { t } = useTranslation()
   return (
-    <ChoiceButton move={move} css={classButtonCss(armyClasses[type].color)}>
-      <img src={armyClasses[type].icon} alt="" />
+    <ChoiceButton move={move} css={[goldButtonCss, classButtonCss]}>
+      <ClassIcon type={type} />
       {t(`class.${type}`)}
     </ChoiceButton>
   )

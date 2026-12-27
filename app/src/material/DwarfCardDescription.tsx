@@ -1,4 +1,5 @@
 import { Card, CardDeck } from '@gamepark/nidavellir/cards/Cards'
+import { Modal, openModal } from '../locator/Modal'
 import { interfaceImages } from '../images/interfaceImages'
 import { css } from '@emotion/react'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
@@ -6,9 +7,9 @@ import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { CustomMoveType } from '@gamepark/nidavellir/moves/CustomMoveType'
 import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { CardDescription, ItemContext } from '@gamepark/react-game'
-import { isCustomMoveType, isMoveItemType, MaterialGame, MaterialItem, MaterialMove, MaterialMoveBuilder } from '@gamepark/rules-api'
+import { isCustomMoveType, isMoveItemType, MaterialGame, MaterialItem, MaterialMove } from '@gamepark/rules-api'
 import { sharpCss } from '../animation/sharpCss'
-import { getOpenTavern, getPlaces, getSwappedCard, isCampOpen, View } from '../locator/TableLayout'
+import { getOpenTavern, getPlaces, getSwappedCard, isCampOpen } from '../locator/TableLayout'
 import { goldCss } from '../theme/goldCss'
 import { expansionBacks, expansionImages, getUnusedImages } from './expansionImages'
 import { getCaptured } from './captured'
@@ -214,7 +215,7 @@ export class DwarfCardDescription extends CardDescription {
   /** The discard pile opens as a whole */
   getShortClickLocalMove(context: ItemContext) {
     const isDiscarded = context.rules.material(MaterialType.Card).getItem(context.index)?.location.type === LocationType.Discard
-    return isDiscarded ? MaterialMoveBuilder.changeView(View.Discard) : super.getShortClickLocalMove(context)
+    return isDiscarded ? openModal(Modal.Discard) : super.getShortClickLocalMove(context)
   }
 
   /** When a giant waits for this card, the player must see both choices */

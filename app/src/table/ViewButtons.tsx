@@ -1,38 +1,41 @@
 import { css } from '@emotion/react'
+import { usePlay } from '@gamepark/react-game'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Modal, openModal } from '../locator/Modal'
 import { getMe, getOpenView, hasExpansion, View } from '../locator/TableLayout'
 import { colors, displayFont, steelCss } from '../theme/theme'
 import { placeCss } from './placeCss'
 import { useChangeView, useTable } from './useTable'
 
 const labels = {
-  [View.Armies]: 'view.armies',
-  [View.Heroes]: 'view.heroes',
+  [Modal.Armies]: 'view.armies',
+  [Modal.Heroes]: 'view.heroes',
   [View.Treasure]: 'view.treasure',
-  [View.Distinctions]: 'view.distinctions',
-  [View.Expansions]: 'view.expansions'
+  [Modal.Distinctions]: 'view.distinctions',
+  [Modal.Expansions]: 'view.expansions'
 }
-
-type ButtonView = keyof typeof labels
 
 /** The heroes, the treasure, the distinctions and the cards of the expansions stay closed until someone needs them */
 export const ViewButtons: FC = () => {
   const { t } = useTranslation()
   const { context, places } = useTable()
   const changeView = useChangeView()
-  const open = getOpenView(context)
-  const views: ButtonView[] = [...(places.isPortrait ? [] : [View.Armies as const]), View.Heroes, View.Treasure, View.Distinctions, ...(hasExpansion(context) ? [View.Expansions as const] : [])]
+  const play = usePlay()
+  const isTreasureOpen = getOpenView(context) === View.Treasure
+  const buttons = [...(places.isPortrait ? [] : [Modal.Armies as const]), Modal.Heroes as const, View.Treasure as const, Modal.Distinctions as const, ...(hasExpansion(context) ? [Modal.Expansions as const] : [])]
+  // The treasure lies on the table, the others open in front of it
+  const open = (button: (typeof buttons)[number]) => (button === View.Treasure ? changeView(isTreasureOpen ? getMe(context) : button) : play(openModal(button), { transient: true }))
   return (
     <>
-      {views.map((view) => (
+      {buttons.map((button) => (
         <button
-          key={view}
-          css={[placeCss(places.getViewButton(view, context)), steelCss, buttonCss, places.isPortrait && portraitCss, view === open && openCss]}
-          aria-pressed={view === open}
-          onClick={() => changeView(view === open ? getMe(context) : view)}
+          key={button}
+          css={[placeCss(places.getViewButton(button, context)), steelCss, buttonCss, places.isPortrait && portraitCss, button === View.Treasure && isTreasureOpen && openCss]}
+          aria-pressed={button === View.Treasure ? isTreasureOpen : undefined}
+          onClick={() => open(button)}
         >
-          <span>{t(labels[view])}</span>
+          <span>{t(labels[button])}</span>
         </button>
       ))}
     </>

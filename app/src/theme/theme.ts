@@ -6,7 +6,7 @@ import map from '../images/table/map.jpg'
 import { DialogBackButton } from './DialogBackButton'
 import { DialogCloseButton } from './DialogCloseButton'
 import { PageNavigation } from './PageNavigation'
-import { colors, displayFont, steelCss } from './style'
+import { colors, displayFont, plateCss, steelCss } from './style'
 
 export * from './style'
 
@@ -81,6 +81,12 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       @media (orientation: landscape) {
         font-size: max(1.3em, 13px);
       }
+    `,
+    // Like the other plates of steel, with a golden edge
+    bottomButton: css`
+      ${plateCss};
+      border-radius: 50%;
+      background: linear-gradient(#4a545f, #14181d) padding-box, linear-gradient(135deg, #ffe3a0, #c08f3a) border-box;
     `,
     chatBar: css`
       ${steelCss};

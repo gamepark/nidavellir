@@ -7,12 +7,12 @@ import { Score } from '@gamepark/nidavellir/rules/helpers/Score'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { useLegalMoves } from '@gamepark/react-game'
 import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
-import { FC } from 'react'
+import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cardRatio, getReadHero, View } from '../locator/TableLayout'
+import { cardRatio } from '../locator/TableLayout'
 import { useCardTexts } from '../material/useCardTexts'
 import { ScoreLabel } from '../score/ScoreLabel'
-import { useChangeView, useTable } from '../table/useTable'
+import { useTable } from '../table/useTable'
 import { CardFace } from './CardFace'
 import { textCss, titleCss } from './dialogCss'
 import { GameDialog } from './GameDialog'
@@ -23,16 +23,15 @@ import { fitCards, useDialogSize } from './useDialogSize'
 const gap = 1.2
 
 /** Every hero, and the one you read at their side, with the button to recruit */
-export const HeroesDialog: FC = () => {
+export const HeroesDialog: FC<{ close?: () => void }> = ({ close }) => {
   const { t } = useTranslation()
   const { rules, context } = useTable()
-  const changeView = useChangeView()
+  const [read, setRead] = useState<number>()
   const { getName } = useCardTexts()
   const { isPortrait, width, height, text } = useDialogSize()
   const isMyChoice = rules.game.rule?.id === RuleId.RecruitHero && rules.getActivePlayer() === context.player
   const moves = useLegalMoves<MoveItem>((move) => isMyChoice && isMoveItemType(MaterialType.Card)(move))
   const heroes = rules.material(MaterialType.Card).location(LocationType.HeroesDeck).sort((item) => item.location.x!)
-  const read = getReadHero(context)
   const available = moves.length ? moves.map((move) => move.itemIndex) : heroes.getIndexes()
   const hero = read !== undefined && heroes.getIndexes().includes(read) ? read : available[0]
   // The cards keep their size when some of them are gone
@@ -40,11 +39,11 @@ export const HeroesDialog: FC = () => {
   const detail = isPortrait ? 21 * text + 8 : 34
   const cards = isPortrait ? fitCards(count, width, height - detail - 16 * text, 12, gap) : fitCards(count, width - detail - 4, height - 15 * text, 18, gap)
   return (
-    <GameDialog title={t(isMyChoice ? 'view.heroes.choose' : 'view.heroes')} hint={t(isMyChoice ? 'view.heroes.read' : 'view.heroes.look')}>
+    <GameDialog title={t(isMyChoice ? 'view.heroes.choose' : 'view.heroes')} hint={t(isMyChoice ? 'view.heroes.read' : 'view.heroes.look')} close={close}>
       <div css={isPortrait ? portraitCss : landscapeCss}>
         <div css={gridCss(cards.perLine, cards.width)}>
           {heroes.entries.map(([index, item]) => (
-            <CardFace key={index} card={(item.id as CardId).front!} width={cards.width} isSelected={index === hero} move={getOnlyMove(moves, index)} onClick={() => changeView(View.Hero + index)} />
+            <CardFace key={index} card={(item.id as CardId).front!} width={cards.width} isSelected={index === hero} move={getOnlyMove(moves, index)} onClick={() => setRead(index)} />
           ))}
         </div>
         {hero !== undefined && (

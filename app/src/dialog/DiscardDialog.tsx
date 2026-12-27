@@ -26,7 +26,7 @@ import { useDialogSize } from './useDialogSize'
 const columns = [...dwarfTypes, DwarfType.Neutral]
 
 /** Everything that was discarded, by class: to look at, or to take a card back */
-export const DiscardDialog: FC = () => {
+export const DiscardDialog: FC<{ close?: () => void }> = ({ close }) => {
   const { t } = useTranslation()
   const { rules, player, context } = useTable()
   const { width, height, text, isPortrait } = useDialogSize()
@@ -44,11 +44,12 @@ export const DiscardDialog: FC = () => {
   // The points are printed at the top of the cards
   const step = Math.max(cardWidth * 0.3, Math.min(cardWidth * 0.62, room / Math.max(1, longest - 1)))
   const source = getDiscardSource(context)
-  if (!discard.length) return <GameDialog title={t('discard.title')}><p css={textCss}>{t('discard.empty')}</p></GameDialog>
+  if (!discard.length) return <GameDialog title={t('discard.title')} close={close}><p css={textCss}>{t('discard.empty')}</p></GameDialog>
   return (
     <GameDialog
       title={t(isMyChoice ? 'discard.choose' : 'discard.title')}
       hint={isMyChoice && (source === undefined ? t('discard.help') : <Trans i18nKey={`discard.source.${source}`} components={[<CardLink key={0} card={source} />]} />)}
+      close={close}
     >
       <div css={columnsCss}>
         {columns.map((type) => (

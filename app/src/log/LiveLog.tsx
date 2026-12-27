@@ -6,7 +6,7 @@ import { isTableCovered, stageDepth } from '../locator/TableLayout'
 import { placeCss } from '../table/placeCss'
 import { useTable } from '../table/useTable'
 
-/** The last moves, for a few seconds: below the buttons of the table, as wide as it takes for most of them to fit on one line, or at the foot of a phone, where they let the touches through */
+/** The last moves, for a few seconds: below the buttons of the table, as wide as it takes for most of them to fit on one line, or at the foot of a phone. A touch sends a line away: around it, the touches go to the table */
 export const LiveLog: FC = () => {
   const { rules, context, places } = useTable()
   const { xMin, xMax, yMax } = places.table
@@ -16,7 +16,7 @@ export const LiveLog: FC = () => {
   const width = places.isPortrait ? xMax - xMin - 9 : 48
   return (
     <div css={[placeCss({ x: xMax - width - 1, y: yMax - height - 1, width, height }), liveCss]}>
-      <LiveLogContainer maxItemDisplayed={places.isPortrait ? 1 : 3} duration={places.isPortrait ? 4 : 8} css={places.isPortrait ? portraitCss : undefined} />
+      <LiveLogContainer dismissible maxItemDisplayed={places.isPortrait ? 1 : 3} duration={places.isPortrait ? 4 : 8} css={places.isPortrait ? portraitCss : undefined} />
     </div>
   )
 }
@@ -30,10 +30,6 @@ const liveCss = css`
   overflow: hidden;
   transform: translateZ(${stageDepth}em);
   pointer-events: none;
-
-  * {
-    pointer-events: none;
-  }
 `
 
 const portraitCss = css`

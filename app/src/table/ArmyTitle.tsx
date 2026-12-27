@@ -1,8 +1,9 @@
 import { css } from '@emotion/react'
-import { usePlayerName } from '@gamepark/react-game'
+import { usePlay, usePlayerName } from '@gamepark/react-game'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
-import { getMe, getShownPlayer, isArmyAsked, View } from '../locator/TableLayout'
+import { Modal, openModal } from '../locator/Modal'
+import { getMe, getShownPlayer, isArmyAsked } from '../locator/TableLayout'
 import { displayFont, steelCss } from '../theme/theme'
 import { fitName } from './fitName'
 import { placeCss } from './placeCss'
@@ -14,6 +15,7 @@ export const ArmyTitle: FC = () => {
   const { t } = useTranslation()
   const { player, context, places } = useTable()
   const changeView = useChangeView()
+  const play = usePlay()
   const swipe = useArmySwipe()
   const shown = getShownPlayer(context)
   const name = usePlayerName(shown)
@@ -24,7 +26,7 @@ export const ArmyTitle: FC = () => {
     <div css={[placeCss(rect), steelCss, titleCss, swipeCss]} {...swipe}>
       <h2 style={{ fontSize: `${fitName(title, places.isPortrait ? 28 : 44, 3)}em` }}>{title}</h2>
       {places.isPortrait && (
-        <button css={compareCss} onClick={() => changeView(View.Armies)}>
+        <button css={compareCss} onClick={() => play(openModal(Modal.Armies), { transient: true })}>
           {t('view.armies.short')}
         </button>
       )}

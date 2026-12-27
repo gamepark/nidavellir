@@ -6,7 +6,6 @@ import { useLegalMoves } from '@gamepark/react-game'
 import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { FC } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { getGiantCard } from '../locator/TableLayout'
 import { useCardTexts } from '../material/useCardTexts'
 import { useTable } from '../table/useTable'
 import { CardFace } from './CardFace'
@@ -17,16 +16,15 @@ import { GameDialog } from './GameDialog'
 import { useDialogSize } from './useDialogSize'
 
 /** A dwarf for the army, or for the giant who was waiting for it: both outcomes side by side */
-export const GiantDialog: FC = () => {
+export const GiantDialog: FC<{ index: number; close: () => void }> = ({ index, close }) => {
   const { t } = useTranslation()
-  const { rules, context } = useTable()
+  const { rules } = useTable()
   const { getName } = useCardTexts()
   const { isPortrait, width, height, text } = useDialogSize()
-  const index = getGiantCard(context)
   const moves = useLegalMoves<MoveItem>((move) => isMoveItemType(MaterialType.Card)(move) && move.itemIndex === index)
   const army = moves.find((move) => move.location.type === LocationType.Army)
   const captured = moves.find((move) => move.location.type === LocationType.Captured)
-  if (index === undefined || !army || !captured) return null
+  if (!army || !captured) return null
   const cards = rules.material(MaterialType.Card)
   const card = cards.getItem<CardId>(index).id.front!
   const giant = cards.getItem<CardId>(captured.location.parent!).id.front!
@@ -34,7 +32,7 @@ export const GiantDialog: FC = () => {
   const size = Math.min(isPortrait ? 16 : 22, (height - 52 * text) / 1.7, width / 2 - 4)
   const link = [<CardLink key={0} card={giant} />, <strong key={1} />]
   return (
-    <GameDialog title={t(`giant.title.${type}`)} hint={<Trans i18nKey={`giant.hint.${type}`} components={link} />}>
+    <GameDialog title={t(`giant.title.${type}`)} hint={<Trans i18nKey={`giant.hint.${type}`} components={link} />} close={close}>
       <div css={sidesCss}>
         <section>
           <div style={{ height: `${size * 1.76}em` }}>

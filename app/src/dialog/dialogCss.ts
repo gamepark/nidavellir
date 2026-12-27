@@ -67,34 +67,14 @@ export const plainButtonCss = css`
   }
 `
 
-export const classButtonCss = (color: string) => css`
+/** One of the classes: shorter, there are two of them under each mercenary */
+export const classButtonCss = css`
   && {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4em;
-    min-height: 2.4em;
-    padding: 0.3em 0.7em;
-    border: 0;
-    border-radius: 0.2em;
-    outline: 0.12em solid ${colors.playable};
-    background: ${color};
-    color: white;
-    font: bold max(calc(2.3em * var(--text, 1)), 12px) / 1.1 ${displayFont};
+    gap: 0.5em;
+    min-height: max(2.3em, 34px);
+    padding: 0.3em 0.75em 0.3em 0.6em;
+    font-size: max(calc(2.3em * var(--text, 1)), 12px);
     white-space: nowrap;
-    cursor: pointer;
-
-    &:hover,
-    &:focus-visible {
-      background: ${color};
-      color: white;
-      filter: brightness(1.25);
-    }
-
-    > img {
-      height: 1.6em;
-      filter: brightness(0) invert(1);
-    }
   }
 `
 

@@ -6,6 +6,7 @@ import { ArmyTitle } from './table/ArmyTitle'
 import { BackToChoice } from './table/BackToChoice'
 import { BackToMyArmy } from './table/BackToMyArmy'
 import { TakeCardButtons } from './table/TakeCardButtons'
+import { DiscardZone } from './table/DiscardZone'
 import { FlightShield } from './table/FlightShield'
 import { GemShowcase } from './table/GemShowcase'
 import { GiantTokens } from './table/GiantTokens'
@@ -53,6 +54,7 @@ const Table = () => {
         <NoveltiesDialog />
         <LiveLog />
         <FlightShield />
+        <DiscardZone />
         <div css={isTableCovered(context) ? coveredCss : tableCss}>
           <PouchLabel />
           <LastBidsButton />

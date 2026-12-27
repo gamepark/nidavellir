@@ -1,6 +1,7 @@
 import { Tavern } from '@gamepark/nidavellir/material/Tavern'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
-import { TableContext, View } from './tableState'
+import { ButtonId } from './Modal'
+import { TableContext } from './tableState'
 
 export type Rect = { x: number; y: number; width: number; height: number }
 export type Point = { x: number; y: number }
@@ -74,7 +75,7 @@ export type Places = {
   getPanel(player: PlayerId, context: TableContext): Rect
   /** From the bottom left corner of the panel */
   gem: Point & { scale: number }
-  getViewButton(view: View, context: TableContext): Rect
+  getViewButton(view: ButtonId, context: TableContext): Rect
   piles: { deck: Point; discard: Point; cardWidth: number }
   /** Where a card can be dropped to discard it */
   getDiscardArea(context: TableContext): Rect

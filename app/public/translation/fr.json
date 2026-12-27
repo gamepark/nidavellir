@@ -389,7 +389,7 @@
   "thor.cause.502": "<0/> vous coûte la dernière carte {count, plural, one{d’une autre classe} other{de deux autres classes}}.",
   "thor.cause.658": "<0/> vous fait défausser un de vos Guerriers.",
   "thor.cause.656": "<0/> vous fait défausser un Nain de votre armée avant le décompte.",
-  "thor.help": "Touchez la carte à défausser dans votre armée. <0/> peut vous en épargner une, une seule fois.",
+  "thor.help": "<0/> peut vous en épargner une, une seule fois.",
   "thor.use": "Utiliser Thor",
   "frigg.replace": "Remplacer",
   "enrollment.title": "Placez vos Mercenaires",

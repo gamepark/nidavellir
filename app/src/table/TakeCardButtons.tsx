@@ -5,20 +5,22 @@ import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { ItemMenuButton, useLegalMoves, usePlay } from '@gamepark/react-game'
 import { DeleteItem, isDeleteItemType, isMoveItemType, Location, MaterialMove, MoveItem } from '@gamepark/rules-api'
 import { uniqBy } from 'es-toolkit'
-import { FC } from 'react'
+import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { GiantDialog } from '../dialog/GiantDialog'
 import { cardRatio, getCampCardPosition, getOpenView, getPlaces, getTavernCardPosition, isTableCovered, isTavernHidden, plate, Rect, TableContext, View } from '../locator/TableLayout'
 import { placeCss } from './placeCss'
 import { runeButtonCss } from './runeButtonCss'
 import { RunePlate } from './RunePlate'
-import { useChangeView, useTable } from './useTable'
+import { useTable } from './useTable'
 
 /** On each card you can take: the plate that takes it. The points it would bring are for the player to work out */
 export const TakeCardButtons: FC = () => {
   const { t } = useTranslation()
   const { rules, player, context } = useTable()
   const play = usePlay()
-  const changeView = useChangeView()
+  /** The card that can also lie under a giant: the player must choose */
+  const [awaited, setAwaited] = useState<number>()
   const moves = useLegalMoves<MaterialMove>()
   const rule = rules.game.rule?.id
   if (player === undefined || (rule !== RuleId.ElvalandTurn && rule !== RuleId.CampDiscard) || isTableCovered(context)) return null
@@ -38,12 +40,13 @@ export const TakeCardButtons: FC = () => {
         const hasGiant = moves.some((other) => isMoveItemType(MaterialType.Card)(other) && other.itemIndex === move.itemIndex && other.location.type === LocationType.Captured)
         return (
           <div key={move.itemIndex} css={[placeCss(rect), frontCss, isReplacing && replaceCss]}>
-            <ItemMenuButton x={0} y={0} css={runeButtonCss} aria-label={t(getLabel())} title={t(getLabel())} onClick={() => (hasGiant && !isReplacing ? changeView(View.Giant + move.itemIndex) : play(move))}>
+            <ItemMenuButton x={0} y={0} css={runeButtonCss} aria-label={t(getLabel())} title={t(getLabel())} onClick={() => (hasGiant && !isReplacing ? setAwaited(move.itemIndex) : play(move))}>
               <RunePlate rune={rule === RuleId.CampDiscard ? 'discard' : isReplacing ? 'exchange' : 'army'} />
             </ItemMenuButton>
           </div>
         )
       })}
+      {awaited !== undefined && <GiantDialog index={awaited} close={() => setAwaited(undefined)} />}
     </>
   )
 }

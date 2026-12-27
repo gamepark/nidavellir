@@ -5,7 +5,7 @@ import { GameTheme } from '@gamepark/react-game'
 import { FC } from 'react'
 import { View } from '../locator/TableLayout'
 import { cardDescription } from '../material/DwarfCardDescription'
-import { useChangeView, useTable } from '../table/useTable'
+import { useChangeView, useCloseModal, useTable } from '../table/useTable'
 import { useCardItem } from './CardPages'
 
 /** The sheet of a card, the same as from the table, as a page of a dialog */
@@ -13,9 +13,14 @@ export const CardPage: FC<{ card: Card }> = ({ card }) => {
   const { places } = useTable()
   const { dialog } = useTheme() as GameTheme
   const changeView = useChangeView()
+  const closeModal = useCloseModal()
+  const closeDialog = () => {
+    changeView(View.Chosen)
+    closeModal()
+  }
   const { item, itemIndex } = useCardItem()(card)
   // The sheet only closes the dialog when it plays a move: the card flies over the table
-  const props = { item, itemIndex, itemType: MaterialType.Card, closeDialog: () => changeView(View.Chosen) }
+  const props = { item, itemIndex, itemType: MaterialType.Card, closeDialog }
   return (
     <div css={[pageCss, places.isPortrait && portraitCss, dialog.helpLayout as Interpolation<Theme>]}>
       <cardDescription.helpDisplay {...props} />

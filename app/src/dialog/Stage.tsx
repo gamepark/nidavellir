@@ -5,19 +5,16 @@ import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { isActionToAnimate, useGameSelector } from '@gamepark/react-client'
 import { FC, useEffect } from 'react'
 import { getMe, getNeededView, getOpenView, hasJustChosen, isWholeArmy, View } from '../locator/TableLayout'
-import { ArmiesDialog } from '../score/ArmiesDialog'
-import { useChangeView, useTable } from '../table/useTable'
+import { useChangeView, useCloseModal, useTable } from '../table/useTable'
 import { CardsPanel } from './CardsPanel'
 import { ClassPanel } from './ClassPanel'
 import { DiscardDialog } from './DiscardDialog'
 import { DistinctionsDialog } from './DistinctionsDialog'
 import { EnrollmentPanel } from './EnrollmentPanel'
-import { GiantDialog } from './GiantDialog'
-import { ExpansionsDialog } from './NoveltiesDialog'
 import { GodPanel } from './GodPanel'
 import { HeroesDialog } from './HeroesDialog'
+import { LoseCardPanel } from './LoseCardPanel'
 import { OdinDialog } from './OdinDialog'
-import { ThorPanel } from './ThorPanel'
 import { TreasureDialog } from './TreasureDialog'
 
 const dialogs: Partial<Record<View, FC>> = {
@@ -30,10 +27,7 @@ const dialogs: Partial<Record<View, FC>> = {
   [View.Odin]: OdinDialog,
   [View.God]: GodPanel,
   [View.Enrollment]: EnrollmentPanel,
-  [View.Thor]: ThorPanel,
-  [View.Giant]: GiantDialog,
-  [View.Expansions]: ExpansionsDialog,
-  [View.Armies]: ArmiesDialog
+  [View.LoseCard]: LoseCardPanel
 }
 
 /** Your last choice is not over yet: its pieces move, the game makes a pause before the next rule, or the server has not answered */
@@ -44,6 +38,7 @@ const useIsPlaying = (player?: PlayerId) =>
 export const Stage: FC = () => {
   const { rules, context } = useTable()
   const changeView = useChangeView()
+  const closeModal = useCloseModal()
   const view = getOpenView(context)
   const me = getMe(context)
   const cards = rules.material(MaterialType.Card)
@@ -60,12 +55,14 @@ export const Stage: FC = () => {
   const isMyCard = rules.game.rule?.id === RuleId.ElvalandTurn && rules.getActivePlayer() === context.player && isWholeArmy(context)
   useEffect(() => {
     if (rules.game.tutorial || hasJustChosen(context)) return
+    if (isMyCard || needed !== undefined) closeModal()
     if (isMyCard || (needed !== undefined && view !== needed)) changeView(me)
     // Only when the decision comes: afterwards, you may close it to look at the table
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [needed, heroes, rules.game.rule?.id, rules.game.rule?.player])
   const Dialog = view && dialogs[view]
   if (!Dialog) return null
-  // Each decision starts with a new dialog, but what you are reading stays while the others play, and the distinctions while they are given one after the other
-  return <Dialog key={[View.Expansions, View.Armies, View.Distinctions].includes(view) ? view : `${view} ${rules.game.rule?.id} ${rules.game.rule?.player}`} />
+  // Each decision starts with a new dialog. What you are only reading stays as it is while the others play, and the distinctions while they are given one after the other
+  const isDecision = view === needed && view !== View.Distinctions
+  return <Dialog key={isDecision ? `${view} ${rules.game.rule?.id} ${rules.game.rule?.player}` : view} />
 }

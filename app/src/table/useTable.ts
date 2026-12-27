@@ -25,3 +25,10 @@ export const useCloseView = () => {
   const changeView = useChangeView()
   return () => changeView(getNeededView(context) === undefined ? getMe(context) : View.MyArmy)
 }
+
+/** Closes the window someone opened to look at something, or the sheet of a piece */
+export const useCloseModal = () => {
+  const play = usePlay()
+  const { rules } = useTable()
+  return () => rules.game.helpDisplay && play(MaterialMoveBuilder.displayHelp(undefined), { transient: true })
+}

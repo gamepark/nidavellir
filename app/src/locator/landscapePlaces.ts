@@ -1,8 +1,10 @@
 import { Tavern, taverns } from '@gamepark/nidavellir/material/Tavern'
+import { ButtonId, Modal } from './Modal'
 import { campSignRatio, cardRatio, getSignOnly, Places, Round, signRatio } from './places'
 import {
   getFullPouchCells,
   getOpenTavern,
+  isLosingCard,
   getRoomAboveArmy,
   getSeat,
   getSeats,
@@ -104,7 +106,7 @@ const getPouchPlace = (index: number, context: TableContext): Round => ({
 const panels = { x: 152.9, y: 9.3, width: 23.1 }
 /** With five players, they are closer */
 const getPanelLine = (players: number) => (players === 5 ? { height: 8.9, gap: 0.7 } : { height: 9.6, gap: 1.2 })
-const viewButtons = [View.Armies, View.Heroes, View.Treasure, View.Distinctions, View.Expansions]
+const viewButtons: ButtonId[] = [Modal.Armies, Modal.Heroes, View.Treasure, Modal.Distinctions, Modal.Expansions]
 
 /** The deck and the discard, in the bottom right corner */
 const piles = { deck: { x: 159, y: 91.6 }, discard: { x: 170, y: 91.6 }, cardWidth: 8.6 }
@@ -247,12 +249,21 @@ export const landscapePlaces: Places = {
 
   piles,
 
-  getDiscardArea: () => ({
-    x: piles.discard.x - piles.cardWidth / 2,
-    y: piles.discard.y - (piles.cardWidth * cardRatio) / 2,
-    width: piles.cardWidth,
-    height: piles.cardWidth * cardRatio
-  }),
+  getDiscardArea(context) {
+    // All the height below the players, easy to reach with a card of the army
+    if (isLosingCard(context)) {
+      const players = context.rules.players.length
+      const line = getPanelLine(players)
+      const y = panels.y + players * (line.height + line.gap)
+      return { x: panels.x, y, width: panels.width, height: table.yMax - y - 1 }
+    }
+    return {
+      x: piles.discard.x - piles.cardWidth / 2,
+      y: piles.discard.y - (piles.cardWidth * cardRatio) / 2,
+      width: piles.cardWidth,
+      height: piles.cardWidth * cardRatio
+    }
+  },
 
   panels: {
     getTreasure(context) {

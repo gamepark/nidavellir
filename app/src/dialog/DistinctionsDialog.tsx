@@ -18,11 +18,11 @@ import { DistinctionWinner, useDistinction } from './useDistinction'
 import { useDialogSize } from './useDialogSize'
 
 /** The crown of the king, and below it what each majority wins, for whom */
-export const DistinctionsDialog: FC = () => {
+export const DistinctionsDialog: FC<{ close?: () => void }> = ({ close }) => {
   const { t } = useTranslation()
   const { isPortrait } = useDialogSize()
   return (
-    <GameDialog title={t('view.distinctions')} hint={t('help.majority')} css={crownCss}>
+    <GameDialog title={t('view.distinctions')} hint={t('help.majority')} close={close} css={crownCss}>
       <div css={isPortrait ? linesCss : columnsCss}>
         {distinctions.map((distinction) => (
           <Plaque key={distinction} distinction={distinction} />
