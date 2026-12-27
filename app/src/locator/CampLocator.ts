@@ -4,7 +4,7 @@ import { Location, MaterialItem } from '@gamepark/rules-api'
 import { css } from '@emotion/react'
 import campSign from '../images/tavern/camp.png'
 import { cardDescription } from '../material/DwarfCardDescription'
-import { PlacedLocator } from './PlacedLocator'
+import { growReadable, PlacedLocator } from './PlacedLocator'
 import { CampHelp } from './rules/CampHelp'
 import { center, getCampCardPosition, getPlaces, isCampOpen, getOpenTavern } from './TableLayout'
 
@@ -56,8 +56,8 @@ export class CampLocator extends PlacedLocator {
     return !getPlaces().getCamp(context)?.area
   }
 
-  getHoverTransform(_item: MaterialItem, context: ItemContext) {
-    // Above the button that takes it
-    return getOpenTavern(context) !== undefined && isCampOpen(context) ? ['translate3d(0, -20%, 10em)', 'scale(1.6)'] : ['translateZ(10em)', 'scale(1.7)']
+  /** The button that takes it stays in sight */
+  getHoverTransform(item: MaterialItem, context: ItemContext) {
+    return growReadable(this.getPlace(item, context), cardDescription, getOpenTavern(context) !== undefined && isCampOpen(context))
   }
 }

@@ -25,8 +25,10 @@ const place = (position: XYCoordinates, portraitY: number, width?: number): Pick
 
 /** Under the taverns, on the army */
 const low = place({ x: 5, y: 26 }, 32)
+/** The same, where the three taverns take more room on a vertical screen */
+const underTaverns = place({ x: 5, y: 26 }, 45)
 /** Over the taverns: the army is what matters */
-const above = place({ x: -10, y: -16 }, 35)
+const above = place({ x: -10, y: -16 }, 45)
 /** The coins are at the left of the army, or at the bottom of a vertical screen */
 const besideCoins = place({ x: 5, y: 36 }, 0)
 const firstSign = place({ x: 5, y: 36 }, 4)
@@ -35,8 +37,16 @@ const thirdSign = place({ x: 5, y: 36 }, -15)
 /** On a vertical screen, the coins to exchange are at the top */
 const lowRight = place({ x: 5, y: 26 }, 28)
 /** Beside the column where the card goes */
-const recruitLeft = place({ x: 40, y: 30 }, -27, 50)
-const recruitRight = place({ x: -30, y: 30 }, -27, 50)
+const recruitLeft = place({ x: 40, y: 30 }, 45, 50)
+const recruitRight = place({ x: -30, y: 30 }, 45, 50)
+
+/** Below the dialog where you choose a coin */
+const belowCoins = place({ x: 5, y: 38 }, 45)
+/** On the last heroes: the first ones, and the details of the one you read, stay in sight */
+const onHeroes = place({ x: -16, y: 27 }, 26)
+const besideAral = place({ x: -30, y: 30 }, 15, 50)
+/** Above the distinctions */
+const aboveDialog = place({ x: 0, y: -38 }, -41)
 
 /** The popups are placed over the whole table: it must not zoom on what a step shows. The table stops at its smallest scale */
 const keepWholeTable = (step: TutorialStep): TutorialStep => {
@@ -45,7 +55,7 @@ const keepWholeTable = (step: TutorialStep): TutorialStep => {
 }
 
 export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationType> {
-  version = 7
+  version = 8
   options = { players: 2 }
   setup = new TutorialSetup()
 
@@ -98,7 +108,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        ...low,
+        ...underTaverns,
         text: () => (
           <Trans i18nKey="tuto.tavern" defaults="Here are some dwarves to recruit! They can be found in the <0>3 taverns</0> of the kingdom.">
             <strong />
@@ -135,7 +145,8 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           </Trans>
         )
       },
-      focus: () => ({
+      focus: (game) => ({
+        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).player(me), this.material(game, MaterialType.Card).location(LocationType.Tavern)],
         locations: [
           { type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.LaughingGoblin },
           { type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.DancingDragon },
@@ -576,7 +587,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        ...lowRight,
+        ...belowCoins,
         text: () => (
           <Trans i18nKey="tuto.transform" defaults="Now click on your coin of value 2 to trade it for a coin of value 5.">
             <strong />
@@ -614,7 +625,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        ...low,
+        ...underTaverns,
         text: () => (
           <Trans i18nKey="tuto.endturn.1" defaults="The first round is over!\nAt the start of each round, the taverns fill up, and it's a new betting phase.">
             <strong />
@@ -833,6 +844,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
       })
     },
     {
+      view: View.Gems,
       popup: {
         ...low,
         text: () => (
@@ -968,7 +980,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        ...low,
+        ...onHeroes,
         text: () => (
           <Trans i18nKey="tuto.heroes" defaults="Meet the heroes. Every hero is unique.">
             <strong />
@@ -979,7 +991,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        ...recruitRight,
+        ...besideAral,
         text: () => (
           <Trans i18nKey="tuto.aral" defaults="Recruit <0>Aral Eagle Claws</0>. This hunter-class hero has <0>2 ranks</0>.">
             <strong />
@@ -1017,7 +1029,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     {
       view: View.Distinctions,
       popup: {
-        ...low,
+        ...aboveDialog,
         text: () => (
           <Trans i18nKey="tuto.distinctions" defaults="Here are the awards. For each class, the player with the most ranks wins the corresponding distinction.">
             <strong />

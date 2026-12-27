@@ -3,6 +3,7 @@ import { ItemContext, LocationContext, MaterialContext, PileLocator } from '@gam
 import { Location, MaterialItem } from '@gamepark/rules-api'
 import { cardDescription } from '../material/DwarfCardDescription'
 import { DiscardLocationDescription } from './DiscardLocationDescription'
+import { growReadable } from './PlacedLocator'
 import { center, getLayoutKey, getPlaces } from './TableLayout'
 
 /** The cards discarded, next to the deck */
@@ -26,6 +27,12 @@ export class DiscardLocator extends PileLocator {
 
   placeItem(item: MaterialItem, context: ItemContext) {
     return [...super.placeItem(item, context), `scale(${getPlaces().piles.cardWidth / cardDescription.width})`]
+  }
+
+  getHoverTransform(_item: MaterialItem, context: ItemContext) {
+    if (context.type !== MaterialType.Card) return []
+    const { discard, cardWidth } = getPlaces().piles
+    return growReadable({ ...discard, scale: cardWidth / cardDescription.width }, cardDescription)
   }
 
   /** Tidy: the coins disappear, and the cards make a straight pile */

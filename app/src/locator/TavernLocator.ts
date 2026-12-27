@@ -3,8 +3,8 @@ import { taverns } from '@gamepark/nidavellir/material/Tavern'
 import { ItemContext, MaterialContext } from '@gamepark/react-game'
 import { Location, MaterialItem } from '@gamepark/rules-api'
 import { cardDescription } from '../material/DwarfCardDescription'
-import { PlacedLocator } from './PlacedLocator'
-import { center, getPlaces, getTavernCardPosition, isTavernHidden } from './TableLayout'
+import { growReadable, PlacedLocator } from './PlacedLocator'
+import { center, getOpenTavern, getPlaces, getTavernCardPosition, isTavernHidden } from './TableLayout'
 import { TavernLocatorDescription } from './TavernLocatorDescription'
 
 /** Three taverns side by side, each under its sign. The one where the players are choosing grows */
@@ -29,8 +29,8 @@ export class TavernLocator extends PlacedLocator {
     return isTavernHidden(item.location.id, context) || !!getPlaces().getTavern(item.location.id, context).isSignOnly
   }
 
-  /** A card grows in front of the others. On the open tavern, its bottom does not move: it does not hide the button that takes it */
+  /** On the open tavern, the button that takes it stays in sight */
   getHoverTransform(item: MaterialItem, context: ItemContext) {
-    return getPlaces().getTavern(item.location.id, context).isBehind ? ['translateZ(10em)', 'scale(2.1)'] : ['translate3d(0, -17.5%, 10em)', 'scale(1.35)']
+    return growReadable(this.getPlace(item, context), cardDescription, getOpenTavern(context) === item.location.id)
   }
 }

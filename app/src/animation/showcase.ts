@@ -2,11 +2,11 @@ import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
-import { getItemFromContext, ItemContext, Locator } from '@gamepark/react-game'
+import { getItemFromContext, ItemContext, Locator, MaterialContext } from '@gamepark/react-game'
 import { isMoveItemType, Location, MaterialItem, MaterialMove, MaterialRules } from '@gamepark/rules-api'
 import { coinDescription } from '../material/CoinDescription'
 import { cardDescription } from '../material/DwarfCardDescription'
-import { getPlaces, stageDepth } from '../locator/TableLayout'
+import { getPlaces, isTavernHidden, stageDepth } from '../locator/TableLayout'
 
 type Rules = Pick<MaterialRules, 'material' | 'game'>
 
@@ -41,6 +41,15 @@ export const isChosenCard = (move: MaterialMove, rules: Rules) => {
   const origin = getOrigin(move.itemIndex, rules)
   if (origin === LocationType.Tavern && move.location.type === LocationType.Discard) return rules.game.rule?.id === RuleId.ElvalandTurn
   return origin !== LocationType.Army && armyLocations.includes(move.location.type!)
+}
+
+/** A card dealt to a tavern or to the camp, when this place is not displayed now */
+export const isDealtOutOfSight = (move: MaterialMove, context: ItemContext | MaterialContext) => {
+  if (!isMoveItemType(MaterialType.Card)(move)) return false
+  const { type, id } = move.location
+  const { getTavern, getCamp } = getPlaces()
+  if (type === LocationType.Tavern) return isTavernHidden(id, context) || !!getTavern(id, context).isSignOnly
+  return type === LocationType.Camp && !getCamp(context)?.area
 }
 
 const getOrigin = (index: number, rules: Rules): LocationType | undefined => rules.material(MaterialType.Card).getItem(index)?.location.type

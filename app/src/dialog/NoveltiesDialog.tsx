@@ -54,9 +54,6 @@ const getSeen = (): string[] => {
 
 const gap = 1
 
-/** Of a card under the mouse */
-const readableWidth = 30
-
 /** The first time someone plays with an expansion, its window opens by itself. The rest is explained when it happens */
 export const NoveltiesDialog: FC = () => {
   const { rules, player } = useTable()
@@ -101,18 +98,6 @@ const ExpansionPages: FC<ExpansionPagesProps> = ({ expansions, close, closeLabel
   const titles = families.length / columns
   const room = height - (24 + 7 * titles) * text - lines * gap
   const cardWidth = Math.min((width / columns - (columns - 1) * 3) / cardsPerLine - gap, Math.max(isPortrait ? 0 : 9, (room / lines) / cardRatio))
-  // Under the mouse, a card grows enough to be read, without going out of the window
-  const linesBefore = (family: number) => families.slice(0, family).reduce((sum, { cards }) => sum + Math.ceil(cards.length / cardsPerLine), 0)
-  const allLines = linesBefore(families.length)
-  const getHover = (family: number, index: number) => {
-    const line = Math.floor(index / cardsPerLine)
-    const column = (index % cardsPerLine) + (columns > 1 ? (family % columns) * cardsPerLine : 0)
-    const lineOnScreen = columns > 1 ? Math.floor(family / columns) + line : linesBefore(family) + line
-    return {
-      scale: readableWidth / cardWidth,
-      origin: `${(100 * column) / (cardsPerLine * columns - 1)}% ${(100 * lineOnScreen) / Math.max(1, allLines / columns - 1)}%`
-    }
-  }
   return (
     <GameDialog
       key={key}
@@ -122,12 +107,12 @@ const ExpansionPages: FC<ExpansionPagesProps> = ({ expansions, close, closeLabel
       back={step > 0 ? () => setStep(step - 1) : undefined}
     >
       <div css={familiesCss(columns)}>
-        {families.map((family, familyIndex) => (
+        {families.map((family) => (
           <section key={family.key}>
             <h3 css={smallTitleCss}>{t(`novelties.family.${family.key}`)}</h3>
             <div style={{ gridTemplateColumns: `repeat(${cardsPerLine}, ${cardWidth}em)` }}>
-              {family.cards.map((card, index) => (
-                <CardFace key={card} card={card} width={cardWidth} hover={getHover(familyIndex, index)} />
+              {family.cards.map((card) => (
+                <CardFace key={card} card={card} width={cardWidth} />
               ))}
             </div>
           </section>

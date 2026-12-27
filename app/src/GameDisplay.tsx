@@ -6,6 +6,7 @@ import { ArmyTitle } from './table/ArmyTitle'
 import { BackToMyArmy } from './table/BackToMyArmy'
 import { TakeCardButtons } from './table/TakeCardButtons'
 import { FlightShield } from './table/FlightShield'
+import { GemShowcase } from './table/GemShowcase'
 import { LastBidsButton } from './table/LastBidsButton'
 import { PlayerPanels } from './table/PlayerPanels'
 import { Candlelight } from './table/Candlelight'
@@ -42,6 +43,7 @@ const Table = () => {
       <GameTable {...places.table} collisionAlgorithm={pointerWithin} margin={margin} zoom maxZoom={maxZoom} tableFontSize={tableFontSize}>
         <Candlelight />
         <Taverns />
+        <GemShowcase />
         <Stage />
         <NoveltiesDialog />
         <LiveLog />

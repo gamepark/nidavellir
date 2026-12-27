@@ -2,6 +2,7 @@ import { css } from '@emotion/react'
 import { Card } from '@gamepark/nidavellir/cards/Cards'
 import { FC, PropsWithChildren } from 'react'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
+import { keepInside, readableWidth } from '../locator/readableCard'
 import { useCardTexts } from '../material/useCardTexts'
 import { useOpenCard } from './CardPages'
 import { Piece } from './Piece'
@@ -15,29 +16,34 @@ type CardFaceProps = {
   isPlayable?: boolean
   /** By default, a click opens its sheet */
   onClick?: () => void
-  /** Under the mouse, how much a small card grows, and from which point */
-  hover?: { scale: number; origin: string }
   className?: string
 }
 
 /** A card in a dialog. What is given as children lies on it */
-export const CardFace: FC<PropsWithChildren<CardFaceProps>> = ({ card, width, isSelected, isPlayable, onClick, hover, className, children }) => {
+export const CardFace: FC<PropsWithChildren<CardFaceProps>> = ({ card, width, isSelected, isPlayable, onClick, className, children }) => {
   const { getName } = useCardTexts()
   const openCard = useOpenCard()
   return (
     <button
-      css={[cardCss, isSelected ? selectedCss : isPlayable && playableCss, hover && hoverCss(hover)]}
+      css={[cardCss, isSelected ? selectedCss : isPlayable && playableCss, width < readableWidth && hoverCss]}
       style={{ width: `${width}em` }}
       className={className}
       aria-label={getName(card)}
       aria-pressed={onClick && isSelected}
       onClick={onClick ?? (() => openCard(card))}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && growReadable(event.currentTarget, width)}
     >
-      <Piece type={MaterialType.Card} itemId={{ front: card }} width={width} />
-      {children}
+      <div css={faceCss}>
+        <Piece type={MaterialType.Card} itemId={{ front: card }} width={width} />
+        {children}
+      </div>
     </button>
   )
 }
+
+const faceCss = css`
+  position: relative;
+`
 
 const cardCss = css`
   && {
@@ -53,25 +59,37 @@ const cardCss = css`
     box-shadow: 0 0.3em 0.9em #0009;
     cursor: pointer;
   }
-
-  @media (hover: hover) {
-    &:hover {
-      filter: brightness(1.08);
-    }
-  }
 `
 
+/** What cuts a card that would go further: the content of the dialog, that scrolls, or the screen */
+const getBounds = (element: HTMLElement) => {
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    if (getComputedStyle(parent).overflowY !== 'visible') return parent.getBoundingClientRect()
+  }
+  return new DOMRect(0, 0, window.innerWidth, window.innerHeight)
+}
+
+/** The card reaches the same size as on the table. It is only measured once, when the mouse arrives: the rest is the CSS below */
+const growReadable = (element: HTMLElement, width: number) => {
+  const { x, y, width: pixels, height } = element.getBoundingClientRect()
+  const bounds = getBounds(element)
+  const em = pixels / width
+  const growth = Math.min(readableWidth / width, bounds.height / height)
+  const center = { x: x + pixels / 2, y: y + height / 2 }
+  const left = keepInside(center.x, pixels * growth, bounds.left, bounds.right) - center.x
+  const top = keepInside(center.y, height * growth, Math.max(bounds.top, 0), Math.min(bounds.bottom, window.innerHeight)) - center.y
+  element.style.setProperty('--hover', `translate(${left / em}em, ${top / em}em) scale(${growth})`)
+}
+
 /** The hover of the cards on the table: only what is drawn grows, the neighbours are still under the mouse */
-const hoverCss = ({ scale, origin }: { scale: number; origin: string }) => css`
+const hoverCss = css`
   @media (hover: hover) {
     &&:hover {
       z-index: 3;
-      filter: none;
 
-      > div:first-of-type > * > * {
+      > div {
         pointer-events: none;
-        transform-origin: ${origin};
-        transform: scale(${scale});
+        transform: var(--hover);
       }
     }
   }

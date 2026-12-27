@@ -6,10 +6,11 @@ import { Tavern } from '@gamepark/nidavellir/material/Tavern'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import Army from '@gamepark/nidavellir/rules/helpers/Army'
 import { fitTableHeight, getScreen } from '@gamepark/react-game'
+import { sumBy } from 'es-toolkit'
 import { landscapePlaces } from './landscapePlaces'
 import { cardRatio, Places, Point, Rect } from './places'
 import { getPortraitPlaces, portraitHeights, portraitWidth } from './portraitPlaces'
-import { countCoinChoices, getNeededView, getOpenTavern, getOpenView, getQueue, getSeats, getSelectedCoin, getShownPlayer, getSwappedCard, isArmyAsked, isCampOpen, isChoosingCoin, isLateBidding, isOnlyPouch, isPlacingBids, isWholeArmy, TableContext } from './tableState'
+import { countCoinChoices, getNeededView, getOpenTavern, getOpenView, getQueue, getSeats, getSelectedCoin, getShownPlayer, getSwappedCard, isArmyAsked, isCampOpen, isChoosingCoin, isGemShowcase, isLateBidding, isOnlyPouch, isPlacingBids, isWholeArmy, TableContext } from './tableState'
 
 export * from './tableState'
 export { cardRatio, center } from './places'
@@ -102,19 +103,20 @@ const getLongestColumn = (context: TableContext) => {
 /** The bottom of the grades, from the top of the column */
 export const getGradesHeight = (type: DwarfType, count: number, context: TableContext) => getPlaces().getArmy(context).header + 0.4 + count * getGradeStep(type, count, context)
 
-/** Where to click to see the whole army. A vertical screen only needs it when some grades are under its bottom */
+/** Where to click to see the whole army. A vertical screen only needs it when some grades, or some cards beside them, are under its bottom */
 export const getWholeArmyButton = (context: TableContext): Rect | undefined => {
   const { isPortrait, getArmy } = getPlaces()
-  const { y, bottom, isFolded } = getArmy(context)
+  const { y, bottom, header, cardWidth, isFolded } = getArmy(context)
   if (isFolded || isWholeArmy(context)) return
   const longest = getLongestColumn(context)
   // The heroes and what comes with the expansions count too, even without a single dwarf
   const player = getShownPlayer(context)
-  const hasCommand = [MaterialType.Card, MaterialType.Distinction].some((type) => context.rules.material(type).location(LocationType.CommandZone).player(player).length > 0)
-  if (!longest && !hasCommand) return
+  const command = sumBy([MaterialType.Card, MaterialType.Distinction], (type) => context.rules.material(type).location(LocationType.CommandZone).player(player).length)
+  if (!longest && !command) return
   const neutral = getColumnRect(DwarfType.Neutral, context)
   if (!isPortrait) return { x: neutral.x + neutral.width - 28, y: y - 3.7, width: 28, height: 3.7 }
-  if (y + getGradesHeight(DwarfType.Blacksmith, longest, context) <= bottom) return
+  const commandBottom = command ? y + header + 0.4 + cardWidth * (cardRatio + (command - 1) * gradeRatio) : 0
+  if (Math.max(commandBottom, y + getGradesHeight(DwarfType.Blacksmith, longest, context)) <= bottom) return
   return { x: neutral.x + neutral.width - 26, y: bottom - 5, width: 26, height: 4.4 }
 }
 
@@ -146,6 +148,15 @@ export const isCommandZoneWide = (context: TableContext) => getPlaces().getArmy(
 /** A card that stops on its way is in front of the table */
 export const stageDepth = 30
 
+/** The gems over the taverns, one per player, above their names */
+export const getGemShowcase = ({ rules }: TableContext) => {
+  const { table, isPortrait } = getPlaces()
+  const cell = isPortrait ? 22 : 26
+  const width = rules.players.length * cell
+  const panel: Rect = { x: (table.xMin + table.xMax - width) / 2, y: isPortrait ? 34 : 19, width, height: 29 }
+  return { panel, getGem: (player: PlayerId): Point => ({ x: panel.x + (rules.players.indexOf(player) + 0.5) * cell, y: panel.y + 12.5 }), scale: 2.5 }
+}
+
 /** What moves the pieces without moving them in the game: the locators depend on it */
 export const getLayoutKey = (context: TableContext) => {
   const openTavern = getOpenTavern(context)
@@ -158,6 +169,7 @@ export const getLayoutKey = (context: TableContext) => {
     getNeededView(context),
     isOnlyPouch(getShownPlayer(context), context),
     getOpenView(context),
+    isGemShowcase(context),
     getShownPlayer(context),
     isArmyAsked(context),
     isWholeArmy(context) && getLongestColumn(context),

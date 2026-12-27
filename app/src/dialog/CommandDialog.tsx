@@ -48,7 +48,7 @@ export const CommandDialog: FC<{ player: PlayerId; close: () => void }> = ({ pla
   }
   const total = score.get(DwarfType.Neutral) + score.artefacts + score.mythology
   return (
-    <GameDialog title={player === me ? t('command.mine') : t('command.other', { player: name })} hint={<b css={totalCss}>{t('help.points', { score: total })}</b>} close={close}>
+    <GameDialog title={player === me ? t('command.mine') : t('command.other', { player: name })} hint={<b css={totalCss}>{t('help.points', { score: total })}</b>} close={close} css={!isPortrait && roomyCss}>
       {!zone.length && !distinctions.length && <p css={textCss}>{t('command.empty')}</p>}
       <div css={familiesCss}>
         {families.map(([family, isMember]) => {
@@ -91,6 +91,11 @@ const Place: FC<{ label?: string; children: ReactNode }> = ({ label, children })
     {label && <figcaption>{label}</figcaption>}
   </figure>
 )
+
+/** Even with a few cards, there is room for the one under the mouse to grow */
+const roomyCss = css`
+  min-height: 50em;
+`
 
 const totalCss = css`
   color: ${colors.gold};

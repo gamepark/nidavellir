@@ -1,6 +1,7 @@
 import { css } from '@emotion/react'
 import { Gem } from '@gamepark/nidavellir/material/Gem'
-import { TokenDescription } from '@gamepark/react-game'
+import { ItemContext, TokenDescription } from '@gamepark/react-game'
+import { MaterialItem } from '@gamepark/rules-api'
 import Images from '../images/Images'
 import { GemHelp } from './rules/GemHelp'
 
@@ -19,10 +20,19 @@ export class GemDescription extends TokenDescription {
   transparency = true
   help = GemHelp
 
+  /** In the tutorial, everybody has the time to follow them to the middle of the table */
+  getItemExtraCss(_item: MaterialItem, { rules }: ItemContext) {
+    return rules.game.tutorial && slowCss
+  }
+
   getFrontExtraCss() {
     return gemShadowCss
   }
 }
+
+const slowCss = css`
+  transition: transform 0.7s ease-in-out !important;
+`
 
 const gemShadowCss = css`
   filter: drop-shadow(0 0 0.1em black) drop-shadow(0 0 0.1em black);

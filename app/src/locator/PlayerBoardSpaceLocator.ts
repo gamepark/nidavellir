@@ -7,7 +7,7 @@ import { coinDescription } from '../material/CoinDescription'
 import { getPanelPlace, PlacedLocator } from './PlacedLocator'
 import { Tavern } from '@gamepark/nidavellir/material/Tavern'
 import { PlayerBoardSpaceDescription } from './PlayerBoardSpaceDescription'
-import { center, getMe, getOpenTavern, getPlaces, getPouchPosition, getQueueCoinPosition, getSignCoin, isLateBidding, isShown, isTavernHidden } from './TableLayout'
+import { center, getGemShowcase, getMe, getOpenTavern, getPlaces, getPouchPosition, getQueueCoinPosition, getSignCoin, isGemShowcase, isLateBidding, isShown, isTavernHidden, stageDepth } from './TableLayout'
 
 const isTavern = (space: PlayerBoardSpace | Tavern): space is Tavern => space <= PlayerBoardSpace.ShiningHorse
 
@@ -32,6 +32,10 @@ export class PlayerBoardSpaceLocator extends PlacedLocator {
   getPlace(item: MaterialItem, context: ItemContext) {
     const { id, player } = item.location
     if (context.type === MaterialType.Gem) {
+      if (isGemShowcase(context)) {
+        const { getGem, scale } = getGemShowcase(context)
+        return { ...getGem(player!), z: stageDepth + 1, scale }
+      }
       const { getPanel, gem } = getPlaces()
       const { x, y, height } = getPanel(player!, context)
       // On the corner of the avatar

@@ -53,7 +53,7 @@ export const ExpansionCardHelp: FC<MaterialHelpProps> = (props) => {
       {score && !isMercenary(card) && !withoutPoints.includes(card) && (
         <p css={panelCss}>{t('card.worth', { score: isArtefact(card) ? score.getArtefact(card) : score.getMythology(card) })}</p>
       )}
-      {family && <p>{t(`card.family.${family}.help`)}</p>}
+      {family && captured === undefined && <p>{t(`card.family.${family}.help`)}</p>}
       {withRule.includes(card) && (
         <FullRule>
           <p>{t(`card.rule.${card}`)}</p>

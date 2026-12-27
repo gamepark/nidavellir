@@ -44,6 +44,8 @@ export enum View {
   Frigg,
   /** What the expansions of the game add, opened from its button */
   Expansions,
+  /** The tutorial shows the gems in the middle of the table */
+  Gems,
   /** From here, a whole army, in place of the taverns: the id of its player is added */
   WholeArmy = 200,
   /** From here, a hero to read: its index is added */
@@ -81,7 +83,7 @@ export const isArmyAsked = (context: TableContext) => getView(context.rules) ===
 export const getOpenView = (context: TableContext): View | undefined => {
   const { rules } = context
   const current = getView(rules)
-  if (current === View.MyArmy || current === View.Chosen || isWholeArmy(context)) return undefined
+  if (current === View.MyArmy || current === View.Chosen || current === View.Gems || isWholeArmy(context)) return undefined
   if (current !== undefined && current >= View.Giant) return View.Giant
   if (current !== undefined && current >= View.Hero) return View.Heroes
   const view = current === getMe(context) ? undefined : current
@@ -145,6 +147,8 @@ const distinctionRules: (RuleId | undefined)[] = [
   RuleId.KingsGreatArmorer,
   RuleId.PioneerOfTheKingdom
 ]
+
+export const isGemShowcase = ({ rules }: TableContext) => getView(rules) === View.Gems
 
 export const hasJustChosen = ({ rules }: TableContext) => getView(rules) === View.Chosen
 

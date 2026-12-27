@@ -1,17 +1,29 @@
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
-import { and, isRule, MaterialGameAnimations } from '@gamepark/react-game'
+import { and, isRule, MaterialGameAnimations, MaterialTutorial } from '@gamepark/react-game'
 import { AnimationStep } from '@gamepark/react-client'
-import { isEndPlayerTurn, isMoveItem, isMoveItemType, isShuffle, isStartPlayerTurn, isStartRule } from '@gamepark/rules-api'
-import { getLanding, isChosenCard, isGivenCoin, isGreatGain, showcaseLocator, startLocator } from './showcase'
+import { isEndPlayerTurn, isMoveItem, isMoveItemType, isSetTutorialStep, isShuffle, isStartPlayerTurn, isStartRule } from '@gamepark/rules-api'
+import { getLanding, isChosenCard, isDealtOutOfSight, isGivenCoin, isGreatGain, showcaseLocator, startLocator } from './showcase'
 import { sharpCss } from './sharpCss'
 
 /** In seconds, before and after the table goes to the next tavern: time to see what the last player took, then to look at the new coins before they turn over */
 const nextTavern = { before: 0.6, after: 0.8 }
 
+/** In seconds, to see what has just been played before the tutorial shows something else, or covers it with a text */
+const tutorialPause = 0.9
+
+const isTutorialPause = (nextStep: number, { game, tutorial }: Parameters<MaterialGameAnimations['getDuration']>[1]) => {
+  if (!game.tutorial?.stepComplete || !tutorial) return false
+  const { steps } = tutorial as MaterialTutorial
+  const current = steps[game.tutorial.step]
+  const next = steps[nextStep]
+  return next !== undefined && (next.view !== current?.view || (!current?.popup && !!next.popup))
+}
+
 class NidavellirAnimations extends MaterialGameAnimations {
   getDuration(...[move, context]: Parameters<MaterialGameAnimations['getDuration']>) {
+    if (isSetTutorialStep(move)) return context.step === AnimationStep.BEFORE_MOVE && isTutorialPause(move.step, context) ? tutorialPause : 0
     if (isStartRule(move) && move.id === RuleId.BidRevelation) {
       if (context.step === AnimationStep.BEFORE_MOVE) return nextTavern.before
       return context.step === AnimationStep.AFTER_MOVE ? nextTavern.after : 0
@@ -35,6 +47,9 @@ export const nidavellirAnimations = new NidavellirAnimations()
 // Coins in hand and the age decks are shuffled so that nobody can track a hidden item.
 // Pure protection, nothing for the players to watch: no animation, and no shuffle sound either.
 nidavellirAnimations.configure(isShuffle).skip()
+
+// While you look at an army on a vertical screen, the taverns and the camp are not there: nothing to watch, and no time to wait
+nidavellirAnimations.configure(isDealtOutOfSight).skip()
 
 nidavellirAnimations
   .configure((move) => isMoveItemType(MaterialType.Card)(move) && move.location.type === LocationType.Tavern)
