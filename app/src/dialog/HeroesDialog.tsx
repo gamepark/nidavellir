@@ -37,8 +37,11 @@ export const HeroesDialog: FC<{ close?: () => void }> = ({ close }) => {
   const hero = read !== undefined && heroes.getIndexes().includes(read) ? read : available[0]
   // The cards keep their size when some of them are gone
   const count = Math.max(21, heroes.length)
-  const detail = isPortrait ? 21 * text + 8 : 34
+  const detail = isPortrait ? (moves.length ? 28 : 22) * text + 9 : 34
   const cards = isPortrait ? fitCards(count, width, height - detail - 16 * text, 12, gap) : fitCards(count, width - detail - 4, height - 15 * text, 18, gap)
+  // The window keeps its height from one hero to the next: at the side of the cards, or below them on a vertical screen
+  const lines = Math.ceil(heroes.length / cards.perLine)
+  const detailHeight = isPortrait ? detail : Math.max(lines * (cards.width * cardRatio + gap) - gap, Math.min(60, height - 15 * text))
   return (
     <GameDialog title={t(isMyChoice ? 'view.heroes.choose' : 'view.heroes')} hint={t(isMyChoice ? 'view.heroes.read' : 'view.heroes.look')} close={close}>
       <div css={isPortrait ? portraitCss : landscapeCss}>
@@ -51,6 +54,8 @@ export const HeroesDialog: FC<{ close?: () => void }> = ({ close }) => {
           <HeroDetail
             card={heroes.getItem<CardId>(hero).id.front!}
             width={detail}
+            height={detailHeight}
+            isChoice={moves.length > 0}
             moves={moves.filter((move) => move.itemIndex === hero)}
             label={t('hero.recruit', { hero: getName(heroes.getItem<CardId>(hero).id.front!) })}
           />
@@ -60,20 +65,25 @@ export const HeroesDialog: FC<{ close?: () => void }> = ({ close }) => {
   )
 }
 
-export const HeroDetail: FC<{ card: Card; width: number; moves: MoveItem[]; label: string }> = ({ card, width, moves, label }) => {
+type HeroDetailProps = { card: Card; width: number; height: number; moves: MoveItem[]; label: string; isChoice: boolean }
+
+/** Only the text scrolls when it is too long: the buttons are always in sight */
+const HeroDetail: FC<HeroDetailProps> = ({ card, width, height, moves, label, isChoice }) => {
   const { t } = useTranslation()
   const { rules, player } = useTable()
   const { getName, getText } = useCardTexts()
-  const { isPortrait, height, text } = useDialogSize()
-  const cardWidth = isPortrait ? 15 : Math.min(width - 4, (height - 18 - 32 * text) / cardRatio)
+  const { isPortrait, text } = useDialogSize()
+  const cardWidth = isPortrait ? 15 : Math.min(width - 4, (height - (isChoice ? 40 : 28) * text) / cardRatio)
   const location = moves.length === 1 ? moves[0].location : undefined
   const type: DwarfType = location?.type === LocationType.Army ? location.id : DwarfType.Neutral
   return (
-    <div css={[detailCss, isPortrait && portraitDetailCss]} style={isPortrait ? { minHeight: `${width}em` } : { width: `${width}em` }}>
+    <div css={[detailCss, isPortrait && portraitDetailCss]} style={isPortrait ? { height: `${height}em` } : { width: `${width}em`, height: `${height}em` }}>
       <CardFace card={card} width={cardWidth} />
       <div css={infoCss}>
         <h3 css={titleCss}>{getName(card)}</h3>
-        <p css={textCss}>{getText(card)}</p>
+        <p key={card} css={[textCss, scrollCss]} tabIndex={0}>
+          {getText(card)}
+        </p>
         {/* What the class of the hero is worth now. The points the hero would bring are for the player to work out */}
         {location && player !== undefined && (
           <p css={[textCss, scoreCss]}>
@@ -113,14 +123,14 @@ const gridCss = (perLine: number, width: number) => css`
 const detailCss = css`
   flex: none;
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   justify-items: center;
   gap: 1.8em;
 `
 
 const portraitDetailCss = css`
-  grid-template-columns: auto 1fr;
+  grid-template: minmax(0, 1fr) / auto 1fr;
   justify-items: stretch;
-  align-items: start;
   box-sizing: border-box;
   margin: 0 -1.6em -2em;
   padding: 1.6em;
@@ -129,10 +139,27 @@ const portraitDetailCss = css`
 `
 
 const infoCss = css`
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: 1.1em;
   width: 100%;
+  min-height: 0;
+
+  > * {
+    flex: none;
+  }
+`
+
+/** Its end fades: there is more to read below. It takes all the room, for the buttons to stay at the same place */
+const scrollCss = css`
+  && {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-bottom: 0.7em;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    mask-image: linear-gradient(#000 calc(100% - 0.9em), transparent);
+  }
 `
 
 const scoreCss = css`
