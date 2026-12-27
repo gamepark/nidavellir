@@ -60,6 +60,21 @@ const ClassIcon: FC<{ type: DwarfType }> = ({ type }) => {
   )
 }
 
+/** A power is used: who gives it comes first, then what it does */
+const PowerSentence: FC<{ power: Card; i18nKey: string; player?: PlayerId; pictures?: ReactNode[] }> = ({ power, ...props }) => {
+  const { t } = useTranslation()
+  const { getName } = useCardTexts()
+  return (
+    <span css={powerCss}>
+      <CardPicture id={{ front: power } as CardId} />
+      <span>
+        <b css={titleCss}>{t('log.power', { card: getName(power) })}</b>
+        <Sentence {...props} />
+      </span>
+    </span>
+  )
+}
+
 /** The points it changed at once */
 const Gain: FC<{ move: MoveItem; game: MaterialGame; player: PlayerId }> = ({ move, game, player }) => {
   const { t } = useTranslation()
@@ -239,17 +254,17 @@ export const CaptureLog: MoveLog = ({ move, context: { game } }) => (
   <Sentence i18nKey="log.capture" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.itemIndex, game)} />, <CardPicture id={getCard(move.location.parent!, game)} />]} />
 )
 
-export const OdinLog: MoveLog = ({ move, context: { game } }) => <Sentence i18nKey="log.odin" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.itemIndex, game)} />]} />
+export const OdinLog: MoveLog = ({ move, context: { game } }) => <PowerSentence power={Card.Odin} i18nKey="log.odin" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.itemIndex, game)} />]} />
 
-export const FriggLog: MoveLog = ({ move, context: { game } }) => <Sentence i18nKey="log.frigg" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.itemIndex, game)} />]} />
+export const FriggLog: MoveLog = ({ move, context: { game } }) => <PowerSentence power={Card.Frigg} i18nKey="log.frigg" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.itemIndex, game)} />]} />
 
-export const LokiLog: MoveLog = ({ move, context: { game } }) => <Sentence i18nKey="log.loki" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.location.parent!, game)} />]} />
+export const LokiLog: MoveLog = ({ move, context: { game } }) => <PowerSentence power={Card.Loki} i18nKey="log.loki" player={game.rule?.player} pictures={[<CardPicture id={getCard(move.location.parent!, game)} />]} />
 
 export const FreyaLog: FC<MaterialLogProps<CustomMove>> = ({ move, context: { game } }) => (
-  <Sentence i18nKey="log.freya" player={game.rule?.player} pictures={(move.data as number[]).map((index) => <CardPicture key={index} id={getCard(index, game)} />)} />
+  <PowerSentence power={Card.Freya} i18nKey="log.freya" player={game.rule?.player} pictures={(move.data as number[]).map((index) => <CardPicture key={index} id={getCard(index, game)} />)} />
 )
 
-export const ThorLog: FC<MaterialLogProps<DeleteItem>> = ({ move, context: { game } }) => <Sentence i18nKey="log.thor" player={game.items[MaterialType.PowerToken]![move.itemIndex].location.player} />
+export const ThorLog: FC<MaterialLogProps<DeleteItem>> = ({ move, context: { game } }) => <PowerSentence power={Card.Thor} i18nKey="log.thor" player={game.items[MaterialType.PowerToken]![move.itemIndex].location.player} />
 
 export const OlrunLog: FC<MaterialLogProps<CreateItem>> = ({ move, context: { game } }) => (
   <Sentence i18nKey="log.olrun" player={game.rule?.player}>
@@ -340,6 +355,12 @@ const titleCss = css`
   font-family: ${displayFont};
   font-size: 1.35em;
   color: ${colors.gold};
+`
+
+const powerCss = css`
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
 `
 
 const tavernCss = css`

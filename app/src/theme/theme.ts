@@ -5,7 +5,7 @@ import map from '../images/table/map.jpg'
 import { DialogBackButton } from './DialogBackButton'
 import { DialogCloseButton } from './DialogCloseButton'
 import { PageNavigation } from './PageNavigation'
-import { colors, displayFont } from './style'
+import { colors, displayFont, steelCss } from './style'
 
 export * from './style'
 
@@ -42,6 +42,32 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
     dangerHover: '#e8705c26',
     dangerActive: '#e8705c40',
     disabled: '#8d979f'
+  },
+  // The history lies on the map, with the plates of the table
+  journal: {
+    panel: css`
+      background: linear-gradient(#1b2027e6, #14181df2), url(${map}) center / cover;
+      box-shadow:
+        0 0 2em #000c,
+        inset -0.12em 0 #a58a5c;
+    `,
+    tab: css`
+      ${steelCss};
+      height: auto;
+      min-height: 2.2em;
+      border: 0;
+      border-radius: 0;
+      font: bold 1em ${displayFont};
+      opacity: 0.75;
+    `,
+    tabSelected: css`
+      box-shadow: inset 0 -0.15em ${colors.gold};
+      color: ${colors.gold};
+      opacity: 1;
+    `,
+    historyEntry: css`
+      border-bottom: 0.05em solid #a58a5c40;
+    `
   },
   menu: {
     mainButton: cornerCss,

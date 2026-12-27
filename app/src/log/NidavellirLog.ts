@@ -19,7 +19,7 @@ import {
   MaterialMove,
   MoveItem
 } from '@gamepark/rules-api'
-import { titleLogCss } from './logCss'
+import { powerLogCss, titleLogCss } from './logCss'
 import {
   AgeEndLog,
   CampDiscardLog,
@@ -160,20 +160,20 @@ export class NidavellirLog implements LogDescription<MaterialMove, PlayerId, Mat
     const { type } = game.items[MaterialType.Card]![itemIndex].location
     const player: PlayerId | undefined = game.rule?.player
     if (location.type === LocationType.Captured) return { Component: CaptureLog, player }
-    if (location.type === LocationType.HeroesDeck) return { Component: OdinLog, player }
-    if (type === LocationType.Tavern && ageDecks.includes(location.type!)) return { Component: FriggLog, player }
+    if (location.type === LocationType.HeroesDeck) return { Component: OdinLog, css: powerLogCss, player }
+    if (type === LocationType.Tavern && ageDecks.includes(location.type!)) return { Component: FriggLog, css: powerLogCss, player }
     return undefined
   }
 
   /** The powers of the Ases, and the strength of the Valkyries */
   getTokenEntry(move: MaterialMove, { game }: Context): Entry {
     const player: PlayerId | undefined = game.rule?.player
-    if (isMoveItemType(MaterialType.PowerToken)(move)) return { Component: LokiLog, player }
+    if (isMoveItemType(MaterialType.PowerToken)(move)) return { Component: LokiLog, css: powerLogCss, player }
     if (isMoveItemType(MaterialType.ForceToken)(move)) return { Component: ValkyrieLog, depth: 1 }
     if (isCreateItemType(MaterialType.ClassToken)(move)) return { Component: OlrunLog, player }
-    if (isDeleteItemType(MaterialType.PowerToken)(move)) return thorRules.includes(game.rule?.id) ? { Component: ThorLog, player: move.itemIndex === undefined ? undefined : game.items[MaterialType.PowerToken]![move.itemIndex].location.player } : undefined
+    if (isDeleteItemType(MaterialType.PowerToken)(move)) return thorRules.includes(game.rule?.id) ? { Component: ThorLog, css: powerLogCss, player: move.itemIndex === undefined ? undefined : game.items[MaterialType.PowerToken]![move.itemIndex].location.player } : undefined
     if (isDeleteItemType(MaterialType.Card)(move)) return game.rule?.id === RuleId.CampDiscard ? { Component: CampDiscardLog, player } : undefined
-    if (isCustomMoveType(CustomMoveType.SwapCards)(move)) return { Component: FreyaLog, player }
+    if (isCustomMoveType(CustomMoveType.SwapCards)(move)) return { Component: FreyaLog, css: powerLogCss, player }
     return undefined
   }
 

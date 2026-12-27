@@ -68,7 +68,7 @@ nidavellirAnimations.configure(isCoinOutOfSight).skip()
 nidavellirAnimations.configure(isDrawnToChoose).skip()
 
 nidavellirAnimations
-  .configure((move) => isMoveItemType(MaterialType.Card)(move) && move.location.type === LocationType.Tavern)
+  .configure((move) => isMoveItemType(MaterialType.Card)(move) && [LocationType.Tavern, LocationType.Camp].includes(move.location.type!))
   .duration(300)
 
 nidavellirAnimations
