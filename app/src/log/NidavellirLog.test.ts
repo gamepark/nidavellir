@@ -10,7 +10,7 @@ import { NidavellirLog } from './NidavellirLog'
 
 // Only the choice of the entries is tested: the framework and the pictures read the browser when they are imported
 vi.mock('@gamepark/react-game', () => ({ BottomBarNavigation: () => null, usePlayerName: () => '' }))
-vi.mock('../table/stage/HeroStage', () => ({ getHeroName: (name: string) => name }))
+vi.mock('../table/heroName', () => ({ getHeroName: (name: string) => name }))
 vi.mock('./LogPicture', () => ({ LogPicture: () => null }))
 vi.mock('../score/armyClasses', () => ({ armyClasses: {} }))
 

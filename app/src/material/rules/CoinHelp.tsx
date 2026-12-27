@@ -1,12 +1,12 @@
-import { MaterialHelpProps, useLegalMoves, usePlayerId, usePlayerName, useRules } from '@gamepark/react-game'
-import { Trans, useTranslation } from 'react-i18next'
+import { MaterialHelpProps, useLegalMoves, usePlayerName, useRules } from '@gamepark/react-game'
+import { useTranslation } from 'react-i18next'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { FC } from 'react'
 import { Coins } from '@gamepark/nidavellir/coins/Coins'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { HelpActions } from './HelpActions'
+import { FullRule, HelpTitle } from './HelpParts'
 import { PlaceCoinButton } from './PlaceCoinButton'
-import { css } from '@emotion/react'
 import { isExchangeCoin } from '@gamepark/nidavellir/utils/coin.utils'
 import { MaterialItem, isCustomMoveType, isMoveItemType } from '@gamepark/rules-api'
 import { Coin } from '@gamepark/nidavellir/material/Coin'
@@ -19,31 +19,33 @@ import { TransformCoinButton } from './TransformCoinButton'
 export const CoinHelp: FC<MaterialHelpProps> = (props) => {
   const { t } = useTranslation()
   const { item } = props
-  const visible = item.id !== undefined
-  const exchange = visible && isExchangeCoin(item as MaterialItem)
-  const huntingMaster = exchange && Coin.HuntingMasterCoin === item.id
+  const player = usePlayerName(item.location?.player)
+  if (item.id === undefined) {
+    return (
+      <>
+        <HelpTitle>{t('rule.coin')}</HelpTitle>
+        <p>{t('help.coin.hidden', { player })}</p>
+      </>
+    )
+  }
+
+  const { value } = Coins[item.id as Coin]
+  const isExchange = isExchangeCoin(item as MaterialItem)
   return (
     <>
-      <h2 css={norse}>{t(`rule.coin`)}</h2>
-      <CoinLocationRule {...props} />
-      {visible && (
-        <p>
-          <Trans
-            i18nKey="rule.coin.description"
-            defaults="It's a {color} coin with a value of {value}."
-            values={{ value: Coins[item.id as Coin].value, color: t(`rule.coin.color.${Coins[item.id as Coin].color}`) }}
-          >
-            <strong />
-          </Trans>
-        </p>
-      )}
-      {exchange && (
-        <>
-          <hr />
-          <p>{t('rule.coin.exchange-coin')}</p>
-        </>
-      )}
-      {huntingMaster && <p>{t('rule.coin.hunting-master')}</p>}
+      <HelpTitle>{`${t('rule.coin')} ${value}`}</HelpTitle>
+      <p>{t(isExchange ? 'help.exchange' : 'help.coin', { value })}</p>
+      <FullRule>
+        {isExchange ? (
+          <>
+            <p>{t('rule.coin.exchange-coin')}</p>
+            {item.id === Coin.HuntingMasterCoin && <p>{t('rule.coin.hunting-master')}</p>}
+            <p>{t('rule.pouch')}</p>
+          </>
+        ) : (
+          <p>{t('rule.tavern')}</p>
+        )}
+      </FullRule>
       <PlaceCoinMoves {...props} />
       <TradeCoinsMoves {...props} />
       <TransformCoinsMoves {...props} />
@@ -104,43 +106,3 @@ const TransformCoinsMoves: FC<MaterialHelpProps> = (props) => {
     </HelpActions>
   )
 }
-
-const CoinLocationRule: FC<MaterialHelpProps> = (props) => {
-  const { item } = props
-  const location = item.location
-  const { t } = useTranslation()
-  const playerId = usePlayerId()
-  const player = usePlayerName(item.location?.player)
-  switch (location?.type) {
-    case LocationType.PlayerBoard:
-      return (
-        <>
-          <p>{item.location?.player === playerId ? t('rule.coin.board.mine') : t('rule.coin.board', { player })}</p>
-        </>
-      )
-    case LocationType.Treasure:
-      return (
-        <>
-          <p>{t('rule.coin.treasure')}</p>
-        </>
-      )
-    case LocationType.Hand:
-      return (
-        <>
-          <p>{item.location?.player === playerId ? t('rule.coin.hand.mine') : t('rule.coin.hand', { player })}</p>
-        </>
-      )
-    case LocationType.Discard:
-      return (
-        <>
-          <p>{t('rule.coin.discard')}</p>
-        </>
-      )
-  }
-
-  return null
-}
-
-const norse = css`
-  font-family: Norse, Arial, serif;
-`

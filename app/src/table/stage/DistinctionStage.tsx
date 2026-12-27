@@ -1,20 +1,16 @@
 import { css } from '@emotion/react'
-import { Distinctions } from '@gamepark/nidavellir/cards/Distinctions'
 import { Distinction, distinctions } from '@gamepark/nidavellir/material/Distinction'
-import { LocationType } from '@gamepark/nidavellir/material/LocationType'
-import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
-import Army from '@gamepark/nidavellir/rules/helpers/Army'
-import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { usePlayerName } from '@gamepark/react-game'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import crown from '../../images/table/crown.jpg'
-import { cardRatio, getMe, getSeat } from '../../locator/TableLayout'
+import { cardRatio, getMe } from '../../locator/TableLayout'
 import { distinctionDescription } from '../../material/DistinctionCardDescription'
 import { displayFont } from '../../theme/theme'
 import { placeCss } from '../placeCss'
 import { useTable } from '../useTable'
+import { DistinctionWinner, useDistinction } from './useDistinction'
 import { CloseButton, depthCss, portraitTitleCss, Slab, textDepthCss, titleCss } from './Slab'
 
 /** The crown of the king, and below it what each majority wins, for whom */
@@ -41,18 +37,11 @@ export const DistinctionStage: FC = () => {
 
 const Plaque: FC<{ distinction: Distinction; index: number }> = ({ distinction, index }) => {
   const { t } = useTranslation()
-  const { rules, context, places } = useTable()
+  const { context, places } = useTable()
   const { isPortrait } = places
   const rect = places.stage.distinctions.getPlaque(index)
   const card = places.stage.distinctions.getCard(index)
-  const type = Distinctions[distinction].majorityOf
-  const { location } = rules.material(MaterialType.Distinction).id(distinction).getItem()!
-  const owner = location.type === LocationType.CommandZone ? location.player : undefined
-  // Once the first age is over, the grades of the second one change nothing
-  const isOver = owner !== undefined || rules.remind(Memory.Round) > (rules.players.length > 3 ? 3 : 4)
-  const counts = rules.players.map((player: PlayerId) => ({ player, count: new Army(rules.game, player).countGradesOfType(type, true) }))
-  const majority = new Army(rules.game, rules.players[0]).getPlayersWithMajority(type)
-  const winner = isOver ? owner : majority.length === 1 ? majority[0] : undefined
+  const { counts, majority, owner, winner, isOver } = useDistinction(distinction)
   return (
     <>
       <Slab rect={rect} isGold={winner !== undefined} />
@@ -68,14 +57,12 @@ const Plaque: FC<{ distinction: Distinction; index: number }> = ({ distinction, 
         <p>{t(`distinction.effect.${distinction}`)}</p>
         {!isOver && (
           <p css={[countsCss, isPortrait && portraitCountsCss]}>
-            {counts
-              .sort((a, b) => getSeat(a.player, context) - getSeat(b.player, context))
-              .map(({ player, count }) => (
-                <Count key={player} player={player} count={count} isBest={majority.includes(player)} />
-              ))}
+            {counts.map(({ player, count }) => (
+              <Count key={player} player={player} count={count} isBest={majority.includes(player)} />
+            ))}
           </p>
         )}
-        <Winner player={winner} isOver={isOver} isMe={winner === getMe(context) && context.player !== undefined} />
+        <DistinctionWinner player={winner} isOver={isOver} isMe={winner === getMe(context) && context.player !== undefined} />
       </div>
     </>
   )
@@ -86,13 +73,6 @@ const Count: FC<{ player: PlayerId; count: number; isBest: boolean }> = ({ playe
     {usePlayerName(player)} {count}
   </span>
 )
-
-const Winner: FC<{ player?: PlayerId; isOver: boolean; isMe: boolean }> = ({ player, isOver, isMe }) => {
-  const { t } = useTranslation()
-  const name = usePlayerName(player)
-  const key = isOver ? (player === undefined ? 'distinction.lost' : 'distinction.won') : player === undefined ? 'distinction.tie' : 'distinction.for'
-  return <strong>{t(isMe ? `${key}.me` : key, { player: name })}</strong>
-}
 
 const nightCss = css`
   background: radial-gradient(#4e5151, #2b3134 45%, #1b1f22);

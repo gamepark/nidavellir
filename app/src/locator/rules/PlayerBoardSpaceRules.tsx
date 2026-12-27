@@ -1,4 +1,6 @@
 import { css } from '@emotion/react'
+import { Coins } from '@gamepark/nidavellir/coins/Coins'
+import { Coin } from '@gamepark/nidavellir/material/Coin'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { PlayerBoardSpace } from '@gamepark/nidavellir/material/PlayerBoardSpace'
@@ -8,15 +10,20 @@ import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { FC } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { HelpActions } from '../../material/rules/HelpActions'
+import { FullRule, HelpTitle } from '../../material/rules/HelpParts'
 import { moveButtonCss } from '../../theme/moveButtonCss'
 
 export const PlayerBoardSpaceRules: FC<LocationHelpProps> = (props) => {
   const { location } = props
   const { t } = useTranslation()
+  const isTavern = location.id !== PlayerBoardSpace.Pouch1 && location.id !== PlayerBoardSpace.Pouch2
   return (
     <>
-      <h2 css={norse}>{t(getSpaceTitleKey(location.id))}</h2>
-      <p>{t(getSpaceDescriptionKey(location.id))}</p>
+      <HelpTitle>{t(getSpaceTitleKey(location.id))}</HelpTitle>
+      <p>{t(isTavern ? 'help.tavern' : 'help.pouch')}</p>
+      <FullRule>
+        <p>{t(isTavern ? 'rule.tavern' : 'rule.pouch')}</p>
+      </FullRule>
       <PlaceCoinMoves {...props} />
     </>
   )
@@ -32,10 +39,12 @@ const PlaceCoinMoves: FC<LocationHelpProps> = (props) => {
 
   return (
     <HelpActions>
-      {placeCoins.map((move) => {
-        const item = rules.material(move.itemType).getItem(move.itemIndex)
-        return <PlaceCoinHereButton key={JSON.stringify(move)} move={move} itemType={move.itemType} itemIndex={move.itemIndex} item={item} {...props} />
-      })}
+      {placeCoins
+        .map((move) => ({ move, item: rules.material(move.itemType).getItem<Coin>(move.itemIndex) }))
+        .sort((a, b) => Coins[a.item.id].value - Coins[b.item.id].value)
+        .map(({ move, item }) => (
+          <PlaceCoinHereButton key={JSON.stringify(move)} move={move} itemType={move.itemType} itemIndex={move.itemIndex} item={item} {...props} />
+        ))}
     </HelpActions>
   )
 }
@@ -72,18 +81,3 @@ const getSpaceTitleKey = (space: PlayerBoardSpace) => {
       return 'pouch.name'
   }
 }
-
-const getSpaceDescriptionKey = (space: PlayerBoardSpace) => {
-  switch (space) {
-    case PlayerBoardSpace.LaughingGoblin:
-    case PlayerBoardSpace.DancingDragon:
-    case PlayerBoardSpace.ShiningHorse:
-      return 'rule.tavern'
-    default:
-      return 'rule.pouch'
-  }
-}
-
-const norse = css`
-  font-family: Norse, Arial, serif;
-`

@@ -16,6 +16,7 @@ import { ScoreLabel } from '../../score/ScoreLabel'
 import { recruitButtonCss } from '../../theme/moveButtonCss'
 import { displayFont } from '../../theme/theme'
 import { placeCss } from '../placeCss'
+import { getHeroName } from '../heroName'
 import { useTable } from '../useTable'
 import { ChoiceButton } from './ChoiceButton'
 import { CloseButton, depthCss, portraitTitleCss, Slab, textDepthCss, titleCss } from './Slab'
@@ -108,9 +109,6 @@ const HeroGain: FC<{ move: MoveItem }> = ({ move }) => {
 }
 
 const getHourya = (card: number) => (Cards[card as keyof typeof Cards] as { minGrades?: number }).minGrades
-
-/** The first name, without the nickname that follows */
-export const getHeroName = (name: string) => /<0>(.*?)<\/0>/.exec(name)?.[1] ?? name
 
 const hintCss = css`
   margin: 0.4em 0 0;

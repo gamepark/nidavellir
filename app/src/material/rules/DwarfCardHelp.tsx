@@ -1,20 +1,21 @@
-import { css } from '@emotion/react'
 import { Card, CardDeck, CardId, Cards, isHero, isRoyalOffering } from '@gamepark/nidavellir/cards/Cards'
 import { DwarfDescription, getTypes } from '@gamepark/nidavellir/cards/DwarfDescription'
-import { RoyalOfferingDescription } from '@gamepark/nidavellir/cards/RoyalOfferingDescription'
 import { DwarfType } from '@gamepark/nidavellir/cards/DwarfType'
+import { HeroDescription } from '@gamepark/nidavellir/cards/HeroDescription'
+import { RoyalOfferingDescription } from '@gamepark/nidavellir/cards/RoyalOfferingDescription'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { NidavellirRules } from '@gamepark/nidavellir/NidavellirRules'
-import { Score } from '@gamepark/nidavellir/rules/helpers/Score'
 import { Memory } from '@gamepark/nidavellir/rules/Memory'
-import { MaterialHelpProps, PlayMoveButton, useLegalMoves, usePlayerId, usePlayerName, useRules } from '@gamepark/react-game'
-import { isMoveItemType, MaterialItem } from '@gamepark/rules-api'
-import { FC } from 'react'
+import { MaterialHelpProps, PlayMoveButton, useLegalMoves, usePlayerId, useRules } from '@gamepark/react-game'
+import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { Trans, useTranslation } from 'react-i18next'
+import { getHeroName, getHeroNickname } from '../../table/heroName'
+import { moveButtonCss } from '../../theme/moveButtonCss'
+import { ClassScore } from './ClassScore'
 import { ColumnButton } from './ColumnButton'
 import { HelpActions } from './HelpActions'
-import { moveButtonCss } from '../../theme/moveButtonCss'
+import { FullRule, HelpTitle, panelCss } from './HelpParts'
 
 export const DwarfCardHelp = (props: MaterialHelpProps) => {
   const { item } = props
@@ -41,44 +42,26 @@ const AgeDeckRule = (props: MaterialHelpProps) => {
   const isAgeEnded = currentAge > age
   return (
     <>
-      <h2 css={norse}>{t('rule.age-deck', { age })}</h2>
+      <HelpTitle>{t('rule.age-deck', { age })}</HelpTitle>
+      <p css={panelCss}>
+        <Trans
+          i18nKey="rule.age-deck.remaining"
+          defaults="There are currently {remaining, plural, one{# card} other{# cards}} in this deck."
+          values={{ remaining: rules.material(MaterialType.Card).location(item.location!.type).length }}
+        >
+          <strong />
+        </Trans>
+        {'\n'}
+        {t(isAgeEnded ? 'rule.age-deck.ended' : started ? 'rule.age-deck.round' : 'rule.age-deck.not-started', { age, round: getRemainingRound(rules) })}
+      </p>
       <p>
         <Trans
           i18nKey="rule.age-deck.purpose"
           defaults="A game is divided into 2 Ages.\nAt {players} players, each Age consists of {round} rounds\n\nAt the start of each round of the Age {age}, {tavernCards} cards are drawn from here and placed in each tavern."
-          values={{
-            players,
-            age,
-            drawnCards: (players === 2 ? 3 : players) * 3,
-            tavernCards: players === 2 ? 3 : players,
-            round: players < 4 ? 4 : 3
-          }}
+          values={{ players, age, drawnCards: (players === 2 ? 3 : players) * 3, tavernCards: players === 2 ? 3 : players, round: players < 4 ? 4 : 3 }}
         >
           <strong />
         </Trans>
-      </p>
-      <hr />
-      <p>
-        <Trans
-          i18nKey="rule.age-deck.remaining"
-          defaults="There are currently {remaining, plural, one{# card} other{# cards}} in this deck."
-          values={{
-            remaining: rules.material(MaterialType.Card).location(item.location!.type).length
-          }}
-        >
-          <strong />
-        </Trans>
-      </p>
-      <p>
-        {!started && <Trans i18nKey="rule.age-deck.not-started" defaults="Age {age} is not started yet." values={{ age }} />}
-        {started && (
-          <Trans
-            i18nKey="rule.age-deck.round"
-            defaults="It remains {round, plural, one{1 round} other{# rounds}}"
-            values={{ round: getRemainingRound(rules) }}
-          />
-        )}
-        {isAgeEnded && <Trans i18nKey="rule.age-deck.ended" defaults="This age is ended" />}
       </p>
     </>
   )
@@ -101,41 +84,22 @@ const CardRule = (props: MaterialHelpProps) => {
 const DwarfRules = (props: MaterialHelpProps) => {
   const { item, itemIndex, closeDialog } = props
   const { t } = useTranslation()
+  const me = usePlayerId()
+  const { front, back } = item.id as CardId
+  const legalMoves = useLegalMoves<MoveItem>((move) => isMoveItemType(MaterialType.Card)(move) && move.itemIndex === itemIndex)
+  const take = legalMoves.find((move) => move.location.type === LocationType.Army)
+  const discard = legalMoves.find((move) => move.location.type === LocationType.Discard)
+  const player = item.location?.type === LocationType.Army ? item.location.player : me
+  if (front === undefined) return <HelpTitle>{t('rule.age-deck', { age: back === CardDeck.Age2 ? 2 : 1 })}</HelpTitle>
 
-  // TODO: can be multiple type
-  const cardId = item.id as CardId
-  const type = cardId.front ? getTypes(Cards[cardId.front] as DwarfDescription)?.[0] : undefined
-  const dwarfClass = type ?? item.location?.id
-  const legalMoves = useLegalMoves()
-  const chooseDwarfCard = legalMoves.find(
-    (move) => isMoveItemType(MaterialType.Card)(move) && move.itemIndex === itemIndex && move.location.type === LocationType.Army
-  )
-  const discard = legalMoves.find(
-    (move) => isMoveItemType(MaterialType.Card)(move) && move.itemIndex === itemIndex && move.location.type === LocationType.Discard
-  )
-
+  const type = getTypes(Cards[front] as DwarfDescription)[0]
   return (
     <>
-      <h2 css={[title, norse]}>
-        <span
-          css={css`
-            flex: 1;
-          `}
-        >
-          {t(`dwarf-card.class.${dwarfClass}`)}
-        </span>
-      </h2>
-      <CardLocationRule {...props} />
-      {dwarfClass && (
-        <p>
-          <Trans i18nKey={`rule.dwarf-card.class.${dwarfClass}`}>
-            <strong />
-          </Trans>
-        </p>
-      )}
-      <ScoreRules {...props} />
+      <HelpTitle type={type}>{t(`dwarf-card.class.${type}`)}</HelpTitle>
+      <p>{t(`help.class.${type}`)}</p>
+      {player !== undefined && <ClassScore type={type} player={player} move={take} />}
       <HelpActions>
-        {chooseDwarfCard && <ColumnButton move={chooseDwarfCard} only {...props} />}
+        {take && <ColumnButton move={take} only {...props} />}
         {discard && (
           <PlayMoveButton move={discard} onPlay={closeDialog} css={moveButtonCss}>
             {t('rule.card.moves.discard')}
@@ -149,32 +113,17 @@ const DwarfRules = (props: MaterialHelpProps) => {
 const RoyalOfferingRules = (props: MaterialHelpProps) => {
   const { item, itemIndex, closeDialog } = props
   const { t } = useTranslation()
-
-  const legalMoves = useLegalMoves()
-  const discard = legalMoves.find(
+  const { bonus } = Cards[(item.id as CardId).front!] as RoyalOfferingDescription
+  const discard = useLegalMoves<MoveItem>(
     (move) => isMoveItemType(MaterialType.Card)(move) && move.itemIndex === itemIndex && move.location.type === LocationType.Discard
-  )
+  )[0]
   return (
     <>
-      <h2 css={[title, norse]}>
-        <span
-          css={css`
-            flex: 1;
-          `}
-        >
-          {t('royal-offering.name')}
-        </span>
-      </h2>
-      <CardLocationRule {...props} />
-      <p>
-        <Trans
-          i18nKey="rule.royal-offering"
-          defaults="When choosing the Royal Offering card, you will gain a Transform a Coin effect.\n\nTransform a Coin: Select a coin on your board to discard, then you will gain a new coin with a new value equals to the discarded coin value +{additionalValue} (obtained by this card) from the Royal Treasure.\n\nThis card is placed in discard once chosen."
-          values={{ additionalValue: (Cards[(item.id as CardId).front!] as RoyalOfferingDescription).bonus }}
-        >
-          <strong />
-        </Trans>
-      </p>
+      <HelpTitle>{t('royal-offering.name')}</HelpTitle>
+      <p>{t('help.offering', { bonus })}</p>
+      <FullRule>
+        <p>{t('rule.royal-offering', { additionalValue: bonus })}</p>
+      </FullRule>
       <HelpActions>
         {discard && (
           <PlayMoveButton move={discard} onPlay={closeDialog} css={moveButtonCss}>
@@ -188,158 +137,55 @@ const RoyalOfferingRules = (props: MaterialHelpProps) => {
 
 const HeroRules = (props: MaterialHelpProps) => {
   const { t } = useTranslation()
-  const { item } = props
-  const cardId = item.id as CardId
-  const visible = cardId.front !== undefined
-  return (
-    <>
-      <h2 css={[title, norse, normal]}>
-        <span
-          css={css`
-            flex: 1;
-          `}
-        >
-          <Trans i18nKey={visible ? `hero.name.${cardId.front}` : 'hero.name'}>
-            <strong css={rightMargin} />
-          </Trans>
-        </span>
-      </h2>
-      <CardLocationRule {...props} />
-      <p>{t('rule.recruitment')}</p>
-      <hr />
-      {visible && (
-        <p>
-          <Trans i18nKey={`rule.hero.${cardId.front}`} values={getValues(cardId.front!)}>
-            <strong />
-          </Trans>
-        </p>
-      )}
-      {visible && <ScoreRules {...props} />}
-      <ChooseHeroMoves {...props} />
-    </>
-  )
-}
-
-const getValues = (card: Card) => {
-  if (card === Card.Grid) {
-    return { additionalValue: 7 }
-  }
-
-  return undefined
-}
-
-const ChooseHeroMoves: FC<MaterialHelpProps> = (props) => {
-  const { itemIndex } = props
-  const chooseHeroMoves = useLegalMoves(
+  const { item, itemIndex } = props
+  const { front } = item.id as CardId
+  const me = usePlayerId()
+  const moves = useLegalMoves<MoveItem>(
     (move) =>
       isMoveItemType(MaterialType.Card)(move) &&
       move.itemIndex === itemIndex &&
       (move.location.type === LocationType.Army || move.location.type === LocationType.CommandZone)
   )
+  if (front === undefined) return <HelpTitle>{t('hero.name')}</HelpTitle>
+
+  const place = item.location?.type === LocationType.HeroesDeck ? undefined : item.location
+  const take = moves.length === 1 ? moves[0] : undefined
+  const { type, id, player } = take?.location ?? place ?? {}
+  const scoreType: DwarfType | undefined = type === LocationType.Army ? id : type === LocationType.CommandZone ? DwarfType.Neutral : undefined
+  const owner = take ? me : player
+  const name = t(`hero.name.${front}`)
   return (
-    <HelpActions>
-      {chooseHeroMoves.map((move) => (
-        <ColumnButton key={JSON.stringify(move)} move={move} only={chooseHeroMoves.length === 1} {...props} />
-      ))}
-    </HelpActions>
-  )
-}
-
-const CardLocationRule = (props: MaterialHelpProps) => {
-  const { item } = props
-  const location = item.location
-  const { t } = useTranslation()
-  const playerId = usePlayerId()
-  const player = usePlayerName(item.location?.player)
-  switch (location?.type) {
-    case LocationType.Army:
-      return (
-        <>
-          <p>{item.location?.player === playerId ? t('rule.card.army.mine') : t('rule.card.army', { player })}</p>
-          <hr />
-        </>
-      )
-    case LocationType.CommandZone:
-      return (
-        <>
-          <p>{item.location?.player === playerId ? t('rule.card.command-zone.mine') : t('rule.card.command-zone', { player })}</p>
-          <hr />
-        </>
-      )
-    case LocationType.Hand:
-      return (
-        <>
-          <p>{item.location?.player === playerId ? t('rule.card.hand.mine') : t('rule.card.hand', { player })}</p>
-          <hr />
-        </>
-      )
-    case LocationType.Discard:
-      return (
-        <>
-          <p>{t('rule.card.discard')}</p>
-          <hr />
-        </>
-      )
-    case LocationType.Tavern:
-      return (
-        <>
-          <p>{t('rule.card.tavern', { tavern: t(`tavern.${item.location?.id}`) })}</p>
-          <hr />
-        </>
-      )
-  }
-
-  return null
-}
-
-const ScoreRules = (props: MaterialHelpProps) => {
-  const { item } = props
-  const { t } = useTranslation()
-  const rules = useRules<NidavellirRules>()!
-  const game = rules.game
-  const me = usePlayerId()
-  const player = usePlayerName(item.location?.player)
-  switch (item.location?.type) {
-    case LocationType.Army: {
-      const score = new Score(game, item.location.player!).get(item.location.id)
-      const itsMe = item.location?.player === me
-      if ((item.id as CardId).front === Card.Thrud) return null
-      return (
-        <>
-          <hr />
+    <>
+      <HelpTitle type={scoreType} subtitle={getHeroNickname(name)}>
+        {getHeroName(name)}
+      </HelpTitle>
+      <p>{t(`hero.text.${front}`, { grades: (Cards[front] as HeroDescription).minGrades })}</p>
+      {front !== Card.Thrud && scoreType !== undefined && owner !== undefined && <ClassScore type={scoreType} player={owner} move={take} />}
+      {heroesWithRule.includes(front) && (
+        <FullRule>
           <p>
-            {t(itsMe ? `rule.army.score.mine.${item.location.id}` : `rule.army.score.${item.location.id}`, {
-              score,
-              player,
-              number: rules
-                .material(MaterialType.Card)
-                .location(LocationType.Army)
-                .locationId(item.location.id)
-                .player(item.location?.player)
-                .filter((item) => !getTypes(Cards[(item.id as CardId).front!] as DwarfDescription).includes(DwarfType.Neutral)).length
-            })}
-          </p>
-        </>
-      )
-    }
-    case LocationType.CommandZone: {
-      const score = new Score(game, item.location.player!).get(item.location.id)
-      const itsMe = item.location?.player === me
-      return (
-        <>
-          <hr />
-          <p>
-            <Trans i18nKey={itsMe ? 'rule.command-zone.score.mine' : 'rule.command-zone.score'} values={{ score, player }}>
+            <Trans i18nKey={`rule.hero.${front}`} values={{ additionalValue: 7 }}>
               <strong />
             </Trans>
           </p>
-        </>
-      )
-    }
-  }
-
-  return null
+        </FullRule>
+      )}
+      {!place && (
+        <FullRule title={t('help.recruit')}>
+          <p>{t('rule.recruitment')}</p>
+        </FullRule>
+      )}
+      <HelpActions>
+        {moves.map((move) => (
+          <ColumnButton key={JSON.stringify(move)} move={move} only={!!take} {...props} />
+        ))}
+      </HelpActions>
+    </>
+  )
 }
+
+/** The heroes whose text on the card does not tell everything */
+const heroesWithRule = [Card.Bonfur, Card.Dagda, Card.Hourya, Card.Thrud, Card.Ylud, Card.Uline, Card.Grid]
 
 const getRoundPerAge = (rule: NidavellirRules) => {
   const playerCount = rule.game.players.length
@@ -360,26 +206,3 @@ const getRemainingRound = (rule: NidavellirRules) => {
 
   return age * getRoundPerAge(rule) - round + 1
 }
-
-export const isSameLocation = (item: Partial<MaterialItem>, other: MaterialItem) => {
-  return item.location?.type === other.location.type && item.location.id === other.location.id && item.location.player === other.location.player
-}
-
-const normal = css`
-  font-weight: normal;
-`
-
-const norse = css`
-  font-family: Norse, Arial, serif;
-`
-
-const title = css`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding-top: 0.1em;
-`
-
-const rightMargin = css`
-  margin-right: 0.1em;
-`

@@ -18,7 +18,10 @@ const actionsCss = css`
   margin-top: 0.8em;
   padding: 0.6em 0;
   background: #242a31;
-  box-shadow: 0 -0.6em 0.6em #242a31;
+  /* Fades the text that scrolls above, and hides it in the margin below */
+  box-shadow:
+    0 -0.6em 0.6em #242a31,
+    0 0.7em 0 #242a31;
 
   > button {
     flex: 1 1 8em;
