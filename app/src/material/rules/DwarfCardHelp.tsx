@@ -10,6 +10,7 @@ import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { MaterialHelpProps, PlayMoveButton, useLegalMoves, usePlayerId, useRules } from '@gamepark/react-game'
 import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { Trans, useTranslation } from 'react-i18next'
+import { ClassCards } from '../../score/ClassCards'
 import { getHeroName, getHeroNickname } from '../../table/heroName'
 import { moveButtonCss } from '../../theme/moveButtonCss'
 import { getCardFamily } from '../useCardTexts'
@@ -66,6 +67,7 @@ const AgeDeckRule = (props: MaterialHelpProps) => {
           <strong />
         </Trans>
       </p>
+      <ClassCards />
     </>
   )
 }
@@ -107,6 +109,7 @@ const DwarfRules = (props: MaterialHelpProps) => {
       <HelpTitle type={type}>{t(`dwarf-card.class.${type}`)}</HelpTitle>
       <p>{t(`help.class.${type}`)}</p>
       {player !== undefined && <ClassScore type={type} player={player} />}
+      <ClassCards type={type} />
       <HelpActions>
         {take && captured ? <GiantButton {...props} /> : take && <ColumnButton move={take} only {...props} />}
         {discard && (

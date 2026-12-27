@@ -10,7 +10,7 @@ import { fitName } from './fitName'
 import { placeCss } from './placeCss'
 import { useTable } from './useTable'
 
-/** The next tavern opens: its sign and its name pass over its cards, before the coins are revealed */
+/** The next tavern opens: its sign and its name pass in the middle of the screen, before the coins are revealed */
 export const TavernAnnouncement: FC = () => {
   const { context } = useTable()
   const open = getOpenTavern(context)
@@ -23,14 +23,15 @@ export const TavernAnnouncement: FC = () => {
 
 const Announcement: FC<{ tavern: Tavern; close: () => void }> = ({ tavern, close }) => {
   const { t } = useTranslation()
-  const { context, places } = useTable()
-  const { area } = places.getTavern(tavern, context)
-  const height = Math.min(16, area.height * 0.7)
+  const { places } = useTable()
+  const { xMin, xMax, yMin, yMax } = places.table
+  const width = Math.min(72, xMax - xMin)
+  const height = places.isPortrait ? 11 : 16
   const name = t('log.tavern', { tavern: t(`tavern.${tavern}`) })
   return (
-    <div css={[placeCss({ x: area.x, y: area.y + (area.height - height) / 2, width: area.width, height }), steelCss, announcementCss]} onAnimationEnd={close}>
+    <div css={[placeCss({ x: (xMin + xMax - width) / 2, y: (yMin + yMax - height) / 2, width, height }), steelCss, announcementCss]} onAnimationEnd={close}>
       <img src={signs[tavern]} alt="" />
-      <span style={{ fontSize: `${fitName(name, area.width - height - 3, 5)}em` }}>{name}</span>
+      <span style={{ fontSize: `${fitName(name, width - height - 4, 5.6)}em` }}>{name}</span>
     </div>
   )
 }

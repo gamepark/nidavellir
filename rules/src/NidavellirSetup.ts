@@ -1,7 +1,7 @@
-import { listingToList, MaterialGameSetup, MaterialMove } from '@gamepark/rules-api'
+import { MaterialGameSetup, MaterialMove } from '@gamepark/rules-api'
 import { shuffle } from 'es-toolkit'
 import { camp1Cards, camp2Cards, Card, CardDeck, heroCards, mythologyCards, thingvellirHeroCards } from './cards/Cards'
-import { age1For5Players, age1ForMinus5Players, age2For5Players, age2ForMinus5Players } from './configuration/CardsMinPlayers'
+import { getAgeCards } from './configuration/CardsMinPlayers'
 import { lessThan4PlayersTreasure, moreThan3PlayersTreasure } from './configuration/CoinPerPlayers'
 import { bronzeCoins, Coin, goldCoins } from './material/Coin'
 import { distinctions } from './material/Distinction'
@@ -95,13 +95,11 @@ export class NidavellirSetup extends MaterialGameSetup<PlayerId, MaterialType, L
   }
 
   getAge1Cards(options: NidavellirOptions): Card[] {
-    const cardQuantities = options.players === 5 ? age1For5Players : age1ForMinus5Players
-    return listingToList(cardQuantities)
+    return getAgeCards(1, options.players)
   }
 
   getAge2Cards(options: NidavellirOptions): Card[] {
-    const cardQuantities = options.players === 5 ? age2For5Players : age2ForMinus5Players
-    return listingToList(cardQuantities)
+    return getAgeCards(2, options.players)
   }
 
   setupHeroes(options: NidavellirOptions) {

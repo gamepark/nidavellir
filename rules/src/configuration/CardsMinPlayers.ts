@@ -1,3 +1,4 @@
+import { listingToList } from '@gamepark/rules-api'
 import { Card } from '../cards/Cards'
 
 export const age1ForMinus5Players = {
@@ -186,4 +187,10 @@ export const age2For5Players = {
   [Card.ExplorerGrade12_2]: 1,
   [Card.RoyalOffering3]: 0,
   [Card.RoyalOffering5]: 3
+}
+
+/** The dwarves and the royal offerings of the deck of an age */
+export const getAgeCards = (age: number, players: number): Card[] => {
+  if (age === 1) return listingToList(players === 5 ? age1For5Players : age1ForMinus5Players)
+  return listingToList(players === 5 ? age2For5Players : age2ForMinus5Players)
 }

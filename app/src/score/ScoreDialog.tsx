@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { armyColumns } from '../locator/TableLayout'
 import { useTable } from '../table/useTable'
 import { colors, displayFont } from '../theme/theme'
+import { ClassCards } from './ClassCards'
 import { getCalculation } from './getCalculation'
 import { ScoreLabel } from './ScoreLabel'
 
@@ -61,6 +62,9 @@ export const ScoreDialog: FC<{ player: PlayerId; close: () => void }> = ({ playe
             </tr>
           </tfoot>
         </table>
+        <div>
+          <ClassCards />
+        </div>
       </div>
     </RulesDialog>
   )
@@ -77,6 +81,11 @@ const contentCss = css`
   > table {
     border-collapse: collapse;
     font-size: 2.8em;
+  }
+
+  > div {
+    margin-top: 1.6em;
+    font-size: 2.4em;
   }
 
   th {
