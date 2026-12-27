@@ -2,7 +2,7 @@ import { css } from '@emotion/react'
 import { usePlayerName } from '@gamepark/react-game'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
-import { getMe, getShownPlayer, isArmyAsked } from '../locator/TableLayout'
+import { getMe, getShownPlayer, isArmyAsked, View } from '../locator/TableLayout'
 import { displayFont, steelCss } from '../theme/theme'
 import { fitName } from './fitName'
 import { placeCss } from './placeCss'
@@ -22,7 +22,12 @@ export const ArmyTitle: FC = () => {
   const title = shown === player ? t('view.army.mine') : t('view.army', { player: name })
   return (
     <div css={[placeCss(rect), steelCss, titleCss, swipeCss]} {...swipe}>
-      <h2 style={{ fontSize: `${fitName(title, 44, 3)}em` }}>{title}</h2>
+      <h2 style={{ fontSize: `${fitName(title, places.isPortrait ? 28 : 44, 3)}em` }}>{title}</h2>
+      {places.isPortrait && (
+        <button css={compareCss} onClick={() => changeView(View.Armies)}>
+          {t('view.armies.short')}
+        </button>
+      )}
       {isArmyAsked(context) && (
         <button aria-label={t('view.close')} onClick={() => changeView(getMe(context))}>
           ×
@@ -52,5 +57,14 @@ const titleCss = css`
     font-size: 3.2em;
     line-height: 1;
     cursor: pointer;
+  }
+`
+
+const compareCss = css`
+  && {
+    width: auto;
+    margin: 0.35em 0.6em 0.35em auto;
+    padding: 0 0.7em;
+    font: bold 2.35em/1 ${displayFont};
   }
 `

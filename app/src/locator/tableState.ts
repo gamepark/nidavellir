@@ -46,6 +46,8 @@ export enum View {
   Expansions,
   /** The tutorial shows the gems in the middle of the table */
   Gems,
+  /** The armies of all the players, class by class */
+  Armies,
   /** From here, a whole army, in place of the taverns: the id of its player is added */
   WholeArmy = 200,
   /** From here, a hero to read: its index is added */
