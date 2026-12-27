@@ -99,7 +99,7 @@ const getPouchPlace = (index: number, context: TableContext): Round => ({
 })
 
 const panels = { x: 152.9, y: 9.3, width: 23.1, height: 7.8, gap: 1.3 }
-const viewButtons = [View.Heroes, View.Treasure, View.Distinctions, View.Expansions]
+const viewButtons = [View.WholeArmy, View.Heroes, View.Treasure, View.Distinctions, View.Expansions]
 
 /** The deck and the discard, in the bottom right corner */
 const piles = { deck: { x: 159, y: 91.6 }, discard: { x: 170, y: 91.6 }, cardWidth: 8.6 }
@@ -214,12 +214,12 @@ export const landscapePlaces: Places = {
 
   gem: { x: 7, y: -2.2, scale: 0.52 },
 
-  getViewButton: (view, { rules }) => ({
-    x: panels.x,
-    y: panels.y + rules.players.length * (panels.height + panels.gap) + 1.3 + viewButtons.indexOf(view) * 6,
-    width: panels.width,
-    height: 5.1
-  }),
+  getViewButton(view, { rules }) {
+    const top = panels.y + rules.players.length * (panels.height + panels.gap) + 1.3
+    // With five players, the buttons come closer to stay above the deck
+    const step = Math.min(6, (piles.deck.y - (piles.cardWidth * cardRatio) / 2 - 0.6 - top) / viewButtons.length)
+    return { x: panels.x, y: top + viewButtons.indexOf(view) * step, width: panels.width, height: step - 0.9 }
+  },
 
   piles,
 
