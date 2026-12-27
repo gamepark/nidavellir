@@ -52,9 +52,13 @@ export const isDealtOutOfSight = (move: MaterialMove, context: ItemContext | Mat
   return type === LocationType.Camp && !getCamp(context)?.area
 }
 
-/** The cards you draw to choose one: their dialog shows them */
-export const isDrawnToChoose = (move: MaterialMove, { rules, player }: ItemContext | MaterialContext) =>
-  isMoveItemType(MaterialType.Card)(move) && move.location.type === LocationType.Hand && move.location.player === player && decks.includes(getOrigin(move.itemIndex, rules)!)
+/** The cards you draw to choose one, and those you give back: their dialog has shown them */
+export const isDrawnToChoose = (move: MaterialMove, { rules, player }: ItemContext | MaterialContext) => {
+  if (!isMoveItemType(MaterialType.Card)(move)) return false
+  const { location } = rules.material(MaterialType.Card).getItem(move.itemIndex)
+  if (move.location.type === LocationType.Hand) return move.location.player === player && decks.includes(location.type)
+  return location.type === LocationType.Hand && location.player === player && decks.includes(move.location.type!)
+}
 
 /** The coins another player bids, or takes back in hand, while you do not look at this player. An exchange is shown to everybody */
 export const isCoinOutOfSight = (move: MaterialMove, context: ItemContext | MaterialContext) => {

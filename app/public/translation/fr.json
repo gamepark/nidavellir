@@ -334,6 +334,8 @@
   "giant.holds": "Il garde cette carte sous lui : <0/>.",
   "giant.waiting": "Il attend encore sa carte.",
   "giant.lost": "La carte est allée dans l’armée : son bonus est perdu.",
+  "class.place": "Placer",
+  "class.follow": "Choisir",
   "class.choose": "Dans quelle classe placer {card} ?",
   "class.choose.olrun": "Quelle classe {card} doit-elle suivre ?",
   "camp.name": "Le Camp",

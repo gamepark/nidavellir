@@ -9,6 +9,7 @@ import { TakeCardButtons } from './table/TakeCardButtons'
 import { FlightShield } from './table/FlightShield'
 import { GemShowcase } from './table/GemShowcase'
 import { LastBidsButton } from './table/LastBidsButton'
+import { PlaceCardButtons } from './table/PlaceCardButtons'
 import { PlayerPanels } from './table/PlayerPanels'
 import { Candlelight } from './table/Candlelight'
 import { PouchLabel } from './table/PouchLabel'
@@ -61,6 +62,7 @@ const Table = () => {
           <ViewButtons />
           <BackToMyArmy />
           <BackToChoice />
+          <PlaceCardButtons />
         </div>
         {process.env.NODE_ENV === 'development' && <DevToolsHub />}
       </GameTable>

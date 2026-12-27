@@ -8,8 +8,8 @@ import { uniqBy } from 'es-toolkit'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cardRatio, getCampCardPosition, getOpenView, getPlaces, getSeats, getTavernCardPosition, isTableCovered, isTavernHidden, Rect, TableContext, View } from '../locator/TableLayout'
-import { displayFont } from '../theme/theme'
 import { placeCss } from './placeCss'
+import { narrowTakeButtonCss, takeButtonCss } from './takeButtonCss'
 import { useChangeView, useTable } from './useTable'
 
 /** Under each card you can take: the button that takes it. The points it would bring are for the player to work out */
@@ -39,7 +39,7 @@ export const TakeCardButtons: FC = () => {
         return (
           <button
             key={move.itemIndex}
-            css={[placeCss(rect), buttonCss, (isNarrow || rect.width < 11) && narrowCss, isReplacing && replaceCss]}
+            css={[placeCss(rect), takeButtonCss, (isNarrow || rect.width < 11) && narrowTakeButtonCss, isReplacing && replaceCss]}
             onClick={() => (hasGiant && !isReplacing ? changeView(View.Giant + move.itemIndex) : play(move))}
           >
             <span>{t(getLabel())}</span>
@@ -65,37 +65,6 @@ const getButton = ({ type, id, x = 0 }: Location, context: TableContext): Rect |
   if (!position || !cardWidth) return
   return { x: position.x - cardWidth / 2, y: position.y + (cardWidth * cardRatio) / 2 + 0.5, width: cardWidth, height: isCamp ? 4.5 : 4.8 }
 }
-
-const buttonCss = css`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  border-radius: 0.5em;
-  background: linear-gradient(#ffd982, #e2a42c);
-  box-shadow: 0 0.3em 0.8em #000a;
-  color: #1d1506;
-  transform: translateZ(1em);
-  cursor: pointer;
-
-  &:hover,
-  &:focus-visible {
-    background: linear-gradient(#ffe6a8, #f0b532);
-    color: #1d1506;
-  }
-
-  > span {
-    font: bold 2.7em/1 ${displayFont};
-    white-space: nowrap;
-  }
-`
-
-const narrowCss = css`
-  > span {
-    font-size: 2.2em;
-  }
-`
 
 /** Not the usual choice: it uses the power of Frigg */
 const replaceCss = css`
