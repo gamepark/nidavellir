@@ -565,10 +565,20 @@ const tavernNameCss = css`
   color: #ffe3a0;
 `
 
+/** Always on one line: the cards get narrower when there is no room for the five of them */
 const rowCss = css`
   display: flex;
-  flex-wrap: wrap;
   gap: 0.35em;
+
+  > button {
+    flex: 0 1 2.03em;
+    min-width: 0;
+
+    > img {
+      width: 100%;
+      height: auto;
+    }
+  }
 `
 
 const bidsCss = css`

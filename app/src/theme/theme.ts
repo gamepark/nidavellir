@@ -54,9 +54,9 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
         0 0 2em #000c,
         inset -0.12em 0 #a58a5c;
 
-      /* As wide as on a phone for the size of its text: the lines need no more */
+      /* The five cards of a tavern and its bids on the same line: nothing needs more */
       @media (orientation: landscape) {
-        width: max(16.6em, 332px);
+        width: max(18.2em, 364px);
       }
     `,
     tab: css`
