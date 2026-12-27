@@ -1,14 +1,18 @@
 import { css } from '@emotion/react'
+import { dwarfTypes } from '@gamepark/nidavellir/cards/DwarfDescription'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
+import Army from '@gamepark/nidavellir/rules/helpers/Army'
 import { Avatar, PlayerTimer, usePlayerName } from '@gamepark/react-game'
 import { FC } from 'react'
+import { useTranslation } from 'react-i18next'
 import { getMe, getOpenView, getShownPlayer, isArmyAsked, isWholeArmy, View } from '../locator/TableLayout'
+import { armyClasses } from '../score/armyClasses'
 import { colors, displayFont, steelCss } from '../theme/theme'
 import { fitName } from './fitName'
 import { placeCss } from './placeCss'
 import { useChangeView, useTable } from './useTable'
 
-/** Each player: their avatar, their gem, their name, their points and their time. A click shows their army, whole if you were already looking at a whole one */
+/** Each player: their avatar, their gem, their name, their points, their time and their ranks in each class. A click shows their army, whole if you were already looking at a whole one */
 export const PlayerPanels: FC = () => {
   const { rules } = useTable()
   return (
@@ -41,9 +45,62 @@ const Panel: FC<{ player: PlayerId }> = ({ player }) => {
       </span>
       <b>{rules.getScore(player)}</b>
       <PlayerTimer playerId={player} css={timerCss} />
+      <Ranks player={player} />
     </button>
   )
 }
+
+/** To compare the armies at a glance: in gold, the most ranks of the class */
+const Ranks: FC<{ player: PlayerId }> = ({ player }) => {
+  const { t } = useTranslation()
+  const { rules, places } = useTable()
+  return (
+    <div css={[ranksCss, places.isPortrait && portraitRanksCss]}>
+      {dwarfTypes.map((type) => {
+        const [count, ...others] = [player, ...rules.players.filter((other) => other !== player)].map((other) => new Army(rules.game, other).countGradesOfType(type))
+        return (
+          <i key={type} css={count > 0 && others.every((other) => other <= count) && mostCss} style={{ backgroundColor: armyClasses[type].color }} title={t(`dwarf-card.class.${type}`)}>
+            {count}
+          </i>
+        )
+      })}
+    </div>
+  )
+}
+
+const ranksCss = css`
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.2em;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+
+  > i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-style: normal;
+    font-size: 1.9em;
+    color: white;
+  }
+`
+
+const portraitRanksCss = css`
+  height: 1.9em;
+
+  > i {
+    font-size: 1.65em;
+  }
+`
+
+const mostCss = css`
+  && {
+    color: #ffe08a;
+    box-shadow: inset 0 0 0 0.1em #ffd15c;
+  }
+`
 
 const panelCss = css`
   display: grid;
@@ -52,7 +109,7 @@ const panelCss = css`
   align-items: center;
   justify-items: start;
   border: 0;
-  padding: 0.8em 1em 0.6em 0.9em;
+  padding: 0.6em 1em 2.6em 0.9em;
   line-height: 1;
   white-space: nowrap;
   font-family: ${displayFont};
@@ -88,7 +145,7 @@ const timerCss = css`
 const portraitPanelCss = css`
   grid-template: 2.4em 1fr auto / 4.2em 1fr;
   column-gap: 0.4em;
-  padding: 0.3em 0.5em;
+  padding: 0.3em 0.5em 2.1em;
 
   > b {
     grid-area: 2 / 2;

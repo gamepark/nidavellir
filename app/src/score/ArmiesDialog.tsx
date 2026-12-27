@@ -9,7 +9,6 @@ import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import Army from '@gamepark/nidavellir/rules/helpers/Army'
 import { Score } from '@gamepark/nidavellir/rules/helpers/Score'
 import { usePlayerName } from '@gamepark/react-game'
-import { orderBy } from 'es-toolkit'
 import { FC, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CardFace } from '../dialog/CardFace'
@@ -33,7 +32,7 @@ export const ArmiesDialog: FC = () => {
   const { t } = useTranslation()
   const { rules, context } = useTable()
   const { isPortrait, width } = useDialogSize()
-  const players = orderBy(rules.players, [(player: PlayerId) => getSeat(player, context)], ['asc'])
+  const players: PlayerId[] = [...rules.players].sort((a, b) => getSeat(a, context) - getSeat(b, context))
   const perLine = isPortrait ? 1 : players.length === 4 ? 2 : Math.min(3, players.length)
   const armyWidth = Math.min(isPortrait ? 100 : 66, (width - (perLine - 1) * armyGap) / perLine)
   const cardWidth = (armyWidth - 5 * columnGap) / 6
