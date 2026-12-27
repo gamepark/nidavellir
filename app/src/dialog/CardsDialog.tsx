@@ -16,6 +16,7 @@ import { useChoose } from './ChoiceButton'
 import { actionsCss, cardsCss, goldButtonCss } from './dialogCss'
 import { GameDialog } from './GameDialog'
 import { MoveButtons } from './MoveButtons'
+import { getOnlyMove } from './onlyMove'
 import { hasCard } from './sources'
 import { fitCards, useDialogSize } from './useDialogSize'
 
@@ -55,7 +56,7 @@ export const CardsDialog: FC = () => {
     >
       <div css={[cardsCss(2), rowCss]} style={{ maxWidth: `${size.perLine * (size.width + 2)}em` }}>
         {cards.entries.map(([index, item]) => (
-          <CardFace key={index} card={(item.id as CardId).front!} width={size.width} isPlayable isSelected={selected.includes(index)} onClick={() => select(index)} />
+          <CardFace key={index} card={(item.id as CardId).front!} width={size.width} isPlayable isSelected={selected.includes(index)} move={kept === 1 ? getOnlyMove(moves, index) : undefined} onClick={() => select(index)} />
         ))}
       </div>
       <CardSummary card={last === undefined ? undefined : cards.getItem<CardId>(last).id.front}>{t('cards.touch')}</CardSummary>

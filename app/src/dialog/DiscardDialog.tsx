@@ -19,6 +19,7 @@ import { CardSummary } from './CardSummary'
 import { actionsCss, goldButtonCss, textCss } from './dialogCss'
 import { GameDialog } from './GameDialog'
 import { MoveButtons } from './MoveButtons'
+import { getOnlyMove } from './onlyMove'
 import { getDiscardSource } from './sources'
 import { useDialogSize } from './useDialogSize'
 
@@ -64,6 +65,7 @@ export const DiscardDialog: FC = () => {
                   width={cardWidth}
                   isPlayable={isPlayable}
                   isSelected={isPlayable && selected === index}
+                  move={getOnlyMove(moves, index)}
                   onClick={isPlayable ? () => setSelected(index) : undefined}
                   css={position > 0 && css`&& { margin-top: ${step - cardWidth * cardRatio}em; }`}
                 />
