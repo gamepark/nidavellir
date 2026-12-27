@@ -366,17 +366,22 @@ const titleCss = css`
 const powerCss = css`
   display: flex;
   align-items: center;
-  gap: 0.5em;
+  gap: 0.4em;
 
   > div {
     display: grid;
-    gap: 0.25em;
-    margin-left: 0.2em;
+    gap: 0.2em;
+    margin: 0 0.1em;
     line-height: 1.1;
   }
 
   > button {
     flex: none;
+
+    /* A little smaller, for all of them to fit in the width of a phone */
+    > img {
+      height: 2.7em;
+    }
   }
 `
 
