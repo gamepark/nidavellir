@@ -1,7 +1,7 @@
 import { Card } from '@gamepark/nidavellir/cards/Cards'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
-import { DrawCard, Memory } from '@gamepark/nidavellir/rules/Memory'
+import { CoinTransformations, DrawCard, Memory } from '@gamepark/nidavellir/rules/Memory'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { FC, useEffect } from 'react'
 import { getMe, getNeededView, getOpenView, hasJustChosen, isWholeArmy, TableContext, View } from '../locator/TableLayout'
@@ -54,7 +54,10 @@ export const Stage: FC = () => {
   // While a coin is exchanged, the player has one less
   const coins = rules.material(MaterialType.Coin).player(me).location((location) => location.type !== LocationType.Treasure).length
   // Járnglófi takes the exchange coin
-  const isTrading = coins < (hasCard(Card.Jarnglofi, context) ? coinsPerPlayer - 1 : coinsPerPlayer) && [RuleId.TransformCoin, RuleId.TradeCoin, RuleId.Grid, RuleId.Vidofnir, RuleId.Khrad, RuleId.Hrungnir].includes(rules.game.rule?.id as RuleId)
+  const transformations = rules.remind<CoinTransformations | undefined>(Memory.CoinTransformations)
+  // The bonus is given, and its coin has not come yet
+  const isTransforming = !!transformations && transformations.given.length > transformations.coins.length
+  const isTrading = isTransforming || (coins < (hasCard(Card.Jarnglofi, context) ? coinsPerPlayer - 1 : coinsPerPlayer) && [RuleId.TransformCoin, RuleId.TradeCoin, RuleId.Grid, RuleId.Vidofnir, RuleId.Khrad, RuleId.Hrungnir].includes(rules.game.rule?.id as RuleId))
   // Once your choice is on the table, the next one can open by itself
   const progress = JSON.stringify([
     heroes,

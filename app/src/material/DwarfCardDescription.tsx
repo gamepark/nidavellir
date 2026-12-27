@@ -7,7 +7,7 @@ import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { CardDescription, ItemContext } from '@gamepark/react-game'
 import { isCustomMoveType, isMoveItemType, MaterialItem, MaterialMove, MaterialMoveBuilder } from '@gamepark/rules-api'
 import { sharpCss } from '../animation/sharpCss'
-import { getOpenTavern, getPlaces, getSwappedCard, View } from '../locator/TableLayout'
+import { getOpenTavern, getPlaces, getSwappedCard, isCampOpen, View } from '../locator/TableLayout'
 import { goldCss } from '../theme/goldCss'
 import { expansionBacks, expansionImages } from './expansionImages'
 import { getCaptured } from './captured'
@@ -215,7 +215,8 @@ export class DwarfCardDescription extends CardDescription {
   }
 
   getItemExtraCss(item: MaterialItem, context: ItemContext) {
-    // The taverns that are not being played step back
+    // The camp steps back once it is closed, like the taverns that are not being played
+    if (item.location.type === LocationType.Camp) return getOpenTavern(context) !== undefined && !isCampOpen(context) && dimCss
     if (item.location.type !== LocationType.Tavern) return undefined
     if (item.selected) return selectedCss
     return getPlaces().getTavern(item.location.id, context).isBehind ? dimCss : getOpenTavern(context) === item.location.id && sharpCss

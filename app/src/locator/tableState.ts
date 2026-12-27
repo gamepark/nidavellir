@@ -256,8 +256,11 @@ const multipleTransformations: RuleId[] = [RuleId.Vidofnir, RuleId.Khrad, RuleId
 export const countCoinChoices = (context: TableContext) => {
   if (!isChoosingCoin(context)) return 0
   const coins = context.rules.material(MaterialType.Coin).player(context.player)
-  // The other transformations are played at once when they leave no choice
-  if (multipleTransformations.includes(context.rules.game.rule!.id)) return context.rules.getLegalMoves(context.player!).length
+  // The last transformation leaves no choice: it is played at once
+  if (multipleTransformations.includes(context.rules.game.rule!.id)) {
+    const count = context.rules.getLegalMoves(context.player!).length
+    return count > 1 ? count : 0
+  }
   if (context.rules.game.rule?.id !== RuleId.TradeCoin) return coins.filter((coin) => !isExchangeCoin(coin)).length
   // Only Uline chooses, among the coins in her hand
   const count = coins.location(LocationType.Hand).length

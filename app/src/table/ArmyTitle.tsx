@@ -6,6 +6,7 @@ import { getMe, getShownPlayer, isArmyAsked } from '../locator/TableLayout'
 import { displayFont, steelCss } from '../theme/theme'
 import { fitName } from './fitName'
 import { placeCss } from './placeCss'
+import { swipeCss, useArmySwipe } from './useArmySwipe'
 import { useChangeView, useTable } from './useTable'
 
 /** An army takes the place of the taverns, always on a vertical screen, or to see it whole: whose it is, and the way back */
@@ -13,13 +14,14 @@ export const ArmyTitle: FC = () => {
   const { t } = useTranslation()
   const { player, context, places } = useTable()
   const changeView = useChangeView()
+  const swipe = useArmySwipe()
   const shown = getShownPlayer(context)
   const name = usePlayerName(shown)
   const rect = places.getArmyTitle(context)
   if (!rect) return null
   const title = shown === player ? t('view.army.mine') : t('view.army', { player: name })
   return (
-    <div css={[placeCss(rect), steelCss, titleCss]}>
+    <div css={[placeCss(rect), steelCss, titleCss, swipeCss]} {...swipe}>
       <h2 style={{ fontSize: `${fitName(title, 44, 3)}em` }}>{title}</h2>
       {isArmyAsked(context) && (
         <button aria-label={t('view.close')} onClick={() => changeView(getMe(context))}>

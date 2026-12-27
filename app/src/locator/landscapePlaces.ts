@@ -8,7 +8,6 @@ import {
   hasCamp,
   hasExpansion,
   isBiddingFromArmy,
-  isCampOpen,
   isOnlyPouch,
   isPlacingBids,
   isWholeArmy,
@@ -38,12 +37,11 @@ const bidsWithCamp = {
 const getClosed = (context: TableContext) => (hasCamp(context) ? bidsWithCamp : bids)[getSeats(context) as keyof typeof bids]
 const getBids = (context: TableContext) => (isPlacingBids(context) && !isWholeArmy(context) ? getClosed(context) : undefined)
 
-/** The camp, at the left of the taverns */
-const camp = { bids: 32.8, open: 32.4, folded: 14.6, card: 9.9, openCard: 9.4 }
+/** The camp, at the left of the taverns. It stays there once it is closed: nothing moves until the next tavern */
+const camp = { bids: 32.8, open: 32.4, card: 9.9, openCard: 9.4 }
 const getCampWidth = (context: TableContext) => {
   if (!hasCamp(context)) return 0
-  if (getOpenTavern(context) === undefined) return camp.bids
-  return isCampOpen(context) ? camp.open : camp.folded
+  return getOpenTavern(context) === undefined ? camp.bids : camp.open
 }
 /** Where the taverns begin */
 const getMainX = (context: TableContext) => margin + (hasCamp(context) ? getCampWidth(context) + tavernGap : 0)
@@ -152,10 +150,6 @@ export const landscapePlaces: Places = {
   getCamp(context) {
     if (!hasCamp(context) || isWholeArmy(context)) return
     const width = getCampWidth(context)
-    if (getOpenTavern(context) !== undefined && !isCampOpen(context)) {
-      const sign = { x: margin, y: 9.8, width, height: width * campSignRatio }
-      return { sign, cardWidth: 4, cards: { x: margin + width / 2, y: sign.y + sign.height / 2, perLine: 5, gap: { x: 0, y: 0 } } }
-    }
     const isOpen = getOpenTavern(context) !== undefined
     const card = isOpen ? camp.openCard : camp.card
     const signWidth = isOpen ? 14 : 17

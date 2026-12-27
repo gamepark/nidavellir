@@ -13,6 +13,7 @@ import { armyClasses } from '../score/armyClasses'
 import { ScoreDialog } from '../score/ScoreDialog'
 import { displayFont, steelCss } from '../theme/theme'
 import { placeCss } from './placeCss'
+import { swipeCss, useArmySwipe } from './useArmySwipe'
 import { useChangeView, useTable } from './useTable'
 
 /**
@@ -23,6 +24,7 @@ export const ArmyColumns: FC = () => {
   const { t } = useTranslation()
   const { rules, context, places } = useTable()
   const changeView = useChangeView()
+  const swipe = useArmySwipe()
   const [isScoreOpen, setScoreOpen] = useState(false)
   const [isCommandOpen, setCommandOpen] = useState(false)
   const { isFolded } = places.getArmy(context)
@@ -52,7 +54,8 @@ export const ArmyColumns: FC = () => {
           ]}
         >
           <button
-            css={[headerCss, places.isPortrait && portraitHeaderCss]}
+            css={[headerCss, places.isPortrait && [portraitHeaderCss, swipeCss]]}
+            {...swipe}
             aria-label={t(`dwarf-card.class.${type}`)}
             onClick={() => (isFolded ? changeView(View.MyArmy) : type === DwarfType.Neutral && hasExpansion(context) ? setCommandOpen(true) : setScoreOpen(true))}
           >

@@ -3,12 +3,20 @@ import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { and, isRule, MaterialGameAnimations, MaterialTutorial } from '@gamepark/react-game'
 import { AnimationStep } from '@gamepark/react-client'
-import { isEndPlayerTurn, isMoveItem, isMoveItemType, isSetTutorialStep, isShuffle, isStartPlayerTurn, isStartRule } from '@gamepark/rules-api'
+import { isEndPlayerTurn, isMoveItem, isMoveItemType, isSetTutorialStep, isShuffle, isStartPlayerTurn, isStartRule, isStartSimultaneousRule, MaterialMove } from '@gamepark/rules-api'
 import { getLanding, isChosenCard, isCoinOutOfSight, isDealtOutOfSight, isGivenCoin, isGreatGain, showcaseLocator, startLocator } from './showcase'
 import { sharpCss } from './sharpCss'
 
-/** In seconds, before and after the table goes to the next tavern: time to see what the last player took, then to look at the new coins before they turn over */
-const nextTavern = { before: 0.6, after: 0.8 }
+/** In seconds. The card somebody took is in their army: time to see it there before anything else moves, a tavern, a dialog or the next card */
+const afterChoice = 0.7
+/** The rules that end with a card in an army */
+const cardRules: (RuleId | undefined)[] = [RuleId.ElvalandTurn, RuleId.RecruitHero, RuleId.DrawCard, RuleId.Thrud, RuleId.Ylud, RuleId.PlaceSpecialCard, RuleId.Olrun, RuleId.PickCamp, RuleId.PickDiscard, RuleId.Skymir, RuleId.Odin]
+/** Then the ring is on the next player, before their card leaves: the computer plays at once */
+const beforeChoice = 0.4
+/** The table is on the next tavern: time to look at the coins before they turn over */
+const nextTavern = 0.8
+
+const isRuleChange = (move: MaterialMove): move is MaterialMove & { id: RuleId } => isStartRule(move) || isStartPlayerTurn(move) || isStartSimultaneousRule(move)
 
 /** In seconds, to see what has just been played before the tutorial shows something else, or covers it with a text */
 const tutorialPause = 0.9
@@ -24,9 +32,10 @@ const isTutorialPause = (nextStep: number, { game, tutorial }: Parameters<Materi
 class NidavellirAnimations extends MaterialGameAnimations {
   getDuration(...[move, context]: Parameters<MaterialGameAnimations['getDuration']>) {
     if (isSetTutorialStep(move)) return context.step === AnimationStep.BEFORE_MOVE && isTutorialPause(move.step, context) ? tutorialPause : 0
-    if (isStartRule(move) && move.id === RuleId.BidRevelation) {
-      if (context.step === AnimationStep.BEFORE_MOVE) return nextTavern.before
-      return context.step === AnimationStep.AFTER_MOVE ? nextTavern.after : 0
+    if (isRuleChange(move)) {
+      if (context.step === AnimationStep.BEFORE_MOVE && cardRules.includes(context.game.rule?.id)) return afterChoice
+      if (context.step === AnimationStep.AFTER_MOVE && move.id === RuleId.BidRevelation) return nextTavern
+      if (context.step === AnimationStep.AFTER_MOVE && move.id === RuleId.ElvalandTurn) return beforeChoice
     }
     return super.getDuration(move, context)
   }
