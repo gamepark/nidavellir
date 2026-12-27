@@ -104,12 +104,12 @@ const mostCss = css`
 
 const panelCss = css`
   display: grid;
-  grid-template: 1fr 1.25fr / 6em 1fr auto;
+  grid-template: 2.4em 1fr / 5.8em 1fr auto;
   column-gap: 1.6em;
   align-items: center;
   justify-items: start;
   border: 0;
-  padding: 0.6em 1em 2.6em 0.9em;
+  padding: 0.45em 1em 2.5em 0.8em;
   line-height: 1;
   white-space: nowrap;
   font-family: ${displayFont};
@@ -118,7 +118,7 @@ const panelCss = css`
 
   > b {
     grid-area: 2 / 2;
-    font-size: 4em;
+    font-size: 3.5em;
   }
 `
 
@@ -129,8 +129,8 @@ const nameCss = css`
 const avatarCss = css`
   grid-area: 1 / 1 / 3 / 2;
   position: relative;
-  width: 6em;
-  height: 6em;
+  width: 5.6em;
+  height: 5.6em;
   border-radius: 50%;
 `
 

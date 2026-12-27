@@ -8,10 +8,11 @@ import { Score } from '@gamepark/nidavellir/rules/helpers/Score'
 import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CommandDialog } from '../dialog/CommandDialog'
-import { armyColumns, getColumnRect, getGradesHeight, getPennantHeight, getShownPlayer, getWholeArmyButton, hasExpansion, isCommandZoneWide, pennantPoint, View } from '../locator/TableLayout'
-import { armyClasses } from '../score/armyClasses'
+import { armyColumns, getColumnRect, getGradesHeight, getPennantHeight, getShownPlayer, getWholeArmyButton, hasExpansion, isCommandZoneWide, View } from '../locator/TableLayout'
 import { ColumnDialog } from '../score/ColumnDialog'
 import { displayFont, steelCss } from '../theme/theme'
+import { columnCss, columnHeaderCss, narrowHeaderCss } from './columnCss'
+import { ColumnHeader } from './ColumnHeader'
 import { placeCss } from './placeCss'
 import { swipeCss, useArmySwipe } from './useArmySwipe'
 import { useChangeView, useTable } from './useTable'
@@ -50,18 +51,23 @@ export const ArmyColumns: FC = () => {
           key={type}
           css={[
             placeCss({ ...getColumnRect(type, context), height: getPennantHeight(type, type === DwarfType.Neutral ? neutrals : army.countGradesOfType(type, true), context) }),
-            type === DwarfType.Neutral ? [steelCss, neutralCss] : [columnCss(armyClasses[type].color), isFolded && foldedCss]
+            columnCss(type),
+            type !== DwarfType.Neutral && isFolded && foldedCss,
+            passThroughCss
           ]}
         >
           <button
-            css={[headerCss, places.isPortrait && [portraitHeaderCss, swipeCss]]}
+            css={[columnHeaderCss, buttonCss, places.isPortrait && [narrowHeaderCss, swipeCss]]}
             {...swipe}
             aria-label={t(`dwarf-card.class.${type}`)}
             onClick={() => (isFolded ? changeView(View.MyArmy) : type === DwarfType.Neutral && hasExpansion(context) ? setCommandOpen(true) : setOpenColumn(type))}
           >
-            <img src={armyClasses[type].icon} alt="" css={type !== DwarfType.Neutral && whiteCss} />
-            {type !== DwarfType.Neutral && <small css={army.countGradesOfType(type) > 9 && places.isPortrait && longCountCss}>×{army.countGradesOfType(type)}</small>}
-            <b>{type === DwarfType.Neutral ? score.get(type) + score.artefacts + score.mythology : score.get(type)}</b>
+            <ColumnHeader
+              type={type}
+              ranks={army.countGradesOfType(type)}
+              points={type === DwarfType.Neutral ? score.get(type) + score.artefacts + score.mythology : score.get(type)}
+              isNarrow={places.isPortrait}
+            />
           </button>
         </div>
       ))}
@@ -80,79 +86,19 @@ export const ArmyColumns: FC = () => {
   )
 }
 
-/** Opaque under the header, then the map shows through */
-const getCloth = (top: string, bottom: string) =>
-  `linear-gradient(${top} 4em, color-mix(in srgb, ${top} 60%, transparent) 4em, color-mix(in srgb, ${bottom} 60%, transparent))`
-
-const columnCss = (color: string) => css`
+/** The cards lie on it */
+const passThroughCss = css`
   pointer-events: none;
-  background: ${getCloth(color, `color-mix(in srgb, ${color}, #000 38%)`)};
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - ${pennantPoint}em), 50% 100%, 0 calc(100% - ${pennantPoint}em));
-  transition: height 0.2s;
 `
 
-/** Not a pennant: the heroes without a class and the distinctions do not belong to the lines */
-const neutralCss = css`
-  pointer-events: none;
-  background: ${getCloth('#2d343b', '#171b20')};
-  border-radius: 0.6em;
-  box-shadow:
-    0 0.4em 1em #000a,
-    inset 0 0 0 0.2em #a58a5c;
-  transition: height 0.2s;
+const buttonCss = css`
+  pointer-events: auto;
+  cursor: pointer;
 `
 
 /** Shorter, without the room for the cards */
 const foldedCss = css`
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.4em), 50% 100%, 0 calc(100% - 1.4em));
-`
-
-const headerCss = css`
-  pointer-events: auto;
-  cursor: pointer;
-  width: 100%;
-  height: 4em;
-  border: 0;
-  background: none;
-  display: flex;
-  align-items: center;
-  padding: 0 1em;
-  color: white;
-  border-bottom: 0.2em solid #fff6;
-  text-shadow: 0 0.1em 0.3em #000a;
-  font-family: ${displayFont};
-  font-weight: bold;
-
-  > img {
-    height: 3em;
-  }
-
-  > small {
-    font-size: 2.3em;
-    margin-left: 0.3em;
-  }
-
-  > b {
-    font-size: 3em;
-    margin-left: auto;
-  }
-`
-
-const portraitHeaderCss = css`
-  padding: 0 0.5em;
-
-  > img {
-    height: 2.3em;
-  }
-
-  > small {
-    font-size: 1.9em;
-    margin-left: 0.15em;
-  }
-
-  > b {
-    font-size: 2.5em;
-  }
 `
 
 /** Above it, the lines of five grades that are complete */
@@ -173,16 +119,4 @@ const wholeCss = css`
   > span {
     font: bold 2.2em/1 ${displayFont};
   }
-`
-
-/** Two digits, next to a score that may have three */
-const longCountCss = css`
-  && {
-    font-size: 1.5em;
-    margin-left: 0;
-  }
-`
-
-const whiteCss = css`
-  filter: brightness(0) invert(1);
 `
