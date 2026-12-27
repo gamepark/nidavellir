@@ -56,7 +56,7 @@ export const CardsPanel: FC = () => {
   const hint = source !== undefined ? <Trans i18nKey={`cards.source.${source}`} components={[<CardLink key={0} card={source} />]} /> : t('cards.source.pioneer')
   const action =
     kept === 1 && selected.length === 1 ? (
-      <MoveButtons moves={selectedMoves} label={t(isCamp ? 'card.take' : 'cards.confirm', { count: 1 })} />
+      <MoveButtons moves={selectedMoves} label={t(isCamp ? 'card.take' : rule === RuleId.Frigg ? 'frigg.play' : 'cards.confirm', { count: 1 })} />
     ) : (
       <div css={actionsCss}>
         <button css={goldButtonCss} disabled={selected.length < kept} onClick={() => choose(...selected.map((index) => selectedMoves.find((move) => move.itemIndex === index)!))}>
@@ -66,7 +66,7 @@ export const CardsPanel: FC = () => {
     )
   return (
     <PanelDialog rect={rect} close={close} css={isPortrait ? portraitCss : landscapeCss}>
-      <h2 css={titleCss}>{isCamp ? t('cards.camp') : t('cards.keep', { kept, count: cards.length })}</h2>
+      <h2 css={titleCss}>{isCamp ? t('cards.camp') : t(rule === RuleId.Frigg ? 'frigg.choose' : 'cards.keep', { kept, count: cards.length })}</h2>
       <div css={rowCss} style={{ maxWidth: `${size.perLine * (size.width + gap) - gap}em` }}>
         {cards.entries.map(([index, item]) => (
           <CardFace
