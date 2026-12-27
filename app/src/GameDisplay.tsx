@@ -15,6 +15,7 @@ import { isTableCovered } from './locator/TableLayout'
 import { LiveLog } from './log/LiveLog'
 import { NoveltiesDialog } from './dialog/NoveltiesDialog'
 import { Stage } from './dialog/Stage'
+import { TavernAnnouncement } from './table/TavernAnnouncement'
 import { Taverns } from './table/Taverns'
 import { useNoNativeZoom } from './table/useNoNativeZoom'
 import { useTable } from './table/useTable'
@@ -43,6 +44,7 @@ const Table = () => {
       <GameTable {...places.table} collisionAlgorithm={pointerWithin} margin={margin} zoom maxZoom={maxZoom} tableFontSize={tableFontSize}>
         <Candlelight />
         <Taverns />
+        <TavernAnnouncement />
         <GemShowcase />
         <Stage />
         <NoveltiesDialog />
