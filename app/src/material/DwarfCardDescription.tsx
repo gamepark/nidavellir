@@ -95,7 +95,7 @@ export class DwarfCardDescription extends CardDescription {
   /** A giant leaves some room for the card under him */
   getHelpDisplayExtraCss(item: MaterialItem, context: ItemContext) {
     // The usual css turns over a card that is face down
-    return [super.getHelpDisplayExtraCss(item, context), !getPlaces().isPortrait && aboveNavigationCss, getCaptured(context.index, context.rules) && (getPlaces().isPortrait ? smallerCss : besideCss)]
+    return [super.getHelpDisplayExtraCss(item, context), getCaptured(context.index, context.rules) && (getPlaces().isPortrait ? smallerCss : besideCss)]
   }
 
   backImages = {
@@ -223,14 +223,6 @@ export class DwarfCardDescription extends CardDescription {
     return getPlaces().getTavern(item.location.id, context).isBehind ? dimCss : getOpenTavern(context) === item.location.id && sharpCss
   }
 }
-
-/**
- * The help takes 90% of the height of the screen at most, with its margins and the bar to go to the other pages. By default, the picture
- * is 75% high whatever is left. On a phone held sideways, the bar has the height of a finger
- */
-export const aboveNavigationCss = css`
-  font-size: min(8.5vh, calc((80vh - 50px) / 8));
-`
 
 const besideCss = css`
   font-size: 6.2em;
