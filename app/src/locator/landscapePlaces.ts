@@ -3,6 +3,7 @@ import { campSignRatio, cardRatio, getSignOnly, Places, Round, signRatio } from 
 import {
   getFullPouchCells,
   getOpenTavern,
+  getRoomAboveArmy,
   getSeat,
   getSeats,
   getShownPlayer,
@@ -12,6 +13,7 @@ import {
   isOnlyPouch,
   isPlacingBids,
   isWholeArmy,
+  plate,
   TableContext,
   View
 } from './tableState'
@@ -51,7 +53,7 @@ const getUsualArmyTop = ({ rules }: TableContext) => (rules.players.length === 5
 /** Above the whole army, when you bid from there */
 const armySign = { y: 15.6, width: 12.4, gap: 14 }
 const getArmyTop = (context: TableContext) =>
-  (isWholeArmy(context) ? (isBiddingFromArmy(context) ? armySign.y + armySign.width * signRatio + 1.6 : 15.6) : (getBids(context)?.army ?? getUsualArmyTop(context)))
+  (isWholeArmy(context) ? (isBiddingFromArmy(context) ? armySign.y + armySign.width * signRatio + 1.6 : 15.6) + getRoomAboveArmy(context, plate.landscape) : (getBids(context)?.army ?? getUsualArmyTop(context)))
 
 const armyX = 21.1
 const columnGap = 0.7
@@ -263,6 +265,6 @@ export const landscapePlaces: Places = {
       return { x: trayCenter - width / 2, y: tray.y - 0.4, width, height: army - tray.y - 0.4 }
     },
 
-    getOverTaverns: (context) => ({ x: margin, y: 8.4, width: mainWidth, height: getArmyTop(context) - 9.6 })
+    getOverTaverns: (context) => ({ x: margin, y: 8.4, width: mainWidth, height: getArmyTop(context) - getRoomAboveArmy(context, plate.landscape) - 9.6 })
   }
 }

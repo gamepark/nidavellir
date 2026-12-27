@@ -8,6 +8,7 @@ import { BackToMyArmy } from './table/BackToMyArmy'
 import { TakeCardButtons } from './table/TakeCardButtons'
 import { FlightShield } from './table/FlightShield'
 import { GemShowcase } from './table/GemShowcase'
+import { GiantTokens } from './table/GiantTokens'
 import { LastBidsButton } from './table/LastBidsButton'
 import { PlaceCardButtons } from './table/PlaceCardButtons'
 import { PlayerPanels } from './table/PlayerPanels'
@@ -62,6 +63,7 @@ const Table = () => {
           <ViewButtons />
           <BackToMyArmy />
           <BackToChoice />
+          <GiantTokens />
           <PlaceCardButtons />
         </div>
         {process.env.NODE_ENV === 'development' && <DevToolsHub />}

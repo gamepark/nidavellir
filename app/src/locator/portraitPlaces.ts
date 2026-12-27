@@ -11,7 +11,9 @@ import {
   getQueue,
   hasCamp,
   hasExpansion,
+  getRoomAboveArmy,
   isArmyAsked,
+  plate,
   isBiddingFromArmy,
   isCampOpen,
   isOverTavernsAsked,
@@ -237,17 +239,18 @@ export const getPortraitPlaces = (height: number): Places => {
 
   const getArmy = (context: TableContext): ArmyLayout => {
     const mode = getMode(context)
+    const room = getRoomAboveArmy(context, plate.portrait)
     const army: ArmyLayout = { x: edge, y: foldedTop, bottom: yMax, columnWidth, columnGap, neutralGap, header, cardWidth: columnWidth - 1.1 }
     if (isOverTavernsAsked(context)) return { ...army, y: mainTop + (isTall ? 50 : 40) }
     switch (mode) {
       case Mode.Bids:
         return { ...army, isFolded: true }
       case Mode.Choice:
-        return { ...army, y: getChoiceBottom(context) + (isLateBidding(context) ? lateCoin + 1.6 : 0) }
+        return { ...army, y: room + getChoiceBottom(context) + (isLateBidding(context) ? lateCoin + 1.6 : 0) }
       case Mode.Coins:
-        return { ...army, y: coinsRow + 8.4 }
+        return { ...army, y: room + coinsRow + 8.4 }
       case Mode.Army:
-        return { ...army, y: isBiddingFromArmy(context) ? armySignsY + armySign * signRatio + 1.4 : armyCoinsY + 5.4 }
+        return { ...army, y: room + (isBiddingFromArmy(context) ? armySignsY + armySign * signRatio + 1.4 : armyCoinsY + 5.4) }
     }
   }
 
@@ -358,7 +361,7 @@ export const getPortraitPlaces = (height: number): Places => {
 
       getUnderTaverns: () => ({ x: edge, y: handTop - 0.4, width, height: foldedTop - handTop - 0.2 }),
 
-      getOverTaverns: (context) => ({ x: edge, y: mainTop, width, height: Math.min(47, getArmy(context).y - mainTop - 1) })
+      getOverTaverns: (context) => ({ x: edge, y: mainTop, width, height: Math.min(47, getArmy(context).y - getRoomAboveArmy(context, plate.portrait) - mainTop - 1) })
     }
   }
 }
