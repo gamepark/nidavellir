@@ -271,6 +271,8 @@
   "help.score": "Points",
   "help.rule": "Règle complète",
   "help.recruit": "Quand recruter un héros ?",
+  "help.cards": "Cartes à {players} joueurs",
+  "help.age": "Âge {age}",
   "help.majority": "À la fin de l’Âge 1, pour celui qui a le plus de grades, sans égalité.",
   "class.1": "Forgerons",
   "class.2": "Chasseurs",
