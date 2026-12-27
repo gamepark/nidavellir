@@ -4,6 +4,7 @@ import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { FC } from 'react'
 import { Coins } from '@gamepark/nidavellir/coins/Coins'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
+import { HelpActions } from './HelpActions'
 import { PlaceCoinButton } from './PlaceCoinButton'
 import { css } from '@emotion/react'
 import { isExchangeCoin } from '@gamepark/nidavellir/utils/coin.utils'
@@ -24,9 +25,6 @@ export const CoinHelp: FC<MaterialHelpProps> = (props) => {
   return (
     <>
       <h2 css={norse}>{t(`rule.coin`)}</h2>
-      <PlaceCoinMoves {...props} />
-      <TradeCoinsMoves {...props} />
-      <TransformCoinsMoves {...props} />
       <CoinLocationRule {...props} />
       {visible && (
         <p>
@@ -46,6 +44,9 @@ export const CoinHelp: FC<MaterialHelpProps> = (props) => {
         </>
       )}
       {huntingMaster && <p>{t('rule.coin.hunting-master')}</p>}
+      <PlaceCoinMoves {...props} />
+      <TradeCoinsMoves {...props} />
+      <TransformCoinsMoves {...props} />
     </>
   )
 }
@@ -61,11 +62,11 @@ const PlaceCoinMoves: FC<MaterialHelpProps> = (props) => {
   if (!placeCoins.length) return null
 
   return (
-    <div css={buttonContainer}>
+    <HelpActions>
       {placeCoins.map((move) => (
         <PlaceCoinButton key={JSON.stringify(move)} move={move} {...props} />
       ))}
-    </div>
+    </HelpActions>
   )
 }
 
@@ -75,11 +76,11 @@ const TradeCoinsMoves: FC<MaterialHelpProps> = (props) => {
   if (!tradeCoins.length) return null
 
   return (
-    <div css={buttonContainer}>
+    <HelpActions>
       {tradeCoins.map((move) => (
         <TradeCoinButton key={JSON.stringify(move)} move={move} {...props} />
       ))}
-    </div>
+    </HelpActions>
   )
 }
 
@@ -96,11 +97,11 @@ const TransformCoinsMoves: FC<MaterialHelpProps> = (props) => {
   if (!transformCoins.length) return null
 
   return (
-    <div css={buttonContainer}>
+    <HelpActions>
       {transformCoins.map((move) => (
         <TransformCoinButton key={JSON.stringify(move)} move={move} {...props} />
       ))}
-    </div>
+    </HelpActions>
   )
 }
 
@@ -139,17 +140,6 @@ const CoinLocationRule: FC<MaterialHelpProps> = (props) => {
 
   return null
 }
-
-const buttonContainer = css`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
-  grid-gap: 0.5em;
-  margin-bottom: 1em;
-
-  > button {
-    text-align: left;
-  }
-`
 
 const norse = css`
   font-family: Norse, Arial, serif;

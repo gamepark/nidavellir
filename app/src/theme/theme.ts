@@ -1,5 +1,5 @@
 import { css } from '@emotion/react'
-import { GameProvider } from '@gamepark/react-game'
+import { BottomBarNavigation, GameProvider } from '@gamepark/react-game'
 import { ComponentProps } from 'react'
 import night from '../images/table/night.jpg'
 import stone from '../images/table/stone.jpg'
@@ -65,6 +65,44 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       box-shadow:
         0 0 0 0.1em #a58a5c,
         0 0.6em 2em #000c;
+    `,
+    // On a phone held sideways, the picture leaves room for the bar below it
+    helpLayout: css`
+      @media (orientation: landscape) and (max-height: 500px) {
+        > :first-child {
+          zoom: 0.87;
+        }
+      }
+    `,
+    navigation: BottomBarNavigation,
+    // Its colors come from the primary color, too dark to be read here
+    navigationCss: css`
+      flex-shrink: 0;
+      padding: 0.5em 0.8em;
+      border-top-color: #a58a5c80;
+      background: #14171b80;
+
+      && > button {
+        min-height: 2.6em;
+        padding: 0.3em 1.1em;
+        border: 0.1em solid #a58a5c;
+        border-radius: 0.3em;
+        ${steelCss};
+
+        &:hover:not(:disabled) {
+          background: #4a535d;
+        }
+
+        /* Large enough for a finger, even on a phone held sideways */
+        @media (pointer: coarse) {
+          min-height: 38px;
+          font-size: max(0.78em, 14px);
+        }
+      }
+
+      && > div > div > div {
+        background: ${colors.gold};
+      }
     `
   },
   header: {

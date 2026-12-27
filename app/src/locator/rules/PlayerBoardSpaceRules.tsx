@@ -7,6 +7,7 @@ import { LocationHelpProps, MaterialComponent, MaterialHelpProps, PlayMoveButton
 import { isMoveItemType, MoveItem } from '@gamepark/rules-api'
 import { FC } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { HelpActions } from '../../material/rules/HelpActions'
 import { moveButtonCss } from '../../theme/moveButtonCss'
 
 export const PlayerBoardSpaceRules: FC<LocationHelpProps> = (props) => {
@@ -30,15 +31,12 @@ const PlaceCoinMoves: FC<LocationHelpProps> = (props) => {
   if (!placeCoins.length) return null
 
   return (
-    <>
-      <hr />
-      <div css={buttonContainer}>
-        {placeCoins.map((move) => {
-          const item = rules.material(move.itemType).getItem(move.itemIndex)
-          return <PlaceCoinHereButton key={JSON.stringify(move)} move={move} itemType={move.itemType} itemIndex={move.itemIndex} item={item} {...props} />
-        })}
-      </div>
-    </>
+    <HelpActions>
+      {placeCoins.map((move) => {
+        const item = rules.material(move.itemType).getItem(move.itemIndex)
+        return <PlaceCoinHereButton key={JSON.stringify(move)} move={move} itemType={move.itemType} itemIndex={move.itemIndex} item={item} {...props} />
+      })}
+    </HelpActions>
   )
 }
 
@@ -85,17 +83,6 @@ const getSpaceDescriptionKey = (space: PlayerBoardSpace) => {
       return 'rule.pouch'
   }
 }
-
-const buttonContainer = css`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));
-  grid-gap: 0.5em;
-  margin-bottom: 1em;
-
-  > button {
-    text-align: left;
-  }
-`
 
 const norse = css`
   font-family: Norse, Arial, serif;
