@@ -25,6 +25,12 @@ const cornerCss = css`
   box-shadow: none;
 `
 
+/** The panels on both sides of the screen are pages of the canvas of the camp, edged with gold */
+const pageCss = css`
+  background: linear-gradient(#e9d6a81a, #0002), url(${canvas}) center / cover;
+  color: #2b1c12;
+`
+
 export const theme: ComponentProps<typeof GameProvider>['theme'] = {
   // The same map for the table: greyer than the cards, which are black and white
   root: { background: { image: map, overlay: '#5a637459' } },
@@ -48,11 +54,10 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
   journal: {
     panel: css`
       --gp-on-surface: #2b1c12;
-      background: linear-gradient(#e9d6a81a, #0002), url(${canvas}) center / cover;
-      color: #2b1c12;
       box-shadow:
         0 0 2em #000c,
         inset -0.12em 0 #a58a5c;
+      align-items: flex-end;
 
       /* The five cards of a tavern and its bids on the same line: nothing needs more */
       @media (orientation: landscape) {
@@ -82,6 +87,63 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
     `
   },
   menu: {
+    // Shared with the journal
+    panel: css`
+      ${pageCss};
+      align-items: stretch;
+      box-shadow:
+        0 0 2em #000c,
+        inset 0.12em -0.12em #a58a5c;
+
+      > h2 {
+        margin: 0 1.9em 0.55em 0;
+        font: bold 1.5em / 1.2 ${displayFont};
+        color: #5a3a14;
+        text-align: right;
+      }
+    `,
+    // The color is left to the framework: it tells what is disabled, and what cannot be undone
+    button: css`
+      padding: 0.35em 0.7em 0.35em 2.55em;
+      font: bold 1.25em / 1.1 ${displayFont};
+      border: 0;
+      border-radius: 0;
+      background: linear-gradient(#2d343b, #171b20);
+      box-shadow:
+        0 0.12em 0.35em #5a3a14a0,
+        inset 0 0 0 0.06em #a58a5c99;
+      text-align: left;
+
+      &:focus-visible,
+      &:hover:not(:disabled) {
+        background: linear-gradient(#434d57, #262c33);
+        box-shadow:
+          0 0.12em 0.35em #5a3a14a0,
+          inset 0 0 0 0.06em ${colors.gold};
+      }
+
+      &:disabled {
+        background: linear-gradient(#2d343b, #171b20);
+        opacity: 0.8;
+      }
+
+      /* Fits on one line of a phone */
+      @media (orientation: portrait) {
+        font-size: min(1.1em, 5.8vw);
+      }
+
+      /* The icons in a column, before the text */
+      > svg {
+        width: 1.25em;
+        margin: 0 0.6em 0 -1.85em;
+        fill: currentColor;
+      }
+
+      /* A button without an icon, in the dialogs */
+      &:not(:has(> svg)) {
+        padding-left: 0.7em;
+      }
+    `,
     mainButton: cornerCss,
     popButton: css`
       ${cornerCss};
