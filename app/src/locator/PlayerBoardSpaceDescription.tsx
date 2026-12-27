@@ -1,9 +1,10 @@
 import { css } from '@emotion/react'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { PlayerBoardSpace } from '@gamepark/nidavellir/material/PlayerBoardSpace'
+import { Tavern } from '@gamepark/nidavellir/material/Tavern'
 import { DropAreaDescription, MaterialContext } from '@gamepark/react-game'
 import { isMoveItemType, Location, MaterialMove } from '@gamepark/rules-api'
-import Images from '../images/Images'
+import { signs } from '../material/signs'
 import { PlayerBoardSpaceRules } from './rules/PlayerBoardSpaceRules'
 import { getPlaces, getPouchPosition, getSelectedCoin } from './TableLayout'
 
@@ -26,20 +27,12 @@ export class PlayerBoardSpaceDescription extends DropAreaDescription {
   }
 
   getExtraCss(location: Location) {
-    return location.id > PlayerBoardSpace.ShiningHorse ? [pouchCss, noTouchHoverCss] : [signCss(this.getHelpImage(location)), noTouchHoverCss]
+    return location.id > PlayerBoardSpace.ShiningHorse ? [pouchCss, noTouchHoverCss] : [signCss(signs[location.id as Tavern]), noTouchHoverCss]
   }
 
-  getHelpImage(location: Location) {
-    switch (location.id) {
-      case PlayerBoardSpace.LaughingGoblin:
-        return Images.LaughingGoblin
-      case PlayerBoardSpace.DancingDragon:
-        return Images.DancingDragon
-      case PlayerBoardSpace.ShiningHorse:
-        return Images.ShiningHorse
-      default:
-        return Images.PouchIcon
-    }
+  /** Its picture is small, beside the title */
+  getHelpImage() {
+    return undefined
   }
 }
 

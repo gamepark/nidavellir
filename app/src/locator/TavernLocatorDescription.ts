@@ -1,8 +1,7 @@
 import { css } from '@emotion/react'
-import { Tavern } from '@gamepark/nidavellir/material/Tavern'
 import { LocationDescription, MaterialContext } from '@gamepark/react-game'
 import { Location } from '@gamepark/rules-api'
-import Images from '../images/Images'
+import { signs } from '../material/signs'
 import { PlayerBoardSpaceRules } from './rules/PlayerBoardSpaceRules'
 import { getPlaces } from './TableLayout'
 
@@ -15,10 +14,11 @@ export class TavernLocatorDescription extends LocationDescription {
 
   borderRadius = 0.5
 
-  images = {
-    [Tavern.LaughingGoblin]: Images.LaughingGoblin,
-    [Tavern.DancingDragon]: Images.DancingDragon,
-    [Tavern.ShiningHorse]: Images.ShiningHorse
+  images = signs
+
+  /** Its picture is small, beside the title */
+  getHelpImage() {
+    return undefined
   }
 
   getExtraCss(location: Location, context: MaterialContext) {
@@ -28,7 +28,7 @@ export class TavernLocatorDescription extends LocationDescription {
       background-position: center;
       background-repeat: no-repeat;
       filter: drop-shadow(0 0.4em 0.4em #000a);
-      opacity: ${getPlaces().getTavern(location.id, context).isBehind ? 0.65 : 1};
+      opacity: ${getPlaces().getTavern(location.id, context).isBehind ? 0.85 : 1};
     `
   }
 

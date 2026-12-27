@@ -7,8 +7,8 @@ import { useTranslation } from 'react-i18next'
 import crown from '../../images/table/crown.jpg'
 import { cardRatio, getMe } from '../../locator/TableLayout'
 import { distinctionDescription } from '../../material/DistinctionCardDescription'
-import { displayFont } from '../../theme/theme'
-import { placeCss } from '../placeCss'
+import { displayFont, slateCss } from '../../theme/theme'
+import { getWholeScreen, placeCss } from '../placeCss'
 import { useTable } from '../useTable'
 import { DistinctionWinner, useDistinction } from './useDistinction'
 import { CloseButton, depthCss, portraitTitleCss, Slab, textDepthCss, titleCss } from './Slab'
@@ -22,7 +22,7 @@ export const DistinctionStage: FC = () => {
   const screen = { x: table.xMin, y: table.yMin, width: table.xMax - table.xMin, height: table.yMax - table.yMin }
   return (
     <>
-      <div css={[placeCss(screen), depthCss, nightCss]} />
+      <div css={[placeCss(getWholeScreen()), depthCss, slateCss]} />
       <div css={[placeCss(crownPlace), depthCss, crownCss, isPortrait && portraitCrownCss]} style={{ backgroundPosition: `0 ${-crownPlace.width * (isPortrait ? 0.133 : 0.205)}em` }} />
       <div css={[placeCss({ x: isPortrait ? 1.6 : 3.1, y: table.yMin + (isPortrait ? 1.6 : 2.6), width: 50, height: 5 }), textDepthCss]}>
         <h2 css={[titleCss, isPortrait && portraitTitleCss]}>{t('view.distinctions')}</h2>
@@ -73,10 +73,6 @@ const Count: FC<{ player: PlayerId; count: number; isBest: boolean }> = ({ playe
     {usePlayerName(player)} {count}
   </span>
 )
-
-const nightCss = css`
-  background: radial-gradient(#4e5151, #2b3134 45%, #1b1f22);
-`
 
 const crownCss = css`
   background: url(${crown}) no-repeat;

@@ -194,7 +194,7 @@ const readCss = css`
 `
 
 const dimCss = css`
-  opacity: 0.6;
+  opacity: 0.85;
   transition: opacity 0.15s;
 
   &:hover {

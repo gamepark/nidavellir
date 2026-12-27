@@ -5,14 +5,15 @@ import { useTranslation } from 'react-i18next'
 import { armyClasses } from '../../score/armyClasses'
 import { colors, displayFont } from '../../theme/theme'
 
-/** The title of a help dialog, on the color of its class when it has one */
-export const HelpTitle: FC<PropsWithChildren<{ type?: DwarfType; subtitle?: string }>> = ({ type, subtitle, children }) => (
+/** The title of a help dialog, with the color of its class or a picture when it has one */
+export const HelpTitle: FC<PropsWithChildren<{ type?: DwarfType; picture?: string; subtitle?: string }>> = ({ type, picture, subtitle, children }) => (
   <h2 css={titleCss}>
     {type !== undefined && (
       <span css={chipCss} style={{ background: armyClasses[type].color }}>
         <img src={armyClasses[type].icon} alt="" css={type !== DwarfType.Neutral && whiteCss} />
       </span>
     )}
+    {!!picture && <img src={picture} alt="" css={pictureCss} />}
     <span>
       {children}
       {!!subtitle && <small> {subtitle}</small>}
@@ -36,6 +37,10 @@ export const panelCss = css`
   margin: 0.8em 0;
   padding: 0.5em 0.8em;
   background: #0b0e1599;
+`
+
+const pictureCss = css`
+  height: 3em;
 `
 
 const titleCss = css`

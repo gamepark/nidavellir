@@ -8,7 +8,7 @@ const mainWidth = 149
 const tavernGap = 1.8
 const signY = 9.2
 
-/** While you bid, your coins are large under the taverns, and the army leaves them the room. By number of cards per tavern */
+/** Before a tavern opens. While you bid, your coins are large below, and the army leaves them the room. By number of cards per tavern */
 const bids = {
   3: { sign: 15, top: 2.2, card: 14.4, tray: { y: 52.8, height: 16.6 }, coin: 13.4, army: 71.4 },
   4: { sign: 17, top: 2.6, card: 11.1, tray: { y: 50.8, height: 17.4 }, coin: 14.2, army: 70.2 },
@@ -73,17 +73,18 @@ export const landscapePlaces: Places = {
     const open = getOpenTavern(context)
     const isOpen = open === tavern
     const isBehind = open !== undefined && !isOpen
-    const bid = getBids(context)
+    // The same taverns until one opens, whoever is shown and whether they still have to bid
+    const closed = open === undefined ? bids[seats as keyof typeof bids] : undefined
     const smallWidth = 29.5
     const widths = [1, 2, 3].map((t) => (open === undefined ? (mainWidth - 2 * tavernGap) / 3 : t === open ? mainWidth - 2 * (smallWidth + tavernGap) : smallWidth))
     const x = margin + widths.slice(0, tavern - 1).reduce((sum, width) => sum + width + tavernGap, 0)
     const width = widths[tavern - 1]
-    const signWidth = isOpen ? 12.4 : isBehind ? 10.2 : bid ? bid.sign : seats === 5 ? 12.4 : 14.2
+    const signWidth = closed ? closed.sign : isOpen ? 12.4 : 10.2
     const sign = { x: isOpen ? x : x + (width - signWidth) / 2, y: signY, width: signWidth, height: signWidth * signRatio }
-    const cardWidth = bid ? bid.card : isOpen ? (seats === 5 ? 15.3 : 19.2) : isBehind ? (seats === 4 ? 10.8 : 8.6) : [14.4, 10.8, 12.4][seats - 3]
+    const cardWidth = closed ? closed.card : isOpen ? (seats === 5 ? 15.3 : 19.2) : seats === 4 ? 10.8 : 8.6
     const perLine = isOpen ? seats : isBehind ? 2 : seats === 5 ? 3 : seats
     const gap = { x: cardWidth + (isOpen ? 1.6 : 1), y: cardWidth * cardRatio + (isBehind ? 1 : 0.8) }
-    const top = sign.y + sign.height + (bid ? bid.top : seats === 5 && !open ? 1.4 : 2.6)
+    const top = sign.y + sign.height + (closed ? closed.top : 2.6)
     const lines = Math.ceil(seats / perLine)
     const cardHeight = cardWidth * cardRatio
     return {

@@ -129,6 +129,7 @@ import LaughingGoblinIcon from './icons/launghing-goblin-icon.png'
 import DancingDragonIcon from './icons/dancing-dragon-icon.png'
 import ShiningHorseIcon from './icons/shining-horse-icon.png'
 import PouchIcon from './icons/pouch-icon.png'
+import Pouch from './board/pouch.png'
 import CommandIcon from './icons/command-icon.png'
 import DiscardIcon from './icons/discard.png'
 import TavernIcon from './icons/tavern-icon.png'
@@ -266,6 +267,7 @@ const Images = {
   DancingDragonIcon,
   ShiningHorseIcon,
   PouchIcon,
+  Pouch,
   CommandIcon,
   DiscardIcon,
   DwergScoring,

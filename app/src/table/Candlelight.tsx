@@ -46,7 +46,7 @@ const lightCss = css`
   height: ${100 / stretch}%;
   transform: scale(${stretch});
   transform-origin: 0 0;
-  background: radial-gradient(closest-side, #e0802a70, #b8621d38 55%, transparent);
+  background: radial-gradient(closest-side, #ffb04a80, #f0903040 55%, transparent);
   animation: ${flicker} 5s ease-in-out infinite;
 
   @media (prefers-reduced-motion: reduce) {
@@ -55,5 +55,5 @@ const lightCss = css`
 `
 
 const farCss = css`
-  filter: brightness(0.6);
+  filter: opacity(0.4);
 `

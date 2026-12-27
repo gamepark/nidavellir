@@ -2,7 +2,6 @@ import { css } from '@emotion/react'
 import { BottomBarNavigation, GameProvider } from '@gamepark/react-game'
 import { ComponentProps } from 'react'
 import map from '../images/table/map.jpg'
-import night from '../images/table/night.jpg'
 
 export const colors = {
   text: '#f0ede5',
@@ -45,7 +44,8 @@ const cornerCss = css`
 `
 
 export const theme: ComponentProps<typeof GameProvider>['theme'] = {
-  root: { background: { image: night, overlay: '' } },
+  // The same map for the table: greyer than the cards, which are black and white
+  root: { background: { image: map, overlay: '#5a637459' } },
   dropArea: { backgroundColor: '#ffd15c66' },
   palette: {
     primary: '#1c2026',
@@ -69,16 +69,37 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       color: ${colors.text};
     `
   },
+  // On a computer, up to the players: they stay in sight while the history is read
+  journal: {
+    panel: css`
+      @media (pointer: fine) and (min-aspect-ratio: 3/2) {
+        width: 46dvw;
+      }
+    `,
+    historyEntry: css`
+      @media (pointer: fine) and (min-aspect-ratio: 3/2) {
+        font-size: 1.2em;
+      }
+    `
+  },
   result: {
     header: css`
       font-family: ${displayFont};
       font-size: 1.6em;
     `,
-    // The whole count fits in the height of a phone
     table: css`
+      /* The whole count fits in the height of a phone */
       @media (orientation: landscape) and (max-height: 500px) {
         > div {
           padding-block: 0.3em;
+        }
+      }
+      /* And five players in its width */
+      @media (orientation: portrait) {
+        font-size: 0.84em;
+
+        > div {
+          padding-inline: 0.25em;
         }
       }
     `

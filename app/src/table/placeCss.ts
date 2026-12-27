@@ -1,5 +1,5 @@
 import { css } from '@emotion/react'
-import { Rect } from '../locator/TableLayout'
+import { getPlaces, Rect } from '../locator/TableLayout'
 
 /** The header covers the top of the table, on every screen */
 export const tableTop = 7
@@ -12,3 +12,9 @@ export const placeCss = ({ x, y, width, height }: Rect) => css`
   width: ${width}em;
   height: ${height}em;
 `
+
+/** All that is under the header, even on a screen longer than the table: there is a gap between the header and the table */
+export const getWholeScreen = (): Rect => {
+  const { xMin, xMax, yMin, yMax } = getPlaces().table
+  return { x: xMin - 60, y: yMin - tableTop, width: xMax - xMin + 120, height: yMax - yMin + tableTop + 60 }
+}
