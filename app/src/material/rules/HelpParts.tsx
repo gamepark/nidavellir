@@ -35,8 +35,7 @@ export const FullRule: FC<PropsWithChildren<{ title?: string }>> = ({ title, chi
 export const panelCss = css`
   margin: 0.8em 0;
   padding: 0.5em 0.8em;
-  border-radius: 0.3em;
-  background: #0005;
+  background: #0b0e1599;
 `
 
 const titleCss = css`
@@ -74,7 +73,7 @@ const whiteCss = css`
 
 const ruleCss = css`
   margin: 0.8em 0;
-  border-top: 1px solid #a58a5c80;
+  border-top: 1px solid #ffffff26;
 
   > summary {
     padding: 0.6em 0;

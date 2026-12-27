@@ -6,7 +6,6 @@ import Army from '@gamepark/nidavellir/rules/helpers/Army'
 import { Score } from '@gamepark/nidavellir/rules/helpers/Score'
 import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import stone from '../images/table/stone.jpg'
 import { armyColumns, getColumnRect, getGradesHeight, getPennantHeight, getShownPlayer, getWholeArmyButton, pennantPoint, View } from '../locator/TableLayout'
 import { armyClasses } from '../score/armyClasses'
 import { ScoreDialog } from '../score/ScoreDialog'
@@ -74,10 +73,7 @@ export const ArmyColumns: FC = () => {
 
 const columnCss = (color: string) => css`
   pointer-events: none;
-  background:
-    url(${stone}),
-    linear-gradient(${color}, color-mix(in srgb, ${color}, #000 38%));
-  background-blend-mode: soft-light;
+  background: linear-gradient(${color}, color-mix(in srgb, ${color}, #000 38%));
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - ${pennantPoint}em), 50% 100%, 0 calc(100% - ${pennantPoint}em));
   transition: height 0.2s;
 `

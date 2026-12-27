@@ -1,8 +1,8 @@
 import { css } from '@emotion/react'
 import { BottomBarNavigation, GameProvider } from '@gamepark/react-game'
 import { ComponentProps } from 'react'
+import map from '../images/table/map.jpg'
 import night from '../images/table/night.jpg'
-import stone from '../images/table/stone.jpg'
 
 export const colors = {
   text: '#f0ede5',
@@ -19,6 +19,22 @@ export const steelCss = css`
   box-shadow:
     0 0.4em 1em #000a,
     inset 0 0 0 0.1em #a58a5c55;
+`
+
+/** The slate of the rulebook, engraved with the map of the kingdom */
+export const slateCss = css`
+  background:
+    url(${map}) 60% 30% / cover no-repeat,
+    linear-gradient(100deg, #2b3140, #454c5e);
+  background-blend-mode: multiply;
+  color: ${colors.text};
+`
+
+/** The light on the edges of a cut stone */
+export const bevelCss = css`
+  box-shadow:
+    inset 0.15em 0.15em 0 #ffffff40,
+    inset -0.15em -0.15em 0 #0007;
 `
 
 /** The corners of the screen: as dark as the header */
@@ -53,18 +69,28 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       color: ${colors.text};
     `
   },
+  result: {
+    header: css`
+      font-family: ${displayFont};
+      font-size: 1.6em;
+    `,
+    // The whole count fits in the height of a phone
+    table: css`
+      @media (orientation: landscape) and (max-height: 500px) {
+        > div {
+          padding-block: 0.3em;
+        }
+      }
+    `
+  },
   dialog: {
-    backgroundColor: '#242a31',
+    backgroundColor: '#2b3140',
     color: colors.text,
     container: css`
-      background:
-        url(${stone}),
-        linear-gradient(#3d454e, #2b3138 30%, #23282e);
-      background-blend-mode: soft-light;
-      border-radius: 0.6em;
-      box-shadow:
-        0 0 0 0.1em #a58a5c,
-        0 0.6em 2em #000c;
+      ${slateCss};
+      ${bevelCss};
+      border-radius: 0;
+      clip-path: polygon(0 0, 7em 0, 7.7em 1.3em, 8em 0, 100% 0, 100% calc(100% - 3em), calc(100% - 1em) 100%, 0 100%, 0 42%, 1.6em 41.4%, 0 40.6%);
     `,
     // On a phone held sideways, the picture leaves room for the bar below it
     helpLayout: css`
@@ -79,18 +105,20 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
     navigationCss: css`
       flex-shrink: 0;
       padding: 0.5em 0.8em;
-      border-top-color: #a58a5c80;
-      background: #14171b80;
+      border-top-color: #ffffff26;
+      background: #0b0e1580;
 
       && > button {
         min-height: 2.6em;
         padding: 0.3em 1.1em;
-        border: 0.1em solid #a58a5c;
-        border-radius: 0.3em;
-        ${steelCss};
+        border: 0;
+        border-radius: 0;
+        background: #4a5163;
+        color: ${colors.text};
+        ${bevelCss};
 
         &:hover:not(:disabled) {
-          background: #4a535d;
+          background: #5d667a;
         }
 
         /* Large enough for a finger, even on a phone held sideways */
@@ -112,10 +140,7 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
   },
   header: {
     bar: css`
-      background:
-        url(${stone}),
-        linear-gradient(#343b43, #171a1f);
-      background-blend-mode: soft-light;
+      background: linear-gradient(#2c3342, #141821);
       box-shadow: 0 0.3em 1em #0009;
       color: ${colors.text};
       font-family: ${displayFont};

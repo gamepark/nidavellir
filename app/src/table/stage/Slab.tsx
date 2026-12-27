@@ -1,9 +1,8 @@
 import { css } from '@emotion/react'
 import { FC, HTMLAttributes, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import stone from '../../images/table/stone.jpg'
 import { getMe, isViewAsked, Rect, stageDepth, View } from '../../locator/TableLayout'
-import { colors, displayFont } from '../../theme/theme'
+import { colors, displayFont, slateCss } from '../../theme/theme'
 import { placeCss } from '../placeCss'
 import { useChangeView, useTable } from '../useTable'
 
@@ -32,7 +31,7 @@ type SlabProps = { rect: Rect; isGold?: boolean; children?: ReactNode } & HTMLAt
 export const Slab: FC<SlabProps> = ({ rect, isGold, children, ...props }) => (
   <>
     <div css={[placeCss(grow(rect, isGold ? 0.5 : 0.25)), depthCss, chippedCss, isGold ? goldEdgeCss : edgeCss]} />
-    <div css={[placeCss(rect), depthCss, chippedCss, slabCss]} {...props}>
+    <div css={[placeCss(rect), depthCss, chippedCss, slateCss]} {...props}>
       {children}
     </div>
   </>
@@ -69,14 +68,6 @@ const edgeCss = css`
 
 const goldEdgeCss = css`
   background: linear-gradient(#ffdc7c, #d3951a);
-`
-
-const slabCss = css`
-  background:
-    url(${stone}),
-    linear-gradient(#444a50, #2b3138 30%, #343b43);
-  background-blend-mode: soft-light;
-  color: ${colors.text};
 `
 
 const closeCss = css`
