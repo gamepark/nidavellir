@@ -103,17 +103,18 @@ const getLongestColumn = (context: TableContext) => {
 /** The bottom of the grades, from the top of the column */
 export const getGradesHeight = (type: DwarfType, count: number, context: TableContext) => getPlaces().getArmy(context).header + 0.4 + count * getGradeStep(type, count, context)
 
-/** On a vertical screen, where to click to see the whole army: a wide screen has it with the other views (see ViewButtons). An army that already has the place of the taverns only needs it when some of its cards are under the bottom */
+/** Where to click to see the whole army: above it on a wide screen. On a vertical one, an army that already has the place of the taverns only needs it when some of its cards are under the bottom */
 export const getWholeArmyButton = (context: TableContext): Rect | undefined => {
   const { isPortrait, getArmy } = getPlaces()
   const { y, bottom, header, cardWidth, isFolded } = getArmy(context)
-  if (!isPortrait || isFolded || isWholeArmy(context)) return
+  if (isFolded || isWholeArmy(context)) return
   const longest = getLongestColumn(context)
   // The heroes and what comes with the expansions count too, even without a single dwarf
   const player = getShownPlayer(context)
   const command = sumBy([MaterialType.Card, MaterialType.Distinction], (type) => context.rules.material(type).location(LocationType.CommandZone).player(player).length)
   if (!longest && !command) return
   const neutral = getColumnRect(DwarfType.Neutral, context)
+  if (!isPortrait) return { x: neutral.x + neutral.width - 20, y: y - 4, width: 20, height: 4 }
   const commandBottom = command ? y + header + 0.4 + cardWidth * (cardRatio + (command - 1) * gradeRatio) : 0
   if (isArmyAsked(context) && Math.max(commandBottom, y + getGradesHeight(DwarfType.Blacksmith, longest, context)) <= bottom) return
   return { x: neutral.x + neutral.width - 26, y: bottom - 5, width: 26, height: 4.4 }

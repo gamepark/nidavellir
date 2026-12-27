@@ -1,7 +1,7 @@
 import { css } from '@emotion/react'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
-import { getMe, getOpenView, getShownPlayer, hasExpansion, isWholeArmy, View } from '../locator/TableLayout'
+import { getMe, getOpenView, hasExpansion, View } from '../locator/TableLayout'
 import { colors, displayFont, steelCss } from '../theme/theme'
 import { placeCss } from './placeCss'
 import { useChangeView, useTable } from './useTable'
@@ -23,18 +23,8 @@ export const ViewButtons: FC = () => {
   const changeView = useChangeView()
   const open = getOpenView(context)
   const views: ButtonView[] = [...(places.isPortrait ? [] : [View.Armies as const]), View.Heroes, View.Treasure, View.Distinctions, ...(hasExpansion(context) ? [View.Expansions as const] : [])]
-  const isWhole = isWholeArmy(context)
   return (
     <>
-      {!places.isPortrait && (
-        <button
-          css={[placeCss(places.getViewButton(View.WholeArmy, context)), steelCss, buttonCss, isWhole && openCss]}
-          aria-pressed={isWhole}
-          onClick={() => changeView(isWhole ? getMe(context) : View.WholeArmy + getShownPlayer(context))}
-        >
-          <span>{t('view.army.whole')}</span>
-        </button>
-      )}
       {views.map((view) => (
         <button
           key={view}

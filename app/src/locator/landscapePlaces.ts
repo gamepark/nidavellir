@@ -104,7 +104,7 @@ const getPouchPlace = (index: number, context: TableContext): Round => ({
 const panels = { x: 152.9, y: 9.3, width: 23.1 }
 /** With five players, they are closer */
 const getPanelLine = (players: number) => (players === 5 ? { height: 8.9, gap: 0.7 } : { height: 9.6, gap: 1.2 })
-const viewButtons = [View.WholeArmy, View.Armies, View.Heroes, View.Treasure, View.Distinctions, View.Expansions]
+const viewButtons = [View.Armies, View.Heroes, View.Treasure, View.Distinctions, View.Expansions]
 
 /** The deck and the discard, in the bottom right corner */
 const piles = { deck: { x: 159, y: 91.6 }, discard: { x: 170, y: 91.6 }, cardWidth: 8.6 }
