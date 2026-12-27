@@ -3,5 +3,11 @@ export enum MaterialType {
   Gem,
   Card,
   Distinction,
-  PlayerBoard
+  PlayerBoard,
+
+  // Idavoll
+  PowerToken,
+  ForceToken,
+  CaptureToken,
+  ClassToken
 }

@@ -13,7 +13,10 @@ export const locationsStrategies = {
     [LocationType.Discard]: new PositiveSequenceStrategy(),
     [LocationType.Army]: new PositiveSequenceStrategy(),
     [LocationType.DistinctionsDeck]: new PositiveSequenceStrategy(),
-    [LocationType.CommandZone]: new PositiveSequenceStrategy()
+    [LocationType.CommandZone]: new PositiveSequenceStrategy(),
+    [LocationType.Camp]: new FillGapStrategy(),
+    [LocationType.CampDeck]: new PositiveSequenceStrategy(),
+    [LocationType.MythologyDeck]: new PositiveSequenceStrategy()
   },
   [MaterialType.Coin]: {
     [LocationType.Treasure]: new TreasureLocationStrategy(),

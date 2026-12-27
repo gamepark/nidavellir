@@ -4,6 +4,8 @@ import { isExchangeCoin } from '../utils/coin.utils'
 import { MaterialType } from '../material/MaterialType'
 import { LocationType } from '../material/LocationType'
 import { Memory } from './Memory'
+import { Card } from '../cards/Cards'
+import { Camp } from './helpers/Camp'
 import PlayerTurn from './helpers/PlayerTurn'
 
 export class EndOfTurnRules extends PlayerTurnRule {
@@ -13,7 +15,8 @@ export class EndOfTurnRules extends PlayerTurnRule {
 
   onRuleStart<RuleId extends number>(_move: RuleMove<number, RuleId>, _previousRule?: RuleStep): MaterialMove<number, number, number>[] {
     const coin = this.tavernCoin
-    if (isExchangeCoin(coin)) {
+    // Without its exchange coin, a player may have no bid here
+    if (coin && isExchangeCoin(coin) && !new Camp(this.game).hasCard(this.player, Card.Jarnglofi)) {
       return [this.startRule(RuleId.TradeCoin)]
     }
 
@@ -29,7 +32,7 @@ export class EndOfTurnRules extends PlayerTurnRule {
       .player(this.player)
       .getItem()
 
-    return coin!
+    return coin
   }
 
   get tavern() {

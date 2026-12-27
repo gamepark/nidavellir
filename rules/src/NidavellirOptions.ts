@@ -2,10 +2,12 @@ import { OptionsSpecV2 } from '@gamepark/rules-api'
 
 /**
  * This is the type of object that the game receives when a new game is started.
- * The first generic parameter, "{}", can be changed to include game options like variants or expansions.
+ * The expansions can be played one at a time or together, at any number of players.
  */
 export type NidavellirOptions = {
   players: number
+  thingvellir?: boolean
+  idavoll?: boolean
 }
 
 /**
@@ -17,5 +19,9 @@ export type NidavellirOptions = {
  */
 export const NidavellirOptionsSpecV2: OptionsSpecV2 = {
   specVersion: 2,
-  players: { min: 2, max: 5 }
+  players: { min: 2, max: 5 },
+  options: {
+    thingvellir: { kind: 'boolean' },
+    idavoll: { kind: 'boolean' }
+  }
 }

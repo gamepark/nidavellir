@@ -7,6 +7,7 @@ import { MaterialType } from '../../material/MaterialType'
 import { Memory } from '../Memory'
 import { RuleId } from '../RuleId'
 import Army from './Army'
+import { Camp } from './Camp'
 
 export class TroopEvaluation extends MaterialRulesPart {
   get endDistinction(): MaterialMove[] {
@@ -19,7 +20,7 @@ export class TroopEvaluation extends MaterialRulesPart {
     }
 
     this.forget(Memory.YludPlayed)
-    return [this.startRule(RuleId.EnterDwarves)]
+    return [...new Camp(this.game).cleanMoves, this.startRule(RuleId.EnterDwarves)]
   }
 
   get startEvaluation() {

@@ -1,10 +1,13 @@
 import { getEnumValues } from '@gamepark/rules-api'
 import { RuleId } from '../rules/RuleId'
 import { DwarfDescription } from './DwarfDescription'
-import { DwarfType } from './DwarfType'
+import { DwarfType, dwarfTypes } from './DwarfType'
 import { HeroDescription } from './HeroDescription'
+import * as CampCards from './CampCards'
+import { ArtefactDescription } from './CampCards'
 import {
   Aegur,
+  Andumia,
   Aral,
   Astrid,
   Bonfur,
@@ -15,17 +18,24 @@ import {
   DwergSigmir,
   DwergYmir,
   Grid,
+  Holda,
   Hourya,
   Idunn,
+  Jarika,
+  Khrad,
   Kraal,
   Lokdur,
+  Olwyn,
   Skaa,
   Tarah,
   Thrud,
   Uline,
   Ylud,
+  Zolkur,
   Zoral
 } from './Heroes'
+import * as MythologyCards from './MythologyCards'
+import { MythologyDescription } from './MythologyCards'
 import { RoyalOfferingDescription } from './RoyalOfferingDescription'
 
 export const WarriorGrade3: DwarfDescription = {
@@ -207,11 +217,20 @@ export const BlacksmithDwarfKingsGreatArmorer: DwarfDescription = {
   }
 }
 
+/** One grade worth nothing, in any class */
+export const AnyClassDwarf: DwarfDescription = {
+  types: dwarfTypes,
+  grades: Object.fromEntries(dwarfTypes.map((type) => [type, [0]]))
+}
+
 export enum CardDeck {
   Age1 = 1,
   Age2,
   Hero,
-  Distinction
+  Distinction,
+  Camp1,
+  Camp2,
+  Mythology
 }
 
 export enum Card {
@@ -289,7 +308,69 @@ export enum Card {
   Ylud,
   Skaa,
   Uline,
-  Grid
+  Grid,
+
+  // Heroes of Thingvellir
+  Andumia,
+  Holda,
+  Khrad,
+  Jarika,
+  Olwyn,
+  Zolkur,
+
+  // Mercenaries of the age 1, then of the age 2
+  MercenaryWarriorExplorer1 = 600,
+  MercenaryWarriorBlacksmith,
+  MercenaryHunterExplorer,
+  MercenaryHunterMiner,
+  MercenaryBlacksmithMiner,
+  MercenaryWarrior9Explorer1,
+  MercenaryHunterBlacksmith,
+  MercenaryWarriorMiner,
+  MercenaryBlacksmithExplorer,
+  MercenaryWarriorHunter,
+  MercenaryExplorerMiner,
+  MercenaryWarrior9Explorer2,
+
+  // Artefacts of the age 1, then of the age 2
+  FafnirBaleygr = 650,
+  Draupnir,
+  Vegvisir,
+  Svalinn,
+  Megingjord,
+  Vidofnir,
+  Brisingamens,
+  Mjollnir,
+  Hofud,
+  Hrafnsmerki,
+  Jarnglofi,
+  Gjallarhorn,
+
+  // Idavoll
+  Gymir = 700,
+  Surt,
+  Thrivaldi,
+  Skymir,
+  Hrungnir,
+  Durathor = 710,
+  Garm,
+  Hreasvelg,
+  Nidhogg,
+  Ratatosk,
+  Freya = 720,
+  Loki,
+  Frigg,
+  Odin,
+  Thor,
+  Svafa = 730,
+  Olrun,
+  Hildr,
+  Brynhildr,
+  Sigrdrifa,
+
+  // They only come with another card
+  OlwynDouble = 800,
+  Gullinbursti
 }
 
 export const Cards: Record<Card, CardDescription> = {
@@ -358,19 +439,87 @@ export const Cards: Record<Card, CardDescription> = {
   [Card.Ylud]: Ylud,
   [Card.Skaa]: Skaa,
   [Card.Uline]: Uline,
-  [Card.Grid]: Grid
+  [Card.Grid]: Grid,
+  [Card.Andumia]: Andumia,
+  [Card.Holda]: Holda,
+  [Card.Khrad]: Khrad,
+  [Card.Jarika]: Jarika,
+  [Card.Olwyn]: Olwyn,
+  [Card.Zolkur]: Zolkur,
+  [Card.MercenaryWarriorExplorer1]: CampCards.MercenaryWarriorExplorer,
+  [Card.MercenaryWarriorBlacksmith]: CampCards.MercenaryWarriorBlacksmith,
+  [Card.MercenaryHunterExplorer]: CampCards.MercenaryHunterExplorer,
+  [Card.MercenaryHunterMiner]: CampCards.MercenaryHunterMiner,
+  [Card.MercenaryBlacksmithMiner]: CampCards.MercenaryBlacksmithMiner,
+  [Card.MercenaryWarrior9Explorer1]: CampCards.MercenaryWarrior9Explorer,
+  [Card.MercenaryHunterBlacksmith]: CampCards.MercenaryHunterBlacksmith,
+  [Card.MercenaryWarriorMiner]: CampCards.MercenaryWarriorMiner,
+  [Card.MercenaryBlacksmithExplorer]: CampCards.MercenaryBlacksmithExplorer,
+  [Card.MercenaryWarriorHunter]: CampCards.MercenaryWarriorHunter,
+  [Card.MercenaryExplorerMiner]: CampCards.MercenaryExplorerMiner,
+  [Card.MercenaryWarrior9Explorer2]: CampCards.MercenaryWarrior9Explorer,
+  [Card.FafnirBaleygr]: CampCards.Artefact,
+  [Card.Draupnir]: CampCards.Artefact,
+  [Card.Vegvisir]: CampCards.Vegvisir,
+  [Card.Svalinn]: CampCards.Artefact,
+  [Card.Megingjord]: CampCards.Megingjord,
+  [Card.Vidofnir]: CampCards.Artefact,
+  [Card.Brisingamens]: CampCards.Artefact,
+  [Card.Mjollnir]: CampCards.Artefact,
+  [Card.Hofud]: CampCards.Artefact,
+  [Card.Hrafnsmerki]: CampCards.Artefact,
+  [Card.Jarnglofi]: CampCards.Jarnglofi,
+  [Card.Gjallarhorn]: CampCards.Artefact,
+  [Card.Gymir]: MythologyCards.Gymir,
+  [Card.Surt]: MythologyCards.Surt,
+  [Card.Thrivaldi]: MythologyCards.Thrivaldi,
+  [Card.Skymir]: MythologyCards.Skymir,
+  [Card.Hrungnir]: MythologyCards.Hrungnir,
+  [Card.Durathor]: MythologyCards.Durathor,
+  [Card.Garm]: MythologyCards.Garm,
+  [Card.Hreasvelg]: MythologyCards.Hreasvelg,
+  [Card.Nidhogg]: MythologyCards.Nidhogg,
+  [Card.Ratatosk]: MythologyCards.Ratatosk,
+  [Card.Freya]: MythologyCards.Freya,
+  [Card.Loki]: MythologyCards.Loki,
+  [Card.Frigg]: MythologyCards.Frigg,
+  [Card.Odin]: MythologyCards.Odin,
+  [Card.Thor]: MythologyCards.Thor,
+  [Card.Svafa]: MythologyCards.Svafa,
+  [Card.Olrun]: MythologyCards.Olrun,
+  [Card.Hildr]: MythologyCards.Hildr,
+  [Card.Brynhildr]: MythologyCards.Brynhildr,
+  [Card.Sigrdrifa]: MythologyCards.Sigrdrifa,
+  [Card.OlwynDouble]: AnyClassDwarf,
+  [Card.Gullinbursti]: AnyClassDwarf
 }
 
-export const isHero = (card: Card) => card >= Card.Bonfur
+export const isHero = (card: Card) => card >= Card.Bonfur && card <= Card.Zolkur
+const isBetween = (first: Card, last: Card) => (card: Card) => card >= first && card <= last
+export const isThingvellirHero = isBetween(Card.Andumia, Card.Zolkur)
+export const isMercenary = isBetween(Card.MercenaryWarriorExplorer1, Card.MercenaryWarrior9Explorer2)
+export const isArtefact = isBetween(Card.FafnirBaleygr, Card.Gjallarhorn)
+export const isCampCard = (card: Card) => isMercenary(card) || isArtefact(card)
+export const isGiant = isBetween(Card.Gymir, Card.Hrungnir)
+export const isMythicalAnimal = isBetween(Card.Durathor, Card.Ratatosk)
+export const isAse = isBetween(Card.Freya, Card.Thor)
+export const isValkyrie = isBetween(Card.Svafa, Card.Sigrdrifa)
+export const isMythology = isBetween(Card.Gymir, Card.Sigrdrifa)
+/** Their grade has no class of its own: it does not make Ölrun progress */
+export const isAnyClassCard = (card: Card) => card === Card.OlwynDouble || card === Card.Gullinbursti || card === Card.Thrud || card === Card.Ylud
 export const isSimpleDwarf = (card: Card) => card < Card.RoyalOffering3 || card === Card.BlacksmithKingsGreatArmorer
 export const isRoyalOffering = (card: Card) => card > Card.ExplorerGrade12_2 && card < Card.BlacksmithKingsGreatArmorer
 
 export const cards = getEnumValues(Card)
 
 export const dwarfCards = cards.filter((c) => (isSimpleDwarf(c) && c !== Card.BlacksmithKingsGreatArmorer) || isRoyalOffering(c))
-export const heroCards = cards.filter(isHero)
+export const heroCards = cards.filter((card) => isHero(card) && !isThingvellirHero(card))
+export const thingvellirHeroCards = cards.filter(isThingvellirHero)
+export const camp1Cards = cards.filter((card) => isBetween(Card.MercenaryWarriorExplorer1, Card.MercenaryWarrior9Explorer1)(card) || isBetween(Card.FafnirBaleygr, Card.Vidofnir)(card))
+export const camp2Cards = cards.filter((card) => isCampCard(card) && !camp1Cards.includes(card))
+export const mythologyCards = cards.filter(isMythology)
 
-export type CardDescription = DwarfDescription | HeroDescription | RoyalOfferingDescription
+export type CardDescription = DwarfDescription | HeroDescription | RoyalOfferingDescription | ArtefactDescription | MythologyDescription
 
 export const isRoyalOfferingDescription = (card: Card, _description: CardDescription): _description is RoyalOfferingDescription => isRoyalOffering(card)
 export const isDwarfDescription = (card: Card, _description: CardDescription): _description is DwarfDescription => isSimpleDwarf(card)
@@ -380,10 +529,15 @@ export const HeroesEffects: Partial<Record<Card, RuleId>> = {
   [Card.Grid]: RuleId.Grid,
   [Card.Uline]: RuleId.Uline,
   [Card.Dagda]: RuleId.Dagda,
-  [Card.Bonfur]: RuleId.Bonfur
+  [Card.Bonfur]: RuleId.Bonfur,
+  [Card.Andumia]: RuleId.PickDiscard,
+  [Card.Holda]: RuleId.PickCamp,
+  [Card.Khrad]: RuleId.Khrad
 }
 
 export type CardId = {
   back: CardDeck
   front?: Card
 }
+
+export const isMercenaryDescription = (card: Card, _description: CardDescription): _description is DwarfDescription => isMercenary(card)

@@ -1,6 +1,6 @@
 import { listingToList, MaterialGameSetup, MaterialMove } from '@gamepark/rules-api'
 import { shuffle } from 'es-toolkit'
-import { Card, CardDeck, heroCards } from './cards/Cards'
+import { camp1Cards, camp2Cards, Card, CardDeck, heroCards, mythologyCards, thingvellirHeroCards } from './cards/Cards'
 import { age1For5Players, age1ForMinus5Players, age2For5Players, age2ForMinus5Players } from './configuration/CardsMinPlayers'
 import { lessThan4PlayersTreasure, moreThan3PlayersTreasure } from './configuration/CoinPerPlayers'
 import { bronzeCoins, Coin, goldCoins } from './material/Coin'
@@ -13,23 +13,62 @@ import { taverns } from './material/Tavern'
 import { NidavellirOptions } from './NidavellirOptions'
 import { NidavellirRules } from './NidavellirRules'
 import { PlayerId } from './player/Player'
-import { MIN_DWARVES_PER_TAVERN } from './rules/helpers/Tavern'
+import { CAMP_SIZE } from './rules/helpers/Camp'
+import { getEnteringCards, MIN_DWARVES_PER_TAVERN } from './rules/helpers/Tavern'
 import { Memory } from './rules/Memory'
 import { RuleId } from './rules/RuleId'
 
 export class NidavellirSetup extends MaterialGameSetup<PlayerId, MaterialType, LocationType, NidavellirOptions> {
   Rules = NidavellirRules
   setupMaterial(options: NidavellirOptions): void {
+    if (options.thingvellir) this.setupThingvellir()
+    if (options.idavoll) this.setupIdavoll()
     this.setupDistinctionGem()
     this.setupDistinctions()
     this.setupTreasure(options)
-    this.setupHeroes()
+    this.setupHeroes(options)
     this.setupCard(options)
+    this.memorize(Memory.Age, 1)
+    this.memorize(Memory.Round, 1)
     this.setupTavern(options)
     this.setupPlayers(options)
 
-    this.memorize(Memory.Age, 1)
-    this.memorize(Memory.Round, 1)
+    if (options.thingvellir) this.fillCamp()
+  }
+
+  setupThingvellir() {
+    this.memorize(Memory.Thingvellir, true)
+    const decks = [
+      { age: 1, back: CardDeck.Camp1, cards: camp1Cards },
+      { age: 2, back: CardDeck.Camp2, cards: camp2Cards }
+    ]
+    for (const { age, back, cards } of decks) {
+      this.material(MaterialType.Card).createItems(cards.map((front) => ({ id: { back, front }, location: { type: LocationType.CampDeck, id: age } })))
+      this.material(MaterialType.Card).location(LocationType.CampDeck).locationId(age).shuffle()
+    }
+    this.setupReserve(Card.OlwynDouble, Card.OlwynDouble)
+  }
+
+  setupIdavoll() {
+    this.memorize(Memory.Idavoll, true)
+    this.material(MaterialType.Card).createItems(
+      mythologyCards.map((front) => ({ id: { back: CardDeck.Mythology, front }, location: { type: LocationType.MythologyDeck } }))
+    )
+    this.material(MaterialType.Card).location(LocationType.MythologyDeck).shuffle()
+    this.setupReserve(Card.Gullinbursti)
+  }
+
+  setupReserve(...cards: Card[]) {
+    this.material(MaterialType.Card).createItems(cards.map((front) => ({ id: { back: CardDeck.Hero, front }, location: { type: LocationType.Reserve } })))
+  }
+
+  fillCamp() {
+    this.material(MaterialType.Card)
+      .location(LocationType.CampDeck)
+      .locationId(1)
+      .sort((card) => -card.location.x!)
+      .limit(CAMP_SIZE)
+      .moveItems({ type: LocationType.Camp })
   }
 
   setupCard(options: NidavellirOptions) {
@@ -65,9 +104,10 @@ export class NidavellirSetup extends MaterialGameSetup<PlayerId, MaterialType, L
     return listingToList(cardQuantities)
   }
 
-  setupHeroes() {
+  setupHeroes(options: NidavellirOptions) {
+    const heroes = options.thingvellir ? [...heroCards, ...thingvellirHeroCards] : heroCards
     this.material(MaterialType.Card).createItems(
-      heroCards.map((front) => ({ id: { back: CardDeck.Hero, front }, location: { type: LocationType.HeroesDeck } }))
+      heroes.map((front) => ({ id: { back: CardDeck.Hero, front }, location: { type: LocationType.HeroesDeck } }))
     )
   }
 
@@ -110,6 +150,7 @@ export class NidavellirSetup extends MaterialGameSetup<PlayerId, MaterialType, L
 
   setupTavern(options: NidavellirOptions): MaterialMove[] {
     const cardsByTavern = Math.max(MIN_DWARVES_PER_TAVERN, options.players)
+    if (options.idavoll) return getEnteringCards(this.game).flatMap(({ tavern, cards }) => this.material(MaterialType.Card).index(cards.getIndexes()).moveItems({ type: LocationType.Tavern, id: tavern }))
     const drawnCards = this.material(MaterialType.Card)
       .location((location) => LocationType.Age1Deck === location.type)
       .sort((card) => -card.location.x!)
