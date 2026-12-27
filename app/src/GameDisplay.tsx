@@ -3,6 +3,7 @@ import { css, Global } from '@emotion/react'
 import { DevToolsHub, GameTable, usePlayers } from '@gamepark/react-game'
 import { ArmyColumns } from './table/ArmyColumns'
 import { ArmyTitle } from './table/ArmyTitle'
+import { BackToChoice } from './table/BackToChoice'
 import { BackToMyArmy } from './table/BackToMyArmy'
 import { TakeCardButtons } from './table/TakeCardButtons'
 import { FlightShield } from './table/FlightShield'
@@ -59,6 +60,7 @@ const Table = () => {
           <PlayerPanels />
           <ViewButtons />
           <BackToMyArmy />
+          <BackToChoice />
         </div>
         {process.env.NODE_ENV === 'development' && <DevToolsHub />}
       </GameTable>

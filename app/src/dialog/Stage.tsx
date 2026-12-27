@@ -87,6 +87,6 @@ export const Stage: FC = () => {
   }, [needed, heroes, rules.game.rule?.id, rules.game.rule?.player])
   const Dialog = view && dialogs[view]
   if (!Dialog) return null
-  // Each decision starts with a new dialog, but what you are reading stays while the others play
-  return <Dialog key={view === View.Expansions || view === View.Armies ? view : `${view} ${rules.game.rule?.id} ${rules.game.rule?.player}`} />
+  // Each decision starts with a new dialog, but what you are reading stays while the others play, and the distinctions while they are given one after the other
+  return <Dialog key={[View.Expansions, View.Armies, View.Distinctions].includes(view) ? view : `${view} ${rules.game.rule?.id} ${rules.game.rule?.player}`} />
 }

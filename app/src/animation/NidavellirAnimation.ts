@@ -4,7 +4,7 @@ import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { and, isRule, MaterialGameAnimations, MaterialTutorial } from '@gamepark/react-game'
 import { AnimationStep } from '@gamepark/react-client'
 import { isEndPlayerTurn, isMoveItem, isMoveItemType, isSetTutorialStep, isShuffle, isStartPlayerTurn, isStartRule, isStartSimultaneousRule, MaterialMove } from '@gamepark/rules-api'
-import { getLanding, isChosenCard, isCoinOutOfSight, isDealtOutOfSight, isGivenCoin, isGreatGain, showcaseLocator, startLocator } from './showcase'
+import { getLanding, isChosenCard, isCoinOutOfSight, isDealtOutOfSight, isDrawnToChoose, isGivenCoin, isGreatGain, showcaseLocator, startLocator } from './showcase'
 import { sharpCss } from './sharpCss'
 import { tavernAnnouncement } from '../table/announcement'
 
@@ -63,6 +63,9 @@ nidavellirAnimations.configure(isShuffle).skip()
 // While you look at an army on a vertical screen, the taverns and the camp are not there: nothing to watch, and no time to wait
 nidavellirAnimations.configure(isDealtOutOfSight).skip()
 nidavellirAnimations.configure(isCoinOutOfSight).skip()
+
+// They are all in the dialog at once, that opens with them
+nidavellirAnimations.configure(isDrawnToChoose).skip()
 
 nidavellirAnimations
   .configure((move) => isMoveItemType(MaterialType.Card)(move) && move.location.type === LocationType.Tavern)
