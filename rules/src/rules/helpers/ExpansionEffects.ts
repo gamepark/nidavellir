@@ -1,4 +1,4 @@
-import { isDeleteItemType, isMoveItemType, ItemMove, MaterialMove, MaterialRulesPart } from '@gamepark/rules-api'
+import { isDeleteItemType, isMoveItemType, ItemMove, MaterialMove, MaterialRulesPart, MoveItem } from '@gamepark/rules-api'
 import { Card, CardId, Cards, isAnyClassCard, isAse, isGiant, isHero, isValkyrie } from '../../cards/Cards'
 import { MythologyDescription } from '../../cards/MythologyCards'
 import { Coins } from '../../coins/Coins'
@@ -19,6 +19,7 @@ export class ExpansionEffects extends MaterialRulesPart {
       return new Mythology(this.game).advance(move.location.player, Card.Hildr)
     }
     if (isDeleteItemType(MaterialType.Card)(move)) return this.releaseReservation(move.itemIndex)
+    if (isMoveItemType(MaterialType.Coin)(move)) this.countLostCoin(move)
     if (!isMoveItemType(MaterialType.Card)(move) || move.location.type === undefined) return []
     const item = this.material(MaterialType.Card).getItem<CardId>(move.itemIndex)
     if (item.location.type === move.location.type) return []
@@ -31,6 +32,13 @@ export class ExpansionEffects extends MaterialRulesPart {
     if (move.location.type === LocationType.Army && !isAnyClassCard(card)) moves.push(...this.getOlrunMoves(player, move.location.id))
     if (isHero(card) && item.location.type === LocationType.HeroesDeck && this.game.rule?.id === RuleId.RecruitHero) moves.push(...new Mythology(this.game).advance(player, Card.Sigrdrifa))
     return moves
+  }
+
+  /** Járnglófi: the total changes when the coin is seen. The usual exchange coin is worth nothing */
+  countLostCoin(move: MoveItem) {
+    if (move.location.type !== LocationType.Discard) return
+    const { id = move.reveal?.id, location } = this.material(MaterialType.Coin).getItem<Coin>(move.itemIndex)
+    if (id === Coin.HuntingMasterCoin) this.memorize(Memory.TotalCoinValue, (total: number) => total - Coins[Coin.HuntingMasterCoin].value, location.player)
   }
 
   /** The card Loki reserved has been taken, or leaves the game */
@@ -62,7 +70,6 @@ export class ExpansionEffects extends MaterialRulesPart {
     const item = coin.getItem<Coin>()
     if (!item) return []
     if (keepCurrentBid && item.location.type === LocationType.PlayerBoard && item.location.rotation && item.location.id === this.remind(Memory.Tavern)) return []
-    this.memorize(Memory.TotalCoinValue, (total: number) => total - Coins[item.id].value, player)
     return [coin.moveItem({ type: LocationType.Discard, id: MaterialType.Coin })]
   }
 }

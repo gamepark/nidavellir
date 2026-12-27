@@ -38,7 +38,7 @@ export enum Memory {
   BrisingamensPlayed,
   /** Who played the card that makes the others discard */
   EffectPlayer,
-  /** The bonuses still to give, and the coins that already got theirs */
+  /** The bonuses already given, and the coins that got them */
   CoinTransformations,
   DiscardCount,
   SpecialCard
@@ -70,7 +70,7 @@ export type Pending = {
 }
 
 export type CoinTransformations = {
-  bonuses: number[]
+  given: number[]
   coins: number[]
 }
 

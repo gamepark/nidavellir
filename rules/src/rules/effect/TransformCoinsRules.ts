@@ -1,4 +1,4 @@
-import { CustomMove, isCustomMoveType, isMoveItemType, ItemMove, Material, MaterialItem, MaterialMove } from '@gamepark/rules-api'
+import { CustomMove, isCustomMoveType, isMoveItemType, isStartPlayerTurn, ItemMove, Material, MaterialItem, MaterialMove, RuleMove } from '@gamepark/rules-api'
 import { uniq } from 'es-toolkit'
 import { CoinColor } from '../../coins/CoinDescription'
 import { Coins } from '../../coins/Coins'
@@ -8,6 +8,7 @@ import { MaterialType } from '../../material/MaterialType'
 import { CustomMoveType } from '../../moves/CustomMoveType'
 import { isExchangeCoin } from '../../utils/coin.utils'
 import { CoinTransformations, Memory } from '../Memory'
+import PlayerTurn from '../helpers/PlayerTurn'
 import { TransformCoinRules } from './TransformCoinRules'
 
 export type TransformCoinData = { coin: number; bonus: number }
@@ -21,12 +22,30 @@ export abstract class TransformCoinsRules extends TransformCoinRules {
   abstract getCoins(coins: Material): Material
 
   onRuleStart(): MaterialMove[] {
-    this.memorize<CoinTransformations>(Memory.CoinTransformations, { bonuses: this.bonuses, coins: [] })
+    this.memorize<CoinTransformations>(Memory.CoinTransformations, { given: [], coins: [] })
     return this.nextMoves
   }
 
+  onRuleEnd(move?: RuleMove) {
+    this.forget(Memory.CoinTransformations)
+    if (this.isUnknown && move && isStartPlayerTurn(move)) new PlayerTurn(this.game, this.player).followPending(move.id)
+    return super.onRuleEnd(move)
+  }
+
+  /** Only what everybody saw is memorized: the other players do not know the coins, nor what they can get */
   get transformations() {
     return this.remind<CoinTransformations>(Memory.CoinTransformations)
+  }
+
+  get remainingBonuses() {
+    const bonuses = this.bonuses.slice()
+    for (const bonus of this.transformations.given) bonuses.splice(bonuses.indexOf(bonus), 1)
+    return bonuses
+  }
+
+  /** On the screen of another player: what follows comes from the server */
+  get isUnknown() {
+    return this.material(MaterialType.Coin).player(this.player).getItems().some((coin) => coin.id === undefined)
   }
 
   get playerCoins() {
@@ -36,12 +55,13 @@ export abstract class TransformCoinsRules extends TransformCoinRules {
   }
 
   getPlayerMoves(): MaterialMove[] & any {
-    const { bonuses, coins } = this.transformations
+    const { coins } = this.transformations
     const available = this.getCoins(this.playerCoins.index((index) => !coins.includes(index)))
-    return uniq(bonuses).flatMap((bonus) => available.getIndexes().map((coin) => this.customMove(CustomMoveType.TransformCoin, { coin, bonus })))
+    return uniq(this.remainingBonuses).flatMap((bonus) => available.getIndexes().map((coin) => this.customMove(CustomMoveType.TransformCoin, { coin, bonus })))
   }
 
   get nextMoves(): MaterialMove[] {
+    if (this.isUnknown) return []
     const moves: MaterialMove[] = this.getPlayerMoves()
     if (moves.length > 1) return []
     if (moves.length === 1) return moves
@@ -51,21 +71,20 @@ export abstract class TransformCoinsRules extends TransformCoinRules {
   onCustomMove(move: CustomMove): MaterialMove[] {
     if (!isCustomMoveType(CustomMoveType.TransformCoin)(move)) return []
     const { coin, bonus }: TransformCoinData = move.data
-    const { bonuses, coins } = this.transformations
-    const index = bonuses.indexOf(bonus)
-    this.memorize<CoinTransformations>(Memory.CoinTransformations, { bonuses: bonuses.filter((_, i) => i !== index), coins })
+    const { given, coins } = this.transformations
+    this.memorize<CoinTransformations>(Memory.CoinTransformations, { given: [...given, bonus], coins })
     this.memorize(Memory.TransformBonus, bonus)
     return this.material(MaterialType.Coin)
       .index(coin)
       .moveItems((item: MaterialItem) =>
-        Coins[item.id as Coin].color === CoinColor.Bronze ? { type: LocationType.Discard, id: MaterialType.Coin } : { type: LocationType.Treasure }
+        Coins[item.id as Coin]?.color === CoinColor.Bronze ? { type: LocationType.Discard, id: MaterialType.Coin } : { type: LocationType.Treasure }
       )
   }
 
   afterItemMove(move: ItemMove): MaterialMove[] {
     if (isMoveItemType(MaterialType.Coin)(move) && (move.location.type === LocationType.Hand || move.location.type === LocationType.PlayerBoard)) {
-      const { bonuses, coins } = this.transformations
-      this.memorize<CoinTransformations>(Memory.CoinTransformations, { bonuses, coins: [...coins, move.itemIndex] })
+      const { given, coins } = this.transformations
+      this.memorize<CoinTransformations>(Memory.CoinTransformations, { given, coins: [...coins, move.itemIndex] })
       return this.nextMoves
     }
     return super.afterItemMove(move)
@@ -77,7 +96,6 @@ export abstract class TransformCoinsRules extends TransformCoinRules {
   }
 
   get endTransformations(): MaterialMove[] {
-    this.forget(Memory.CoinTransformations)
     const hand = this.material(MaterialType.Coin).player(this.player).location(LocationType.Hand)
     return [...(hand.length ? [hand.shuffle()] : []), ...this.end]
   }

@@ -319,16 +319,28 @@ export default class PlayerTurn extends MaterialRulesPart {
     while (pending.length) {
       const effect = pending.pop()!
       if (!this.isPossible(effect)) continue
-      this.savePending(pending)
-      if (effect.bonus !== undefined) this.memorize(Memory.TransformBonus, effect.bonus)
-      if (effect.card !== undefined) this.memorize(Memory.SpecialCard, effect.card)
-      if (effect.free) this.memorize(Memory.FreeHeroes, (count: number = 0) => count + 1, this.player)
+      this.applyPending(pending, effect)
       return [this.startPlayerTurn(effect.id, this.player)]
     }
     this.savePending(pending)
     const previousRule = this.previousRule
     if (!previousRule || previousRule.id === this.ruleId) return []
     return [this.startPlayerTurn(previousRule.id, this.player)]
+  }
+
+  applyPending(pending: Pending[], effect: Pending) {
+    this.savePending(pending)
+    if (effect.bonus !== undefined) this.memorize(Memory.TransformBonus, effect.bonus)
+    if (effect.card !== undefined) this.memorize(Memory.SpecialCard, effect.card)
+    if (effect.free) this.memorize(Memory.FreeHeroes, (count: number = 0) => count + 1, this.player)
+  }
+
+  /** For whoever could not tell that an effect was over, because of what is hidden: the rule that starts says which effect comes */
+  followPending(next: RuleId) {
+    const pending = this.pending.slice()
+    const index = pending.map(({ id }) => id).lastIndexOf(next)
+    if (index === -1) this.savePending([])
+    else this.applyPending(pending.slice(0, index), pending[index])
   }
 
   savePending(pending: Pending[]) {

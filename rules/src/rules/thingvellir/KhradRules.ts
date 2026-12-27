@@ -15,6 +15,6 @@ export class KhradRules extends TransformCoinsRules {
   }
 
   getPlayerMoves() {
-    return this.transformations.bonuses.length ? super.getPlayerMoves() : []
+    return this.remainingBonuses.length ? super.getPlayerMoves() : []
   }
 }
