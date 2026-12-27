@@ -50,20 +50,18 @@ const Panel: FC<{ player: PlayerId }> = ({ player }) => {
   )
 }
 
-/** To compare the armies at a glance: in gold, the most ranks of the class */
+/** To compare the armies at a glance */
 const Ranks: FC<{ player: PlayerId }> = ({ player }) => {
   const { t } = useTranslation()
   const { rules, places } = useTable()
+  const army = new Army(rules.game, player)
   return (
     <div css={[ranksCss, places.isPortrait && portraitRanksCss]}>
-      {dwarfTypes.map((type) => {
-        const [count, ...others] = [player, ...rules.players.filter((other) => other !== player)].map((other) => new Army(rules.game, other).countGradesOfType(type))
-        return (
-          <i key={type} css={count > 0 && others.every((other) => other <= count) && mostCss} style={{ backgroundColor: armyClasses[type].color }} title={t(`dwarf-card.class.${type}`)}>
-            {count}
+      {dwarfTypes.map((type) => (
+        <i key={type} style={{ backgroundColor: armyClasses[type].color }} title={t(`dwarf-card.class.${type}`)}>
+          {army.countGradesOfType(type)}
           </i>
-        )
-      })}
+      ))}
     </div>
   )
 }
@@ -92,13 +90,6 @@ const portraitRanksCss = css`
 
   > i {
     font-size: 1.65em;
-  }
-`
-
-const mostCss = css`
-  && {
-    color: #ffe08a;
-    box-shadow: inset 0 0 0 0.1em #ffd15c;
   }
 `
 
