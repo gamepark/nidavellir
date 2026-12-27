@@ -12,7 +12,7 @@ const actionsCss = css`
   bottom: 0;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
   gap: 0.5em;
   margin-top: 0.8em;
   padding: 0.6em 0;

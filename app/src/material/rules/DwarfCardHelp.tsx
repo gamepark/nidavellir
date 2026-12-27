@@ -135,7 +135,7 @@ const DwarfRules = (props: MaterialHelpProps) => {
       )}
       <ScoreRules {...props} />
       <HelpActions>
-        {chooseDwarfCard && <ColumnButton move={chooseDwarfCard} {...props} />}
+        {chooseDwarfCard && <ColumnButton move={chooseDwarfCard} only {...props} />}
         {discard && (
           <PlayMoveButton move={discard} onPlay={closeDialog} css={moveButtonCss}>
             {t('rule.card.moves.discard')}
@@ -239,7 +239,7 @@ const ChooseHeroMoves: FC<MaterialHelpProps> = (props) => {
   return (
     <HelpActions>
       {chooseHeroMoves.map((move) => (
-        <ColumnButton key={JSON.stringify(move)} move={move} {...props} />
+        <ColumnButton key={JSON.stringify(move)} move={move} only={chooseHeroMoves.length === 1} {...props} />
       ))}
     </HelpActions>
   )

@@ -96,8 +96,13 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
         /* Large enough for a finger, even on a phone held sideways */
         @media (pointer: coarse) {
           min-height: 38px;
+          padding: 0.3em 0.7em;
           font-size: max(0.78em, 14px);
         }
+      }
+
+      && > div {
+        white-space: nowrap;
       }
 
       && > div > div > div {

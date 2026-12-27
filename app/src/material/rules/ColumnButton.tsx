@@ -7,16 +7,18 @@ import { moveButtonCss, moveButtonIconCss } from '../../theme/moveButtonCss'
 
 type ColumnButtonProps = {
   move: MoveItem
+  /** There is no choice of column: the button takes the card */
+  only?: boolean
 } & MaterialHelpProps
 
 export const ColumnButton = (props: ColumnButtonProps) => {
   const { t } = useTranslation()
-  const { move, closeDialog } = props
+  const { move, only, closeDialog } = props
   const icon = getDwarfIcon(move)
   return (
     <PlayMoveButton move={move} css={moveButtonCss} onPlay={closeDialog}>
       <div css={moveButtonIconCss(icon)} />
-      {t(getToColumnText(move))}
+      {t(only ? 'tavern.card.take' : getToColumnText(move))}
     </PlayMoveButton>
   )
 }
