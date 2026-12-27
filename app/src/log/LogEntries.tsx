@@ -73,7 +73,7 @@ const PowerSentence: FC<{ power: Card; i18nKey: string; player?: PlayerId; pictu
       </div>
       {pictures.map((picture, index) => (
         <Fragment key={index}>
-          {index > 0 && <i>⇄</i>}
+          {index > 0 && <span>{t('log.power.for')}</span>}
           {picture}
         </Fragment>
       ))}
@@ -369,7 +369,6 @@ const powerCss = css`
   gap: 0.5em;
 
   > div {
-    flex: 1;
     display: grid;
     gap: 0.25em;
     margin-left: 0.2em;
@@ -378,11 +377,6 @@ const powerCss = css`
 
   > button {
     flex: none;
-  }
-
-  > i {
-    font-style: normal;
-    color: ${colors.gold};
   }
 `
 
