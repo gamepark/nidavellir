@@ -1,8 +1,7 @@
 import { MaterialGame } from '@gamepark/rules-api'
-import { FC, useEffect, useState } from 'react'
+import { FC, useCallback, useEffect, useState } from 'react'
 import { GameDisplay } from './GameDisplay'
-import { FailuresDialog, FullscreenDialog, ImagesProgress, LoadingScreen, MaterialHeader, MaterialImageLoader, Menu, useGame } from '@gamepark/react-game'
-import { Memory } from '@gamepark/nidavellir/rules/Memory'
+import { FailuresDialog, FullscreenDialog, MaterialHeader, Menu, useGame } from '@gamepark/react-game'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { EnterDwarvesHeader } from './headers/EnterDwarvesHeader'
 import { BidHeader } from './headers/BidHeader'
@@ -23,6 +22,7 @@ import { DagdaHeader } from './headers/DagdaHeader'
 import { DrawCardHeader } from './headers/DrawCardHeader'
 import { ThrudHeader } from './headers/ThrudHeader'
 import { UlineHeader } from './headers/UlineHeader'
+import { Loading } from './Loading'
 import { ExpansionHeader } from './headers/ExpansionHeader'
 import { YludHeader } from './headers/YludHeader'
 
@@ -30,7 +30,7 @@ export default function App() {
   const game = useGame<MaterialGame>()
   const [isJustDisplayed, setJustDisplayed] = useState(true)
   const [isImagesLoading, setImagesLoading] = useState(true)
-  const [progress, setProgress] = useState<ImagesProgress>()
+  const onImagesLoad = useCallback(() => setImagesLoading(false), [])
   useEffect(() => {
     setTimeout(() => setJustDisplayed(false), 1000)
   }, [])
@@ -38,22 +38,14 @@ export default function App() {
   return (
     <>
       <GameDisplay />
-      <LoadingScreen display={loading} gameBox={getBoxes(game)} progress={progress} />
+      <Loading display={loading} onImagesLoad={onImagesLoad} />
       <MaterialHeader rulesStepsHeaders={RulesHeaders} loading={loading} />
-      <MaterialImageLoader onImagesLoad={() => setImagesLoading(false)} onProgress={setProgress} />
       <Menu />
       <FailuresDialog />
       <FullscreenDialog />
     </>
   )
 }
-
-/** The boxes of the expansions come beside the one of the game, as soon as it is known */
-const getBoxes = (game?: MaterialGame) => [
-  '/box-640.png',
-  ...(game?.memory[Memory.Thingvellir] ? ['/box-thingvellir.png'] : []),
-  ...(game?.memory[Memory.Idavoll] ? ['/box-idavoll.png'] : [])
-]
 
 const RulesHeaders: Record<RuleId, FC> = {
   [RuleId.EnterDwarves]: EnterDwarvesHeader,

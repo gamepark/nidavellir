@@ -12,23 +12,25 @@ type GameDialogProps = {
   hint?: ReactNode
   /** By default, the view that opened it is closed */
   close?: () => void
+  /** When this window follows another one */
+  back?: () => void
   className?: string
 }
 
 /** Every window of the game: the dialog of the framework, with a title. The cards named or displayed inside are read on its next page */
-export const GameDialog: FC<PropsWithChildren<GameDialogProps>> = ({ title, hint, close, className, children }) => {
+export const GameDialog: FC<PropsWithChildren<GameDialogProps>> = ({ title, hint, close, back, className, children }) => {
   const { rules, places } = useTable()
   const closeView = useCloseView()
   const [pages, setPages] = useState<Card[]>([])
   const page = pages[pages.length - 1]
   return (
-    <RulesDialog open close={close ?? closeView} back={page === undefined ? undefined : () => setPages(pages.slice(0, -1))} backdropCss={!!rules.game.tutorial && behindTutorialCss}>
+    <RulesDialog open close={close ?? closeView} back={page === undefined ? back : () => setPages(pages.slice(0, -1))} backdropCss={!!rules.game.tutorial && behindTutorialCss}>
       <CardPages value={(card) => setPages([...pages, card])}>
         {page !== undefined ? (
           <CardPage key={pages.length} card={page} />
         ) : (
           <div css={[contentCss, places.isPortrait && portraitCss, !!rules.game.tutorial && lowerCss]} className={className}>
-            <header css={headerCss}>
+            <header css={[headerCss, !!back && besideBackCss]}>
               <h2 css={titleCss}>{title}</h2>
               {hint && <p css={textCss}>{hint}</p>}
             </header>
@@ -70,6 +72,11 @@ const contentCss = css`
 const portraitCss = css`
   gap: 1.6em;
   padding: 2em 1.6em;
+`
+
+/** The arrow is in the corner of the title */
+const besideBackCss = css`
+  padding-left: max(4.4em, 34px);
 `
 
 const headerCss = css`
