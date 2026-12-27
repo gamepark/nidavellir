@@ -1,3 +1,4 @@
+import { dwarfTypes } from '@gamepark/nidavellir/cards/DwarfDescription'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { PlayerBoardSpace, tokenSpaces } from '@gamepark/nidavellir/material/PlayerBoardSpace'
@@ -139,6 +140,29 @@ const neededViews: Partial<Record<RuleId, View>> = {
   [RuleId.Dagda]: View.Thor,
   [RuleId.HofudDiscard]: View.Thor,
   [RuleId.Brisingamens]: View.Thor
+}
+
+/** You choose a column of your army, for a card or for what it follows */
+export const isChoosingColumn = (context: TableContext) => getNeededView(context) === View.Class && getShownPlayer(context) === context.player && !hasJustChosen(context)
+
+/** The classes for which a giant of the player on display waits for a card */
+export const getWaitingGiants = (context: TableContext) => {
+  const mythology = new Mythology(context.rules.game)
+  const player = getShownPlayer(context)
+  return dwarfTypes.flatMap((type) => {
+    const giant = mythology.getGiant(player, type)
+    return giant === undefined ? [] : [{ type, giant }]
+  })
+}
+
+/** What hangs above the columns: the plates of a choice, or the tokens of the giants */
+export const plate = { portrait: 7, landscape: 6.6, ratio: 60 / 56 }
+export const giantToken = 4.6
+
+/** The room it needs there */
+export const getRoomAboveArmy = (context: TableContext, plateWidth: number) => {
+  if (isChoosingColumn(context)) return plateWidth * plate.ratio
+  return getWaitingGiants(context).length ? giantToken * 0.6 : 0
 }
 
 export const canUseThor = ({ rules, player }: TableContext) => player !== undefined && new Mythology(rules.game).hasPower(player, Card.Thor)

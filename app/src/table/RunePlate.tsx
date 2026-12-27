@@ -1,6 +1,6 @@
 import { FC, useId } from 'react'
 
-/** A plate of dark steel with a golden edge, that hangs from the top of a column, engraved with a rune that points down */
+/** A plate of dark steel with a golden edge, above a column, engraved with a rune that points down to it */
 export const RunePlate: FC = () => {
   const id = useId()
   return (
