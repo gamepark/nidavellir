@@ -1,4 +1,5 @@
 import { Card, CardDeck } from '@gamepark/nidavellir/cards/Cards'
+import { interfaceImages } from '../images/interfaceImages'
 import { css } from '@emotion/react'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
@@ -89,6 +90,11 @@ export class DwarfCardDescription extends CardDescription {
   width = 5.4
   height = 8
   borderRadius = 0.3
+
+  /** The first pieces to load also bring the pictures that belong to no piece */
+  getImages() {
+    return [...interfaceImages, ...super.getImages()]
+  }
 
   helpDisplay = CardHelpDisplay
 

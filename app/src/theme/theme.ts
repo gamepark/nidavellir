@@ -66,6 +66,7 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       opacity: 1;
     `,
     historyEntry: css`
+      border-radius: 0;
       border-bottom: 0.05em solid #a58a5c40;
     `
   },
