@@ -28,8 +28,8 @@ const columnGap = 0.5
 /** The grades printed on a card are this far apart, for a width of 1 */
 const gradeStep = 0.235
 
-/** The armies of all the players with all their cards, two by two: the window scrolls. On a vertical screen, one under the other */
-export const ArmiesDialog: FC = () => {
+/** The armies of all the players with all their cards, two by two: the window scrolls. On a vertical screen, one under the other. By default, closing it goes back to the table */
+export const ArmiesDialog: FC<{ close?: () => void; back?: () => void }> = ({ close, back }) => {
   const { t } = useTranslation()
   const { rules, context } = useTable()
   const { isPortrait, width } = useDialogSize()
@@ -39,7 +39,7 @@ export const ArmiesDialog: FC = () => {
   const columnWidth = (armyWidth - 5 * columnGap) / 6
   const most = new Map(dwarfTypes.map((type) => [type, Math.max(1, ...players.map((player) => new Army(rules.game, player).countGradesOfType(type)))]))
   return (
-    <GameDialog title={t('view.armies.title')} hint={t('view.armies.help')}>
+    <GameDialog title={t('view.armies.title')} hint={t('view.armies.help')} close={close} back={back}>
       <div css={armiesCss} style={{ gridTemplateColumns: `repeat(${perLine}, ${armyWidth}em)` }}>
         {players.map((player) => (
           <PlayerArmy key={player} player={player} columnWidth={columnWidth} most={most} />

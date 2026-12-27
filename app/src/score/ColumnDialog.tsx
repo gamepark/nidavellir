@@ -18,7 +18,7 @@ export const ColumnDialog: FC<ColumnDialogProps> = ({ type, player, close }) => 
   const { t } = useTranslation()
   const { places } = useTable()
   const [isWholeScore, setWholeScore] = useState(false)
-  if (isWholeScore) return <ScoreDialog player={player} close={close} />
+  if (isWholeScore) return <ScoreDialog player={player} close={close} back={() => setWholeScore(false)} />
   return (
     <RulesDialog open close={close}>
       <div css={[contentCss, places.isPortrait && portraitCss]}>

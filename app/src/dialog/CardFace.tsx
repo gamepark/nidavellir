@@ -32,7 +32,7 @@ export const CardFace: FC<PropsWithChildren<CardFaceProps>> = ({ card, width, is
   const { isLongPress, ...longPress } = useLongPress(() => (move ? choose(move) : openCard(card)))
   return (
     <button
-      css={[cardCss, isSelected ? selectedCss : isPlayable && playableCss, width < readableWidth && hoverCss]}
+      css={[cardCss, isSelected ? selectedCss : isPlayable && playableCss]}
       style={{ width: `${width}em` }}
       className={className}
       aria-label={getName(card)}
@@ -43,9 +43,10 @@ export const CardFace: FC<PropsWithChildren<CardFaceProps>> = ({ card, width, is
       }}
       {...(onClick && longPress)}
       onContextMenu={(event) => event.preventDefault()}
-      onPointerEnter={(event) => event.pointerType === 'mouse' && growReadable(event.currentTarget, width)}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && width < readableWidth && growReadable(event.currentTarget, width)}
+      onPointerLeave={(event) => (event.currentTarget.firstElementChild as HTMLElement).hidePopover?.()}
     >
-      <div css={faceCss}>
+      <div popover="manual" css={faceCss}>
         <Piece type={MaterialType.Card} itemId={{ front: card }} width={width} />
         {children}
       </div>
@@ -53,8 +54,30 @@ export const CardFace: FC<PropsWithChildren<CardFaceProps>> = ({ card, width, is
   )
 }
 
+/**
+ * The hover of the cards on the table: only what is drawn grows, the neighbours are still under the mouse.
+ * As a popover, it goes above the window, that would cut it: only the edges of the screen stop it
+ */
 const faceCss = css`
   position: relative;
+  inset: auto;
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+
+  &:popover-open {
+    position: fixed;
+    left: var(--left);
+    top: var(--top);
+    transform: var(--hover);
+    pointer-events: none;
+  }
 `
 
 const cardCss = css`
@@ -75,39 +98,19 @@ const cardCss = css`
   }
 `
 
-/** What cuts a card that would go further: the content of the dialog, that scrolls, or the screen */
-const getBounds = (element: HTMLElement) => {
-  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
-    if (getComputedStyle(parent).overflowY !== 'visible') return parent.getBoundingClientRect()
-  }
-  return new DOMRect(0, 0, window.innerWidth, window.innerHeight)
-}
-
-/** The card reaches the same size as on the table. It is only measured once, when the mouse arrives: the rest is the CSS below */
+/** The card reaches the same size as on the table. It is only measured once, when the mouse arrives: the rest is the CSS above */
 const growReadable = (element: HTMLElement, width: number) => {
   const { x, y, width: pixels, height } = element.getBoundingClientRect()
-  const bounds = getBounds(element)
-  const em = pixels / width
-  const growth = Math.min(readableWidth / width, bounds.height / height)
+  const growth = Math.min(readableWidth / width, window.innerHeight / height)
   const center = { x: x + pixels / 2, y: y + height / 2 }
-  const left = keepInside(center.x, pixels * growth, bounds.left, bounds.right) - center.x
-  const top = keepInside(center.y, height * growth, Math.max(bounds.top, 0), Math.min(bounds.bottom, window.innerHeight)) - center.y
-  element.style.setProperty('--hover', `translate(${left / em}em, ${top / em}em) scale(${growth})`)
+  const left = keepInside(center.x, pixels * growth, 0, window.innerWidth) - center.x
+  const top = keepInside(center.y, height * growth, 0, window.innerHeight) - center.y
+  const face = element.firstElementChild as HTMLElement
+  face.style.setProperty('--left', `${x}px`)
+  face.style.setProperty('--top', `${y}px`)
+  face.style.setProperty('--hover', `translate(${left}px, ${top}px) scale(${growth})`)
+  face.showPopover?.()
 }
-
-/** The hover of the cards on the table: only what is drawn grows, the neighbours are still under the mouse */
-const hoverCss = css`
-  @media (hover: hover) {
-    &&:hover {
-      z-index: 3;
-
-      > div {
-        pointer-events: none;
-        transform: var(--hover);
-      }
-    }
-  }
-`
 
 const playableCss = css`
   && {

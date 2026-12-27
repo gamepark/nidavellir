@@ -4,26 +4,28 @@ import Army from '@gamepark/nidavellir/rules/helpers/Army'
 import { Score } from '@gamepark/nidavellir/rules/helpers/Score'
 import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { RulesDialog, usePlayerName } from '@gamepark/react-game'
-import { FC } from 'react'
+import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { armyColumns, View } from '../locator/TableLayout'
-import { useChangeView, useTable } from '../table/useTable'
+import { armyColumns } from '../locator/TableLayout'
+import { useTable } from '../table/useTable'
 import { colors, displayFont } from '../theme/theme'
+import { ArmiesDialog } from './ArmiesDialog'
 import { ClassCards } from './ClassCards'
 import { getCalculation } from './getCalculation'
 import { linkCss } from './linkCss'
 import { ScoreLabel } from './ScoreLabel'
 
-/** Where the points of a player come from, with the calculation of each class */
-export const ScoreDialog: FC<{ player: PlayerId; close: () => void }> = ({ player, close }) => {
+/** Where the points of a player come from, with the calculation of each class. It follows the dialog of a class */
+export const ScoreDialog: FC<{ player: PlayerId; close: () => void; back: () => void }> = ({ player, close, back }) => {
   const { t } = useTranslation()
   const { rules, places } = useTable()
-  const changeView = useChangeView()
+  const [isComparing, setComparing] = useState(false)
   const name = usePlayerName(player)
   const score = new Score(rules.game, player)
   const army = new Army(rules.game, player)
+  if (isComparing) return <ArmiesDialog close={close} back={() => setComparing(false)} />
   return (
-    <RulesDialog open close={close}>
+    <RulesDialog open close={close} back={back}>
       <div css={[contentCss, places.isPortrait && portraitCss]}>
         <h2>{name}</h2>
         <table>
@@ -66,13 +68,7 @@ export const ScoreDialog: FC<{ player: PlayerId; close: () => void }> = ({ playe
         </table>
         <div>
           <ClassCards />
-          <button
-            css={linkCss}
-            onClick={() => {
-              close()
-              changeView(View.Armies)
-            }}
-          >
+          <button css={linkCss} onClick={() => setComparing(true)}>
             {t('view.armies')}
           </button>
         </div>
@@ -90,7 +86,8 @@ const contentCss = css`
 
   > h2 {
     grid-column: 1 / -1;
-    margin: 0 2em 0.4em 0;
+    /* Between the arrow and the cross */
+    margin: 0 2em 0.4em max(1.2em, 34px);
     font: bold 4.4em/1.1 ${displayFont};
   }
 
