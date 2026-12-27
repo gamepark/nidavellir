@@ -6,6 +6,7 @@ import { keepInside, readableWidth } from '../locator/readableCard'
 import { useCardTexts } from '../material/useCardTexts'
 import { useOpenCard } from './CardPages'
 import { Piece } from './Piece'
+import { useLongPress } from './useLongPress'
 
 type CardFaceProps = {
   card: Card
@@ -14,7 +15,7 @@ type CardFaceProps = {
   isSelected?: boolean
   /** It can be chosen, and it is not yet */
   isPlayable?: boolean
-  /** By default, a click opens its sheet */
+  /** By default, a click opens its sheet. Otherwise, a long press does */
   onClick?: () => void
   className?: string
 }
@@ -23,6 +24,7 @@ type CardFaceProps = {
 export const CardFace: FC<PropsWithChildren<CardFaceProps>> = ({ card, width, isSelected, isPlayable, onClick, className, children }) => {
   const { getName } = useCardTexts()
   const openCard = useOpenCard()
+  const { isLongPress, ...longPress } = useLongPress(() => openCard(card))
   return (
     <button
       css={[cardCss, isSelected ? selectedCss : isPlayable && playableCss, width < readableWidth && hoverCss]}
@@ -30,7 +32,12 @@ export const CardFace: FC<PropsWithChildren<CardFaceProps>> = ({ card, width, is
       className={className}
       aria-label={getName(card)}
       aria-pressed={onClick && isSelected}
-      onClick={onClick ?? (() => openCard(card))}
+      onClick={() => {
+        if (!onClick) openCard(card)
+        else if (!isLongPress()) onClick()
+      }}
+      {...(onClick && longPress)}
+      onContextMenu={(event) => event.preventDefault()}
       onPointerEnter={(event) => event.pointerType === 'mouse' && growReadable(event.currentTarget, width)}
     >
       <div css={faceCss}>
@@ -58,6 +65,8 @@ const cardCss = css`
     background: none;
     box-shadow: 0 0.3em 0.9em #0009;
     cursor: pointer;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 `
 

@@ -13,6 +13,7 @@ type Rules = Pick<MaterialRules, 'material' | 'game'>
 const coinShowcaseSize = 26
 
 const armyLocations = [LocationType.Army, LocationType.CommandZone, LocationType.Captured]
+const decks = [LocationType.Age1Deck, LocationType.Age2Deck, LocationType.MythologyDeck, LocationType.CampDeck]
 /** What is chosen in a dialog */
 const dialogLocations = [LocationType.HeroesDeck, LocationType.Hand, LocationType.Discard, LocationType.Reserve]
 
@@ -28,10 +29,9 @@ export const isGivenCoin = (move: MaterialMove, rules: Rules) =>
   [LocationType.Treasure, LocationType.Discard].includes(move.location.type!) &&
   rules.material(MaterialType.Coin).getItem(move.itemIndex)?.location.type !== LocationType.Treasure
 
-/** A hero, a distinction or a new coin: it is rare, everybody has the time to read it */
+/** A hero or a new coin: it is rare, everybody has the time to read it */
 export const isGreatGain = (move: MaterialMove, rules: Rules) =>
   isGainedCoin(move, rules) ||
-  (isMoveItemType(MaterialType.Distinction)(move) && move.location.type === LocationType.CommandZone) ||
   (isMoveItemType(MaterialType.Card)(move) && getOrigin(move.itemIndex, rules) === LocationType.HeroesDeck)
 
 /** A card that somebody chooses. Not when it was dragged: the player already brought it to its place */
@@ -51,6 +51,10 @@ export const isDealtOutOfSight = (move: MaterialMove, context: ItemContext | Mat
   if (type === LocationType.Tavern) return isTavernHidden(id, context) || !!getTavern(id, context).isSignOnly
   return type === LocationType.Camp && !getCamp(context)?.area
 }
+
+/** The cards you draw to choose one: their dialog shows them */
+export const isDrawnToChoose = (move: MaterialMove, { rules, player }: ItemContext | MaterialContext) =>
+  isMoveItemType(MaterialType.Card)(move) && move.location.type === LocationType.Hand && move.location.player === player && decks.includes(getOrigin(move.itemIndex, rules)!)
 
 /** The coins another player bids, or takes back in hand, while you do not look at this player. An exchange is shown to everybody */
 export const isCoinOutOfSight = (move: MaterialMove, context: ItemContext | MaterialContext) => {
