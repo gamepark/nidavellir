@@ -43,29 +43,29 @@ const keepOnScreen = (y: number, height: number) => {
   return Math.min(Math.max(y, header + (height - yMax) / 2), (yMax - height) / 2 - 1)
 }
 
-/** Under the taverns, on the army */
-const low = place({ x: 5, y: 26 }, 32)
-/** The same, where the three taverns take more room on a vertical screen */
-const underTaverns = place({ x: 5, y: 26 }, 45)
+/** Right under the open tavern, on the army */
+const low = place({ x: 0, y: 21 }, 32)
+/** Right under the three taverns. On a wide screen, it hides the tray of the coins, that would stick out around it */
+const underTaverns = place({ x: 0, y: 12 }, 45, 86)
 /** Over the taverns: the army is what matters. On a vertical screen there is room under it, unless it is short */
-const above = place({ x: -10, y: -16 }, 45, undefined, 21, 14)
-/** The coins are at the left of the army, or at the bottom of a vertical screen */
-const besideCoins = place({ x: 5, y: 36 }, 0)
+const above = place({ x: 0, y: -4 }, 45, undefined, 21, 14)
+/** Right under the tray of the coins. They are at the bottom of a vertical screen */
+const besideCoins = place({ x: 0, y: 33 }, 0)
 /** The coins and the three taverns: on a vertical screen, only the players and the buttons can be covered */
-const aboveTaverns = place({ x: 5, y: 36 }, -43)
-const firstSign = place({ x: 5, y: 36 }, 4)
-const secondSign = place({ x: 5, y: 36 }, 17)
-const thirdSign = place({ x: 5, y: 36 }, -15)
+const aboveTaverns = place({ x: 0, y: 33 }, -43)
+const firstSign = place({ x: 0, y: 33 }, 4)
+const secondSign = place({ x: 0, y: 33 }, 17)
+const thirdSign = place({ x: 0, y: 33 }, -15)
 /** On a vertical screen, the coins to exchange are at the top */
-const lowRight = place({ x: 5, y: 26 }, 28)
-/** Beside the column where the card goes */
-const recruitLeft = place({ x: 40, y: 30 }, 45, 50)
-const recruitRight = place({ x: -30, y: 30 }, 45, 50)
+const lowRight = place({ x: 0, y: 21 }, 28)
+/** Right under the open tavern, beside the column where the card goes: at the left of the army, or at the right */
+const recruitLeft = place({ x: 21, y: 23 }, 45, 50)
+const recruitRight = place({ x: -32, y: 23 }, 45, 50)
 /** The same, with a long text */
-const onOffering = place({ x: -30, y: 30 }, 45, 50, 32)
+const onOffering = place({ x: -32, y: 26 }, 45, 50, 32)
 
 /** Below the dialog where you choose a coin */
-const belowCoins = place({ x: 5, y: 38 }, 45)
+const belowCoins = place({ x: 0, y: 38 }, 45)
 /** On the last heroes: the first ones, and the details of the one you read, stay in sight */
 const onHeroes = place({ x: -16, y: 27 }, 26)
 const besideAral = place({ x: -30, y: 30 }, 15, 50)
@@ -170,7 +170,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
         )
       },
       focus: (game) => ({
-        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).player(me), this.material(game, MaterialType.Card).location(LocationType.Tavern)],
+        materials: [this.material(game, MaterialType.Coin).location(LocationType.Hand).player(me)],
         locations: [
           { type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.LaughingGoblin },
           { type: LocationType.PlayerBoard, player: me, id: PlayerBoardSpace.DancingDragon },
@@ -387,11 +387,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
         )
       },
       focus: (game) => ({
-        locations: [],
-        materials: [
-          this.material(game, MaterialType.Coin).location(LocationType.PlayerBoard).locationId(PlayerBoardSpace.LaughingGoblin),
-          this.material(game, MaterialType.Card).location(LocationType.Tavern).locationId(Tavern.LaughingGoblin)
-        ]
+        materials: [this.material(game, MaterialType.Coin).location(LocationType.PlayerBoard).locationId(PlayerBoardSpace.LaughingGoblin)]
       })
     },
     {
