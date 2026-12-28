@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { getMe, getOpenView, getShownPlayer, isArmyAsked, isWholeArmy, View } from '../locator/TableLayout'
 import { armyClasses } from '../score/armyClasses'
 import { colors, displayFont, steelCss } from '../theme/theme'
+import { litCss, useTutorialLight } from '../tutorial/useTutorialLight'
 import { fitName } from './fitName'
 import { placeCss } from './placeCss'
 import { useChangeView, useCloseView, useTable } from './useTable'
@@ -28,6 +29,7 @@ const Panel: FC<{ player: PlayerId }> = ({ player }) => {
   const { rules, context, places } = useTable()
   const changeView = useChangeView()
   const closeView = useCloseView()
+  const light = useTutorialLight()
   const name = usePlayerName(player)
   const me = getMe(context)
   const { isPortrait } = places
@@ -36,7 +38,7 @@ const Panel: FC<{ player: PlayerId }> = ({ player }) => {
   const shown = getShownPlayer(context) === player && (isArmyAsked(context) || (!isPortrait && getOpenView(context) === undefined))
   return (
     <button
-      css={[placeCss(rect), steelCss, panelCss, isPortrait && portraitPanelCss, shown && shownCss, rules.isTurnToPlay(player) && activeCss]}
+      css={[placeCss(rect), steelCss, panelCss, isPortrait && portraitPanelCss, shown && shownCss, rules.isTurnToPlay(player) && activeCss, light?.opponent === player && litCss]}
       aria-pressed={shown}
       onClick={() => shown ? closeView() : changeView(isWholeArmy(context) ? View.WholeArmy + player : player === me ? View.MyArmy : player)}
     >

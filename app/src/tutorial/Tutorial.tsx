@@ -10,27 +10,49 @@ import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import { MaterialTutorial, TutorialPopup, TutorialStep } from '@gamepark/react-game'
 import { isMoveItemType, MaterialGame, XYCoordinates } from '@gamepark/rules-api'
 import { Trans } from 'react-i18next'
+import { getPlaces } from '../locator/TableLayout'
 import { View } from '../locator/tableState'
 import { TutorialSetup } from './TutorialSetup'
 
 const me = 1
 const opponent = 2
 
-/** Where a popup is, in em from the center of the screen. It has the whole width of a vertical screen, so only its height is given there */
-const place = (position: XYCoordinates, portraitY: number, width?: number): Pick<TutorialPopup, 'position' | 'portrait' | 'size'> => ({
+/**
+ * Where a popup is, in em from the center of the screen. It has the whole width of a vertical screen, so only its height is given there
+ * @param shortY The place on a vertical screen that is too short for the usual one
+ */
+const place = (position: XYCoordinates, portraitY: number, width?: number, height = 21, shortY = portraitY): Pick<TutorialPopup, 'position' | 'portrait' | 'size'> => ({
   position,
-  portrait: { position: { y: portraitY }, size: {} },
+  portrait: {
+    position: {
+      // Read when the popup is displayed: a short screen has less room above and below
+      get y() {
+        const y = keepOnScreen(portraitY, height)
+        return y === portraitY ? y : keepOnScreen(shortY, height)
+      }
+    },
+    size: {}
+  },
   ...(width !== undefined && { size: { width } })
 })
+
+/** Between the header and the bottom of a vertical screen. The height is the one of the popup, with its longest text */
+const keepOnScreen = (y: number, height: number) => {
+  const { yMax } = getPlaces().table
+  const header = 7.5
+  return Math.min(Math.max(y, header + (height - yMax) / 2), (yMax - height) / 2 - 1)
+}
 
 /** Under the taverns, on the army */
 const low = place({ x: 5, y: 26 }, 32)
 /** The same, where the three taverns take more room on a vertical screen */
 const underTaverns = place({ x: 5, y: 26 }, 45)
-/** Over the taverns: the army is what matters */
-const above = place({ x: -10, y: -16 }, 45)
+/** Over the taverns: the army is what matters. On a vertical screen there is room under it, unless it is short */
+const above = place({ x: -10, y: -16 }, 45, undefined, 21, 14)
 /** The coins are at the left of the army, or at the bottom of a vertical screen */
 const besideCoins = place({ x: 5, y: 36 }, 0)
+/** The coins and the three taverns: on a vertical screen, only the players and the buttons can be covered */
+const aboveTaverns = place({ x: 5, y: 36 }, -43)
 const firstSign = place({ x: 5, y: 36 }, 4)
 const secondSign = place({ x: 5, y: 36 }, 17)
 const thirdSign = place({ x: 5, y: 36 }, -15)
@@ -39,6 +61,8 @@ const lowRight = place({ x: 5, y: 26 }, 28)
 /** Beside the column where the card goes */
 const recruitLeft = place({ x: 40, y: 30 }, 45, 50)
 const recruitRight = place({ x: -30, y: 30 }, 45, 50)
+/** The same, with a long text */
+const onOffering = place({ x: -30, y: 30 }, 45, 50, 32)
 
 /** Below the dialog where you choose a coin */
 const belowCoins = place({ x: 5, y: 38 }, 45)
@@ -46,7 +70,7 @@ const belowCoins = place({ x: 5, y: 38 }, 45)
 const onHeroes = place({ x: -16, y: 27 }, 26)
 const besideAral = place({ x: -30, y: 30 }, 15, 50)
 /** Above the distinctions */
-const aboveDialog = place({ x: 0, y: -38 }, -44)
+const aboveDialog = place({ x: 0, y: -38 }, -40)
 
 /** The popups are placed over the whole table: it must not zoom on what a step shows. The table stops at its smallest scale */
 const keepWholeTable = (step: TutorialStep): TutorialStep => {
@@ -137,7 +161,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        ...besideCoins,
+        ...aboveTaverns,
         text: () => (
           <Trans i18nKey="tuto.bid" defaults="Each round begins with the <0>Bids</0>: you must place 3 coins on the 3 taverns.">
             <strong />
@@ -345,7 +369,10 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
         )
       },
       focus: (game) => ({
-        materials: [this.material(game, MaterialType.Coin).location(LocationType.PlayerBoard).locationId(PlayerBoardSpace.LaughingGoblin)]
+        materials: [
+          this.material(game, MaterialType.Coin).location(LocationType.PlayerBoard).locationId(PlayerBoardSpace.LaughingGoblin),
+          this.material(game, MaterialType.Card).location(LocationType.Tavern).locationId(Tavern.LaughingGoblin)
+        ]
       }),
       move: {}
     },
@@ -555,7 +582,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
     },
     {
       popup: {
-        ...recruitRight,
+        ...onOffering,
         text: () => (
           <Trans
             i18nKey="tuto.royal-offering.me"

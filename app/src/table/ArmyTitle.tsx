@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Modal, openModal } from '../locator/Modal'
 import { getShownPlayer, isArmyAsked } from '../locator/TableLayout'
 import { displayFont, steelCss } from '../theme/theme'
+import { litCss, useTutorialLight } from '../tutorial/useTutorialLight'
 import { fitName } from './fitName'
 import { placeCss } from './placeCss'
 import { swipeCss, useArmySwipe } from './useArmySwipe'
@@ -17,13 +18,14 @@ export const ArmyTitle: FC = () => {
   const closeArmy = useCloseArmy()
   const play = usePlay()
   const swipe = useArmySwipe()
+  const light = useTutorialLight()
   const shown = getShownPlayer(context)
   const name = usePlayerName(shown)
   const rect = places.getArmyTitle(context)
   if (!rect) return null
   const title = shown === player ? t('view.army.mine') : t('view.army', { player: name })
   return (
-    <div css={[placeCss(rect), steelCss, titleCss, swipeCss]} {...swipe}>
+    <div css={[placeCss(rect), steelCss, titleCss, swipeCss, light?.opponent === shown && litCss]} {...swipe}>
       <h2 style={{ fontSize: `${fitName(title, places.isPortrait ? 28 : 44, 3)}em` }}>{title}</h2>
       {places.isPortrait && (
         <button css={compareCss} onClick={() => play(openModal(Modal.Armies), { transient: true })}>

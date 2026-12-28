@@ -24,6 +24,7 @@ import { TavernAnnouncement } from './table/TavernAnnouncement'
 import { Taverns } from './table/Taverns'
 import { useNoNativeZoom } from './table/useNoNativeZoom'
 import { useTable } from './table/useTable'
+import { TutorialVeil } from './tutorial/TutorialVeil'
 import { ViewButtons } from './table/ViewButtons'
 
 const margin = { top: 7, left: 0, right: 0, bottom: 0 }
@@ -49,6 +50,7 @@ const Table = () => {
       <GameTable {...places.table} collisionAlgorithm={pointerWithin} margin={margin} zoom maxZoom={maxZoom} tableFontSize={tableFontSize}>
         <Candlelight />
         <Taverns />
+        <TutorialVeil />
         <TavernAnnouncement />
         <GemShowcase />
         <Stage />

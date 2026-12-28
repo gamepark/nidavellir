@@ -13,6 +13,7 @@ import { ColumnDialog } from '../score/ColumnDialog'
 import { displayFont, steelCss } from '../theme/theme'
 import { columnCss, columnHeaderCss, narrowHeaderCss } from './columnCss'
 import { ColumnHeader } from './ColumnHeader'
+import { litCss, unlitCss, useTutorialLight } from '../tutorial/useTutorialLight'
 import { placeCss } from './placeCss'
 import { swipeCss, useArmySwipe } from './useArmySwipe'
 import { useChangeView, useTable } from './useTable'
@@ -27,6 +28,7 @@ export const ArmyColumns: FC = () => {
   const changeView = useChangeView()
   const swipe = useArmySwipe()
   const [openColumn, setOpenColumn] = useState<DwarfType>()
+  const light = useTutorialLight()
   const [isCommandOpen, setCommandOpen] = useState(false)
   const { isFolded } = places.getArmy(context)
   const player = getShownPlayer(context)
@@ -53,7 +55,8 @@ export const ArmyColumns: FC = () => {
             placeCss({ ...getColumnRect(type, context), height: getPennantHeight(type, type === DwarfType.Neutral ? neutrals : army.countGradesOfType(type, true), context) }),
             columnCss(type),
             type !== DwarfType.Neutral && isFolded && foldedCss,
-            passThroughCss
+            passThroughCss,
+            light?.columns.includes(type) && litCss
           ]}
         >
           <button
@@ -71,10 +74,10 @@ export const ArmyColumns: FC = () => {
           </button>
         </div>
       ))}
-      {lines > 0 && !isFolded && lineY < first.y + first.height && <div css={[placeCss({ x: first.x - 0.4, y: lineY - 0.15, width: width + 0.8, height: 0.3 }), lineCss]} />}
+      {lines > 0 && !isFolded && lineY < first.y + first.height && <div css={[placeCss({ x: first.x - 0.4, y: lineY - 0.15, width: width + 0.8, height: 0.3 }), lineCss, light && !light.hasGrades && unlitCss]} />}
       {button && (
         <button
-          css={[placeCss(button), steelCss, wholeCss]}
+          css={[placeCss(button), steelCss, wholeCss, light && unlitCss]}
           onClick={() => changeView(View.WholeArmy + player)}
         >
           <span>▲ {t('view.army.whole')}</span>

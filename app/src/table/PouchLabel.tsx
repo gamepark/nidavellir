@@ -2,6 +2,7 @@ import { css } from '@emotion/react'
 import { FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { displayFont, steelCss } from '../theme/theme'
+import { litCss, useTutorialLight } from '../tutorial/useTutorialLight'
 import { placeCss } from './placeCss'
 import { useTable } from './useTable'
 
@@ -9,10 +10,11 @@ import { useTable } from './useTable'
 export const PouchLabel: FC = () => {
   const { t } = useTranslation()
   const { context, places } = useTable()
+  const light = useTutorialLight()
   const label = places.getPouchLabel(context)
   if (!label) return null
   return (
-    <div css={[placeCss(label), steelCss, labelCss]}>
+    <div css={[placeCss(label), steelCss, labelCss, light?.hasPouch && litCss]}>
       <span>{t('pouch')}</span>
     </div>
   )

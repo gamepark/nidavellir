@@ -12,6 +12,7 @@ import wood from '../images/table/wood.jpg'
 import { getMe, getNextBid, getOpenTavern, getQueue, getSelectedCoin, getSignCoin, getShownPlayer, isBidding, isOverTavernsAsked, isRevealing, isShown, isTavernHidden } from '../locator/TableLayout'
 import { useTranslation } from 'react-i18next'
 import { colors, displayFont, steelCss } from '../theme/theme'
+import { litCss, useTutorialLight } from '../tutorial/useTutorialLight'
 import { fitName } from './fitName'
 import { placeCss, tableTop } from './placeCss'
 import { useTable } from './useTable'
@@ -19,6 +20,7 @@ import { useTable } from './useTable'
 /** Around the cards of the taverns: the chains of the signs, the table of the current one and the order of the turn */
 export const Taverns: FC = () => {
   const { rules, player, context, places } = useTable()
+  const light = useTutorialLight()
   const open = getOpenTavern(context)
   const queueRect = places.getQueue(context)
   // Every tavern without a coin of yours. The coin you touched can also take the place of another one. The tutorial only allows one place at a time
@@ -48,7 +50,7 @@ export const Taverns: FC = () => {
             ))}
             {isLit && !places.isPortrait && <div css={[placeCss({ x: sign.x - sign.width, y: tableTop, width: sign.width * 3, height: sign.height * 2 }), lanternCss, !isCurrent(tavern) && dimCss]} />}
             {/* Under a tavern that waits, its table fades out while the open one grows */}
-            <div css={[placeCss(area), woodCss, isLit && targets.length > 0 && !isCurrent(tavern) && shadeCss, ((!isLit && !isCurrent(tavern)) || isOverTavernsAsked(context)) && hiddenCss]} />
+            <div css={[placeCss(area), woodCss, light?.boards.includes(tavern) && litCss, isLit && targets.length > 0 && !isCurrent(tavern) && shadeCss, ((!isLit && !isCurrent(tavern)) || isOverTavernsAsked(context)) && hiddenCss]} />
           </div>
         )
       })}
@@ -57,9 +59,9 @@ export const Taverns: FC = () => {
         .map((tavern) => (
           <div key={tavern} css={[placeCss(getMedallion(tavern, context)), targetCss]} />
         ))}
-      {tray && <div css={[placeCss(tray), steelCss, trayCss, getShownPlayer(context) === getMe(context) && myTrayCss]} />}
+      {tray && <div css={[placeCss(tray), steelCss, trayCss, light?.hasTray && litCss, getShownPlayer(context) === getMe(context) && myTrayCss]} />}
       {queueRect && (
-        <div css={[placeCss(queueRect), steelCss]} style={{ '--coin': `${places.queueCoin.size}em`, '--top': `${places.queueCoin.top}em` } as CSSProperties}>
+        <div css={[placeCss(queueRect), steelCss, light?.hasQueue && litCss]} style={{ '--coin': `${places.queueCoin.size}em`, '--top': `${places.queueCoin.top}em` } as CSSProperties}>
           {rules.players.map((player) => (
             <QueuePlayer
               key={player}
