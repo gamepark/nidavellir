@@ -20,8 +20,18 @@ const clone = (game: Game): Game => JSON.parse(JSON.stringify(game))
 const followedRules: RuleId[] = [RuleId.RecruitHero, RuleId.TransformCoin, RuleId.Thrud, RuleId.Grid, RuleId.Bonfur, RuleId.Dagda]
 const MAX_DEPTH = 1
 
+export enum BotLevel {
+  Easy = 1,
+  Normal,
+  Hard
+}
+
 /** The points below which the bot does not always see that a move is better than another one: it stays beatable, and does not always play the same way */
-const HESITATION = 6
+const hesitations: Record<BotLevel, number> = {
+  [BotLevel.Easy]: 18,
+  [BotLevel.Normal]: 6,
+  [BotLevel.Hard]: 0.5
+}
 
 /** The moves that belong to the turn of the player: anything else ends what the bot plays in its head */
 const isEndOfTurn = (rule: RuleId) => [RuleId.EndOfTurn, RuleId.EnterDwarves, RuleId.EndOfAge, RuleId.BidRevelation, RuleId.ElvalandTurn, RuleId.Bids].includes(rule)
@@ -31,7 +41,10 @@ const isEndOfTurn = (rule: RuleId) => [RuleId.EndOfTurn, RuleId.EnterDwarves, Ru
  * It never looks at what is hidden from its player: it works on their view of the game.
  */
 export class NidavellirBot extends RandomBot<Game, Move, PlayerId> {
-  constructor(playerId: PlayerId) {
+  constructor(
+    playerId: PlayerId,
+    private readonly level: BotLevel = BotLevel.Normal
+  ) {
     super(NidavellirRules, playerId)
   }
 
@@ -97,7 +110,7 @@ export class NidavellirBot extends RandomBot<Game, Move, PlayerId> {
   }
 
   private getBestMove(view: Game, moves: Move[]): Move {
-    return maxBy(moves, (move) => this.getMoveValue(view, move, MAX_DEPTH) + HESITATION * Math.random()) ?? moves[0]
+    return maxBy(moves, (move) => this.getMoveValue(view, move, MAX_DEPTH) + hesitations[this.level] * Math.random()) ?? moves[0]
   }
 
   private getMoveValue(view: Game, move: Move, depth: number): number {
