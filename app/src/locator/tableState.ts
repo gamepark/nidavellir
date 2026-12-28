@@ -61,11 +61,11 @@ const getView = (rules: MaterialRules) => {
 }
 
 /** The moments of a round: the framework goes from one to the next, with the time to see each of them (see GameViews) */
-export const gameViews: GameViews<number, MaterialRules> = {
-  getView: (rules) => View.Taverns + (findOpenTavern({ rules }) ?? 0),
+export const gameViews: GameViews<number, MaterialRules> = (rules) => ({
+  view: View.Taverns + (findOpenTavern({ rules }) ?? 0),
   hold: 700,
   transition: 600
-}
+})
 
 /** The player in front of the table: the first one for a spectator */
 export const getMe = ({ rules, player }: TableContext): PlayerId => player ?? rules.players[0]
@@ -204,7 +204,7 @@ const biddingRules: (RuleId | undefined)[] = [undefined, RuleId.EnterDwarves, Ru
 export const isBidding = ({ rules }: TableContext) => biddingRules.includes(rules.game.rule?.id)
 
 /** The tavern where the players are choosing a card: it grows, and the other two step back */
-export const getOpenTavern = ({ rules }: TableContext): Tavern | undefined => (getGameView<number>(rules) ?? gameViews.getView(rules)!) - View.Taverns || undefined
+export const getOpenTavern = ({ rules }: TableContext): Tavern | undefined => (getGameView<number>(rules) ?? gameViews(rules).view) - View.Taverns || undefined
 
 const findOpenTavern = (context: TableContext): Tavern | undefined => {
   const { rules } = context
