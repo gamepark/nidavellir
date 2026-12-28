@@ -54,7 +54,7 @@ rules/src/                    # Server-side game logic
 
 app/public/
   ├── translation/*.json      # Game texts, one file per locale
-  └── options/*.json          # Option labels, one file per locale
+  └── options/                # Option labels, one {locale}.json per locale, and images.json with its images
 
 app/src/                      # Client-side React UI
   ├── material/Material.ts    # Visual descriptions (sizes, images)
@@ -189,11 +189,13 @@ export const NidavellirOptionsSpecV2: OptionsSpecV2 = {
 }
 ```
 
-Three things do **not** belong in it:
+Four things do **not** belong in it:
 
 - **Texts** go to `app/public/options/{locale}.json`, keyed by convention: `option.<option>`,
   `option.<option>.<value>`, `identities.<value>`, plus optional `.help` and `.warn` variants. Values
   are addressed by value, so `PlayerColor.Blue = 1` gives `identities.1`.
+- **Images** go to `app/public/options/`, declared in `images.json` with the keys of the texts: one
+  document for every locale, `{ "src": "/options/<file>.webp", "width": …, "height": … }`.
 - **`subscriberRequired`, `competitiveDisabled`, `competitivePlayers`** belong to the platform database.
 - **`validate`** no longer exists. Express constraints as `playerCount` (on an option or a value),
   `requires` on a value, or a `forbidden-combination` rule whose `message` is a key in the options

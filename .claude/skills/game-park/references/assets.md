@@ -80,6 +80,22 @@ games: their values vary, and some are not right.
 - Note the order of the families on the sheet in the project memory. It is rarely the order of the enum.
 - Temporary icons are fine while you build the headers. The developer replaces them later.
 
+## Images of the game options
+
+The website illustrates the options when a player creates a game: see `features/game-options.md`, "Where the
+images go", for `app/public/options/images.json`. Give an image to each expansion, identity, team and board
+to choose. Without one, the website draws a plain tile.
+
+- An **expansion** is a boolean: one image is enough, `option.<option>`. The website darkens it and crosses it
+  out for the game without the expansion.
+- For an expansion, show **its box, whole, on the background of the game**: 1200 x 675, the box a little under
+  the height, with a soft shadow. A box cut out on a transparent background is in portrait, so it would get a
+  card-shaped tile, on a colour you do not choose.
+- Keep the same framing for all the images of a game: they are displayed side by side.
+- These files are not imported by the code, so the build does not convert them: deliver WebP, around 150 KB.
+  The website resizes them.
+- Check them on the website once deployed: nothing shows them in the game itself.
+
 ## Rulebook PDFs
 
 - Optimise them for the web before you put them in `app/public/`.
