@@ -243,8 +243,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           move.location.id === PlayerBoardSpace.LaughingGoblin &&
           move.itemIndex === this.material(game, MaterialType.Coin).id(Coin.Coin5).player(opponent).getIndex()
       },
-      view: opponent,
-      focus: (game, context) => this.steps[game.tutorial!.step - 1].focus!(game, context)
+      view: opponent
     },
     {
       move: {
@@ -254,8 +253,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           move.location.id === PlayerBoardSpace.DancingDragon &&
           move.itemIndex === this.material(game, MaterialType.Coin).id(Coin.Coin2).player(opponent).getIndex()
       },
-      view: opponent,
-      focus: (game, context) => this.steps[game.tutorial!.step - 2].focus!(game, context)
+      view: opponent
     },
     {
       move: {
@@ -265,8 +263,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           move.itemIndex === this.material(game, MaterialType.Coin).id(Coin.Coin0).player(opponent).getIndex() &&
           move.location.id === PlayerBoardSpace.ShiningHorse
       },
-      view: opponent,
-      focus: (game, context) => this.steps[game.tutorial!.step - 3].focus!(game, context)
+      view: opponent
     },
     {
       move: {
@@ -276,8 +273,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           move.itemIndex === this.material(game, MaterialType.Coin).id(Coin.Coin3).player(opponent).getIndex() &&
           move.location.id === PlayerBoardSpace.Pouch1
       },
-      view: opponent,
-      focus: (game, context) => this.steps[game.tutorial!.step - 4].focus!(game, context)
+      view: opponent
     },
     {
       move: {
@@ -287,8 +283,7 @@ export class Tutorial extends MaterialTutorial<PlayerId, MaterialType, LocationT
           move.itemIndex === this.material(game, MaterialType.Coin).id(Coin.Coin4).player(opponent).getIndex() &&
           move.location.id === PlayerBoardSpace.Pouch2
       },
-      view: opponent,
-      focus: (game, context) => this.steps[game.tutorial!.step - 5].focus!(game, context)
+      view: opponent
     },
     {
       popup: {

@@ -18,8 +18,7 @@ export const LastBidsButton: FC = () => {
   const { rules, player, context, places } = useTable()
   const play = usePlay()
   const legalMoves = useLegalMoves<MaterialMove>()
-  // The tutorial explains the coins one after the other
-  if (rules.game.tutorial || rules.game.rule?.id !== RuleId.Bids || player === undefined || !rules.isTurnToPlay(player)) return null
+  if (rules.game.rule?.id !== RuleId.Bids || player === undefined || !rules.isTurnToPlay(player)) return null
   if (getShownPlayer(context) !== player || isTableCovered(context)) return null
   const moves = getLastBids(rules, player)
   // Once played, they are still in hand until the animation starts: a second touch must not play them again
