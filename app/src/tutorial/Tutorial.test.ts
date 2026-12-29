@@ -8,7 +8,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { Tutorial } from './Tutorial'
 
 // The whole framework reads the browser when it is imported: only the tutorial is needed here
-vi.mock('@gamepark/react-game', () => import('@gamepark/react-game/dist/components/tutorial/MaterialTutorial'))
+vi.mock('@gamepark/react-game', async () => ({
+  ...(await import('@gamepark/react-game/dist/components/tutorial/MaterialTutorial')),
+  ...(await import('@gamepark/react-game/dist/components/view/GameViews'))
+}))
 
 const me = 1
 const tutorial = new Tutorial()

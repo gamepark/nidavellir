@@ -8,7 +8,7 @@ import { nidavellirAnimations } from './animation/NidavellirAnimation'
 import App from './App'
 import { modals } from './dialog/modals'
 import { Locators } from './locator/Locators'
-import { gameViews } from './locator/tableState'
+import { NidavellirViews } from './locator/tableState'
 import { NidavellirLog } from './log/NidavellirLog'
 import { material } from './material/Material'
 import { NidavellirScoring } from './score/NidavellirScoring'
@@ -26,7 +26,7 @@ createRoot(document.getElementById('root')!).render(
       material={material}
       locators={Locators}
       tutorial={new Tutorial()}
-      views={gameViews}
+      views={new NidavellirViews()}
       rulesHelp={modals}
       animations={nidavellirAnimations}
       ai={ai}
