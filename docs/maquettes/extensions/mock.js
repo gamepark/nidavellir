@@ -148,7 +148,6 @@ const port = (s) => {
       const card = Math.min(17, (52.4 - (n - 1) * 1.1) / n), c2 = s.t && first ? Math.min(card, 14) : card, qt = top + 9, bt = qt + 9.4 * S + .9
       t[open] = { sign: [.8, qt, 9.4, 9.4 * S], card: c2, per: n, count: n, top: bt + 1, gap: [c2 + 1.1, 0], cx: 28, area: [.8, bt, 54.4, c2 * R + 6.2], open: true }
       const others = [1, 2, 3].filter((k) => k !== open), w = s.t && !first ? 17.6 : 26.8
-      const m = s.t && !first ? 3 : 2
       others.forEach((k, i) => { const x = .8 + i * (w + .8), card = Math.min(5.2, (w - 7.2 - (n - 1) * .3) / n); t[k] = { sign: [x, top + .3, 6.6, 6.6 * S], card, per: n, count: n, top: top + 4 - (card * R) / 2, gap: [card + .3, 0], cx: x + 7.2 + (w - 7.2) / 2, area: [x, top, w, 9], behind: true } })
       if (s.t) { const y = bt + c2 * R + 7.2; t.camp = first ? { sign: [.8, y, 11, 7.8], text: [13.2, y + 2.2], card: 9.7, per: 5, count: 5, top: y + 8.6, gap: [10.6, 0], cx: 28, area: [.8, y + 7.7, 54.4, 9.7 * R + 6.4] } : { sign: [.8 + 2 * (w + .8) + 3, top + .6, 10, 7.1], shut: true } }
       g.bottom = bt + c2 * R + 7.2 + (s.t && first ? 9.7 * R + 15 : 0)
@@ -226,7 +225,7 @@ const drawPanels = (s, g, on) => {
   const my = s.me.scores.slice(); my[0] = cls.reduce((a, c) => a + points(c, s.me.army.filter((x) => x[1] === c), s.me.bonus), 0) + s.me.cmd + s.me.coins.reduce((a, c) => a + parseInt(c), 0)
   let h = names.slice(0, s.n).map((n, i) => { const w = g.panel(i)[2]; return `<button class="panel steel ${on.includes(i) ? 'on' : ''}" data-do="see" style="${st(...g.panel(i))}"><span class="av" style="background-image:url(img/${faces[i]}.webp)"></span><span class="nm" style="font-size:${g.P ? Math.min(1.9, (w - 1) / (n.length * .56)) : 2.3}em">${n}</span><b>${my[i]}</b><small>12:40</small><img class="gem" src="img/gem-${[3, 5, 1, 4, 2][i]}.webp" alt=""></button>` }).join('')
   const b = ['Héros', 'Trésor', 'Distinctions'], acts = ['heros', 'close', 'close']
-  if (s.t && s.b) b.unshift('Camp'), acts.unshift('camp')
+  if (s.t && s.b) { b.unshift('Camp'); acts.unshift('camp') }
   h += b.map((n, i) => { let r = g.button(i); if (g.P && b.length > 3) r = [.8 + i * 11.5, 17.1, 10.9, 4.7]; return btn('plain steel', ...r, acts[i], `<span style="${g.P ? `font-size:${b.length > 3 ? 1.85 : 2.35}em` : ''}">${n}</span>`) }).join('')
   if (!g.P) h += face(s.late ? 'age2-back' : 'age1-back', 159, 91.6, 8.6)
   else h += face(s.late ? 'age2-back' : 'age1-back', b.length > 3 ? 50 : 49.3, 19.45, 3.5) + (b.length > 3 ? '' : face('RoyalOffering3', 53.6, 19.45, 3.5))
@@ -340,7 +339,7 @@ V.enrole = (s, g) => {
   return [!s.start ? 'Fin de l’âge : enrôlement des Mercenaires' : left.length ? 'Choisissez la classe de chaque Mercenaire' : 'Valériane place ses Mercenaires', h]
 }
 V.odin = (s, g) => {
-  const P = g.P, mine = ['Skaa'], out = ['Astrid', 'Grid', 'Uline', 'Thrud', 'Ylud', ...(s.t ? ['Jarika', 'Khrad', 'Andumia', 'Holda'] : ['DwergYmir', 'DwergAesir', 'DwergSigmir', 'DwergJungir'])], r = s.read && out.includes(s.read) ? s.read : 'Uline', [nm, tx] = texts[r] || [r, 'Le texte d’aujourd’hui, inchangé.']
+  const P = g.P, out = ['Astrid', 'Grid', 'Uline', 'Thrud', 'Ylud', ...(s.t ? ['Jarika', 'Khrad', 'Andumia', 'Holda'] : ['DwergYmir', 'DwergAesir', 'DwergSigmir', 'DwergJungir'])], r = s.read && out.includes(s.read) ? s.read : 'Uline', [nm, tx] = texts[r] || [r, 'Le texte d’aujourd’hui, inchangé.']
   let h
   if (P) { const y = 5.7; h = slab(0, y, 56, g.H - y, 1) + title(1.6, y + 1.9, 'Échangez un Héros') + title(1.6, y + 9, 'Vous rendez', 1) + face('Skaa', 9.6, y + 24.6, 14.4, { c: 'pick big' }) + para(19, y + 14, 34, '<h3>Skaa</h3><p>Odin le reprend et vous en donne un autre. Ce pouvoir sert une seule fois.</p>') + title(1.6, y + 38, 'Vous recrutez', 1) + out.map((n, i) => face(n, 6.6 + (i % 5) * 10.7, y + 50.4 + Math.floor(i / 5) * 16, 10, { act: 'read ' + n, c: r === n ? 'pick big' : 'gold big' })).join('') + box('', 0, g.H - 25, 56, 25, '', 'position:absolute;background:#1c2026') + para(2, g.H - 23, 52, `<h3>${nm}</h3><p>${tx}</p>`) + btn('go', 2, g.H - 9, 26, 6.4, 'done', `<span>Échanger</span>`) + btn('plain steel', 30, g.H - 9, 24, 6.4, 'done', '<span>Garder Odin</span>') }
   else { const x = 7.8; h = slab(x, 8.4, 162.2, 85) + title(x + 3.1, 11.1, 'Échangez un Héros') + para(x + 3.1, 16.2, 110, '<p>Odin reprend un de vos Héros neutres et vous en donne un autre. Ce pouvoir sert une seule fois.</p>') + title(x + 3.1, 21, 'Vous rendez', 1) + face('Skaa', x + 14.6, 43, 23, { c: 'pick big' }) + title(x + 34, 21, 'Vous recrutez', 1) + out.map((n, i) => face(n, x + 42 + (i % 5) * 17.6, 37.6 + Math.floor(i / 5) * 25.4, 16.2, { act: 'read ' + n, c: r === n ? 'pick' : 'gold' })).join('') + para(x + 129, 24.4, 30, `<h3>${nm}</h3><p>${tx}</p>`) + btn('go', x + 129, 70, 28, 7, 'done', '<span>Échanger</span>') + btn('plain steel', x + 129, 79, 26, 6.4, 'done', '<span>Garder Odin</span>') }
@@ -445,7 +444,6 @@ const reset = () => {
   if (ui.m === 'thor') { s.me.heroes.push('Dagda') ; s.me.heroes = s.me.heroes.filter((h) => h !== 'Dagda'); s.me.army = s.me.army.filter((a) => a[0] !== 'Garm').concat([card('Dagda')]); s.me.ext.unshift('Thor'); s.me.cmd += 8 + (t ? 5 : 0) }
   if (ui.m === 'enrole') { s.me.ext = s.me.ext.filter((n) => n !== 'M-w6b').concat(['M-w6b', 'M-h_e8']) }
   if (ui.m === 'odin') { s.me.ext = ['Odin']; s.me.cmd = 17 }
-  if (ui.m === 'dieux') s.me.cmd = s.me.cmd
   s.tav = isLate ? { ...deal2 } : { ...deal }
   s.tav = { 1: s.tav[1].slice(), 2: (i && !isLate ? deal.myth : s.tav[2]).slice(), 3: s.tav[3].slice() }
   if (ui.m === 'enrole') s.tav = { 1: [], 2: [], 3: [] }

@@ -28,7 +28,7 @@ const zone=p=>sum(p.cz.map(k=>sum(k[1])))
 const score=(p,all)=>sum(ORDER.map(c=>pts(p,c,all)))+sum(p.coins)+zone(p)
 const heroes=p=>[...p.army,...p.cz].filter(k=>HERO[k[2]]).length
 const card=(k,w,o='')=>`<span class="card ${o}" style="width:${w}px;height:${Math.round(w*815/550)}px;background-image:${img(k[2])}"></span>`
-const coin=(v,w,o='',back)=>`<span class="coin ${o}" style="width:${w}px;height:${w}px;background-image:${img(back?'coin-back':v==='gold5'?'coin-5':v<5||v===5?'coin-b'+v:'coin-'+v)}"></span>`
+const coin=(v,w,o='',back)=>`<span class="coin ${o}" style="width:${w}px;height:${w}px;background-image:${img(back?'coin-back':v==='gold5'?'coin-5':v<=5?'coin-b'+v:'coin-'+v)}"></span>`
 const flag=(c,t,x='')=>`<span class="flag" style="background:var(--c${c});${x}">${ic(c,17)}${t}</span>`
 const S={moment:'mise',n:3,mood:'dark',late:false}
 
@@ -41,7 +41,7 @@ function state(){
  return{all,me,cur,order}
 }
 // The Dwerg brothers count together, Astrid gives the value of the best coin
-const extra=p=>[0,13,40,81,108,135][p.cz.filter(k=>/^Dwerg/.test(k[2])).length]+(p.cz.some(k=>k[2]=='Astrid')?Math.max(...p.coins):0)
+const extra=p=>[0,13,40,81,108,135][p.cz.filter(k=>k[2].startsWith('Dwerg')).length]+(p.cz.some(k=>k[2]=='Astrid')?Math.max(...p.coins):0)
 const total=(p,all)=>score(p,all)+extra(p)
 
 function header(s,P){
@@ -159,5 +159,5 @@ document.addEventListener('mouseover',e=>{for(const c of document.querySelectorA
  const c=k.closest('.g').querySelector(`[data-c="${k.dataset.c}"]:not(.pick)`);if(!c)return
  c.classList.add('aim');(c.querySelector('.ch,.tag')||c).insertAdjacentHTML('beforeend',`<i class="plus">+${k.dataset.v}</i>`)})
 window.MOCK=(o)=>{Object.assign(S,o);draw()}
-new ResizeObserver(draw).observe(document.querySelector('.stage'));document.fonts&&document.fonts.ready.then(draw)
+new ResizeObserver(draw).observe(document.querySelector('.stage'));document.fonts?.ready.then(draw)
 }

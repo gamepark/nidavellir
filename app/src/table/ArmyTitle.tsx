@@ -71,4 +71,13 @@ const compareCss = css`
     padding: 0 0.7em;
     font: bold 2.35em/1 ${displayFont};
   }
+
+  /* For a finger */
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -0.7em -0.2em;
+  }
 `

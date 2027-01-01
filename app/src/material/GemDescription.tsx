@@ -1,12 +1,14 @@
 import { css } from '@emotion/react'
 import { Gem } from '@gamepark/nidavellir/material/Gem'
-import { ItemContext, TokenDescription } from '@gamepark/react-game'
+import { ItemContext, SoundKit, TokenDescription } from '@gamepark/react-game'
 import { MaterialItem } from '@gamepark/rules-api'
 import Images from '../images/Images'
 import { GemHelp } from './rules/GemHelp'
 
 export class GemDescription extends TokenDescription {
   width = 5.2
+  /** Stones, not cardboard */
+  soundKit = SoundKit.Chip
   ratio = 300 / 453
   images = {
     [Gem.Gem1]: Images.Gem1,
@@ -32,6 +34,10 @@ export class GemDescription extends TokenDescription {
 
 const slowCss = css`
   transition: transform 0.7s ease-in-out !important;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none !important;
+  }
 `
 
 const gemShadowCss = css`

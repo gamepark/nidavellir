@@ -7,6 +7,7 @@ import { cardDescription } from '../material/DwarfCardDescription'
 import { growReadable, PlacedLocator } from './PlacedLocator'
 import { CampHelp } from './rules/CampHelp'
 import { center, getCampCardPosition, getPlaces, isCampOpen, getOpenTavern } from './TableLayout'
+import { colors } from '../theme/style'
 
 class CampDescription extends LocationDescription {
   image = campSign
@@ -27,7 +28,7 @@ class CampDescription extends LocationDescription {
       background-size: contain;
       background-position: center;
       background-repeat: no-repeat;
-      filter: drop-shadow(0 0.4em 0.4em #000a);
+      filter: drop-shadow(0 0.4em 0.4em ${colors.shadow});
     `
   }
 }

@@ -86,6 +86,7 @@ import Thrud from '../images/cards/heroes/Thrud.jpg'
 import Uline from '../images/cards/heroes/Uline.jpg'
 import Ylud from '../images/cards/heroes/Ylud.jpg'
 import Zoral from '../images/cards/heroes/Zoral.jpg'
+import { colors } from '../theme/style'
 
 export class DwarfCardDescription extends CardDescription {
   width = 5.4
@@ -245,7 +246,7 @@ const isAwaitedByGiant = ({ rules, player, index }: ItemContext) =>
   player !== undefined && !!rules.remind(Memory.Idavoll) && rules.getLegalMoves(player).some((move) => isMoveItemType(MaterialType.Card)(move) && move.itemIndex === index && move.location.type === LocationType.Captured)
 
 const selectedCss = css`
-  outline: 0.3em solid #ffd15c;
+  outline: 0.3em solid ${colors.gold};
 `
 
 const dimCss = css`

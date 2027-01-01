@@ -119,6 +119,13 @@ const wholeCss = css`
   border-radius: 0.5em 0.5em 0 0;
   cursor: pointer;
 
+  /* For a finger */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -1.9em 0 0;
+  }
+
   > span {
     font: bold 2.2em/1 ${displayFont};
   }

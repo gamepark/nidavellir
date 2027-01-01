@@ -9,6 +9,7 @@ import { useOpenCard } from './CardPages'
 import { useChoose } from './ChoiceButton'
 import { Piece } from './Piece'
 import { useLongPress } from './useLongPress'
+import { colors } from '../theme/style'
 
 type CardFaceProps = {
   card: Card
@@ -116,7 +117,7 @@ const growReadable = (element: HTMLElement, width: number) => {
 const selectedCss = css`
   && {
     z-index: 1;
-    outline: 0.7em solid #ffd15c;
+    outline: 0.7em solid ${colors.gold};
     box-shadow: 0 0 3em #ffd15c80;
   }
 `

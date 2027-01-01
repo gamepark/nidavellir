@@ -1,10 +1,11 @@
-import { isMoveItemType } from '@gamepark/rules-api'
+import { isMoveItemType, MaterialItem } from '@gamepark/rules-api'
 import { describe, expect, it } from 'vitest'
 import { NidavellirBot } from '../bot/NidavellirBot'
 import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
+import { PlayerId } from '../player/Player'
 import { RuleId } from '../rules/RuleId'
-import { Move, run, seedRandom, setup } from './playGame'
+import { Move, playGame, run, seedRandom, setup, TestRules } from './playGame'
 
 const variants = [{}, { thingvellir: true }, { idavoll: true }, { thingvellir: true, idavoll: true }]
 
@@ -34,6 +35,46 @@ const playBots = (seed: number, options: object) => {
   expect(rules.isOver()).toBe(true)
 }
 
+const decks = [LocationType.Age1Deck, LocationType.Age2Deck, LocationType.CampDeck, LocationType.MythologyDeck]
+
+/** The same game for this player, but everything they cannot see is different: the cards of the decks, and the coins of the others */
+const changeHidden = (game: TestRules['game'], player: PlayerId) => {
+  const other = structuredClone(game)
+  const swap = (items: MaterialItem[]) => {
+    const ids = items.map(({ id }) => id)
+    items.forEach((item, index) => (item.id = ids[(index + 1) % ids.length]))
+  }
+  for (const deck of decks) swap((other.items[MaterialType.Card] ?? []).filter(({ location }) => location.type === deck))
+  for (const opponent of other.players.filter((p) => p !== player)) {
+    swap((other.items[MaterialType.Coin] ?? []).filter(({ location }) => location.player === opponent && !location.rotation && (location.type === LocationType.Hand || location.type === LocationType.PlayerBoard)))
+  }
+  return other
+}
+
+/** Whatever is hidden, the bot plays the same: it cannot have looked at it */
+const playBlind = (seed: number, options: object) => {
+  let changed = 0
+  let choices = 0
+  playGame({ players: 3, ...options } as never, seed, undefined, (moves, rules) => {
+    const player = rules.game.players.find((p) => rules.isTurnToPlay(p) && rules.getLegalMoves(p).length > 0)!
+    const random = Math.random
+    if (moves.length > 1 && choices++ % 4 === 0) {
+      const other = changeHidden(rules.game, player)
+      if (JSON.stringify(other) !== JSON.stringify(rules.game)) changed++
+      const [move, blindMove] = [rules.game, other].map((game) => {
+        seedRandom(seed + choices)
+        return new NidavellirBot(player).run(game as never)
+      })
+      expect(blindMove, `seed ${seed}, rule ${rules.game.rule?.id}`).toEqual(move)
+    }
+    Math.random = random
+    return moves[Math.floor(Math.random() * moves.length)]
+  })
+  expect(changed).toBeGreaterThan(10)
+}
+
 describe('NidavellirBot', () => {
   it.each(variants.map((options, seed) => ({ options, seed })))('plays a whole game with $options, seed $seed', ({ options, seed }) => playBots(seed, options), 60000)
+
+  it.each(variants.map((options, seed) => ({ options, seed })))('never looks at what is hidden with $options, seed $seed', ({ options, seed }) => playBlind(seed, options), 60000)
 })

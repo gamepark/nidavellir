@@ -114,7 +114,7 @@ const QueuePlayer: FC<{ player: PlayerId; index: number; isDone: boolean; width:
 }
 
 const chainCss = css`
-  background: repeating-linear-gradient(#0d0f12 0 0.45em, #a58a5c 0.45em 1em);
+  background: repeating-linear-gradient(#0d0f12 0 0.45em, ${colors.bronze} 0.45em 1em);
   pointer-events: none;
 `
 
@@ -122,8 +122,8 @@ const woodCss = css`
   background: url(${wood}) 0 0 / auto 100%;
   border-radius: 0.4em;
   box-shadow:
-    0 0.5em 1.4em #000a,
-    inset 0 0 0 0.2em #2b1c12,
+    0 0.5em 1.4em ${colors.shadow},
+    inset 0 0 0 0.2em ${colors.ink},
     inset 0 0 3em #1a0f08b0;
   pointer-events: none;
 `
@@ -136,7 +136,7 @@ const canvasCss = css`
   background: url(${canvas}) center / cover;
   border-radius: 0.8em;
   box-shadow:
-    0 0.5em 1.4em #000a,
+    0 0.5em 1.4em ${colors.shadow},
     inset 0 0 2.4em #4a3a2490;
   pointer-events: none;
 `
@@ -176,8 +176,8 @@ const myTrayCss = css`
   box-shadow:
     0 0.6em 2em #000c,
     0 0 4em #f0b93c40,
-    inset 0 0 0 0.2em #a58a5c,
-    inset 0 0 3em #000a;
+    inset 0 0 0 0.2em ${colors.bronze},
+    inset 0 0 3em ${colors.shadow};
 `
 
 const doneCss = css`

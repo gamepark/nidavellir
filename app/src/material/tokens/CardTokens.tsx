@@ -9,6 +9,7 @@ import { armyClasses } from '../../score/armyClasses'
 import { useTable } from '../../table/useTable'
 import { captureImages } from './tokenImages'
 import { getNotch } from './tracks'
+import { colors } from '../../theme/style'
 
 /** The tokens on a card drawn whole, where they lie on the real one */
 export const CardTokens: FC<{ index: number; width: number }> = ({ index, width }) => {
@@ -59,7 +60,7 @@ const classCss = css`
   display: grid;
   place-items: center;
   border-radius: 0.5em;
-  box-shadow: 0 0.1em 0.5em #000a;
+  box-shadow: 0 0.1em 0.5em ${colors.shadow};
 
   > img {
     height: 76%;

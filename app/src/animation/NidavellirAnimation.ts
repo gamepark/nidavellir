@@ -6,6 +6,7 @@ import { AnimationStep } from '@gamepark/react-client'
 import { isEndPlayerTurn, isMoveItem, isMoveItemType, isSetTutorialStep, isShuffle, isStartPlayerTurn, isStartRule, isStartSimultaneousRule, MaterialMove } from '@gamepark/rules-api'
 import { getLanding, isChosenCard, isCoinOutOfSight, isDealtOutOfSight, isDrawnToChoose, isGivenCoin, isGreatGain, isMyChoice, showcaseLocator, startLocator } from './showcase'
 import { sharpCss } from './sharpCss'
+import { isStill } from '../motion/isStill'
 import { tavernAnnouncement } from '../table/announcement'
 
 /** In seconds. The card somebody took is in their army: time to see it there before anything else moves, a tavern, a dialog or the next card */
@@ -112,7 +113,7 @@ nidavellirAnimations
 
 // A card grows in the middle of the screen, stops there, then goes to its place
 nidavellirAnimations
-  .configure((move, { rules, player }) => isGreatGain(move, rules) && !isMyChoice(move, rules, player))
+  .configure((move, { rules, player }) => !isStill() && isGreatGain(move, rules) && !isMyChoice(move, rules, player))
   .duration(2400)
   .trajectory(({ player }, move) => ({
     elevation: false,
@@ -121,7 +122,7 @@ nidavellirAnimations
 
 // The cards of the taverns come all the time, and a coin given back is only half of the exchange: the same, faster
 nidavellirAnimations
-  .configure((move, { rules, player }) => (isChosenCard(move, rules) || isGivenCoin(move, rules)) && !isMyChoice(move, rules, player))
+  .configure((move, { rules, player }) => !isStill() && (isChosenCard(move, rules) || isGivenCoin(move, rules)) && !isMyChoice(move, rules, player))
   .duration(1400)
   .flat()
   .through({ at: 0, locator: startLocator }, { at: 0.28, locator: showcaseLocator }, { at: 0.62, locator: showcaseLocator })

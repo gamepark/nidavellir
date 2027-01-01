@@ -4,7 +4,7 @@ import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { MaterialContentProps, MaterialDescription, useRules } from '@gamepark/react-game'
 import { MaterialRules } from '@gamepark/rules-api'
 import { FC } from 'react'
-import { displayFont } from '../../theme/theme'
+import { colors, displayFont } from '../../theme/theme'
 import { getNotch } from './tracks'
 
 /** What a Valkyrie is worth now: her track is under the other cards of the command zone, so the token tells the number it points at */
@@ -38,8 +38,8 @@ const valueCss = css`
   align-items: center;
   justify-content: center;
   border-radius: 0.2em;
-  background: #ffd15c;
-  box-shadow: 0 0.05em 0.2em #000a;
+  background: ${colors.gold};
+  box-shadow: 0 0.05em 0.2em ${colors.shadow};
   color: #1d1506;
 
   > b {

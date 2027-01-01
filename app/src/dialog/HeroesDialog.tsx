@@ -21,6 +21,7 @@ import { GameDialog } from './GameDialog'
 import { MoveButtons } from './MoveButtons'
 import { getOnlyMove } from './onlyMove'
 import { useDialogSize } from './useDialogSize'
+import { colors } from '../theme/style'
 
 const gap = 1.2
 
@@ -141,7 +142,7 @@ const portraitDetailCss = css`
   margin: 0 -1.6em -2em;
   padding: 1.6em;
   background: #1c2026;
-  box-shadow: 0 -0.3em 1.2em #000a;
+  box-shadow: 0 -0.3em 1.2em ${colors.shadow};
 `
 
 const infoCss = css`

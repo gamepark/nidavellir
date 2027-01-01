@@ -28,7 +28,7 @@ const cornerCss = css`
 /** The panels on both sides of the screen are pages of the canvas of the camp, edged with gold */
 const pageCss = css`
   background: linear-gradient(#e9d6a81a, #0002), url(${canvas}) center / cover;
-  color: #2b1c12;
+  color: ${colors.ink};
 `
 
 export const theme: ComponentProps<typeof GameProvider>['theme'] = {
@@ -53,10 +53,10 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
   // The history is a book: pages of the canvas of the camp, under tabs of steel
   journal: {
     panel: css`
-      --gp-on-surface: #2b1c12;
+      --gp-on-surface: ${colors.ink};
       box-shadow:
         0 0 2em #000c,
-        inset -0.12em 0 #a58a5c;
+        inset -0.12em 0 ${colors.bronze};
       align-items: flex-end;
 
       /* The five cards of a tavern and its bids on the same line: nothing needs more */
@@ -86,14 +86,14 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
     bottomButton: css`
       ${plateCss};
       border-radius: 50%;
-      background: linear-gradient(#4a545f, #14181d) padding-box, linear-gradient(135deg, #ffe3a0, #c08f3a) border-box;
+      background: linear-gradient(#4a545f, #14181d) padding-box, linear-gradient(135deg, ${colors.lightGold}, ${colors.darkGold}) border-box;
     `,
     dismissButton: css`
       background: linear-gradient(#4a545f, #14181d);
       color: #ffe08a;
       box-shadow:
-        0 0 0 0.08em #c08f3a,
-        0 0.15em 0.35em #000a;
+        0 0 0 0.08em ${colors.darkGold},
+        0 0.15em 0.35em ${colors.shadow};
     `,
     chatBar: css`
       ${steelCss};
@@ -106,7 +106,7 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       align-items: stretch;
       box-shadow:
         0 0 2em #000c,
-        inset 0.12em -0.12em #a58a5c;
+        inset 0.12em -0.12em ${colors.bronze};
 
       > h2 {
         margin: 0 1.9em 0.55em 0;
@@ -246,7 +246,22 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
     `,
     /* Beside the cross */
     title: css`
+      font-family: ${displayFont};
       padding-right: max(min(6dvh, 11dvw), 44px);
+    `,
+    // The bubbles of the tutorial too: plates of steel, like the other buttons
+    buttons: css`
+      ${steelCss};
+      border: 0;
+      border-radius: 0;
+      font-family: ${displayFont};
+      font-weight: bold;
+
+      &:hover:not(:disabled),
+      &:focus-visible {
+        background: linear-gradient(#434d57, #262c33);
+        color: ${colors.text};
+      }
     `,
     navigation: PageNavigation,
     closeButton: DialogCloseButton,

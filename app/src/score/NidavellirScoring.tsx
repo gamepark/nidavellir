@@ -8,6 +8,7 @@ import { ScoringDescription, ScoringSum } from '@gamepark/react-game'
 import { Trans } from 'react-i18next'
 import { armyColumns } from '../locator/TableLayout'
 import { ExpansionLine, ScoreLabel } from './ScoreLabel'
+import { VictoryTitle } from './VictoryTitle'
 
 const coins = 'coins'
 const total = 'total'
@@ -30,6 +31,7 @@ export const getScoreLines = (rules: NidavellirRules): ScoreLine[] => [
 /** One line per class of the army, then the coins: the points are counted in front of the players */
 export class NidavellirScoring implements ScoringDescription<PlayerId, NidavellirRules, ScoreKey> {
   revealResult = true
+  ResultDialogHeader = VictoryTitle
 
   getScoringKeys(rules: NidavellirRules): ScoreKey[] {
     return [...getScoreLines(rules), total]

@@ -4,7 +4,7 @@ import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getOpenTavern, isTavernHidden, stageDepth } from '../locator/TableLayout'
 import { signs } from '../material/signs'
-import { displayFont, steelCss } from '../theme/theme'
+import { colors, displayFont, steelCss } from '../theme/theme'
 import { tavernAnnouncement } from './announcement'
 import { fitName } from './fitName'
 import { placeCss } from './placeCss'
@@ -42,6 +42,11 @@ const pass = keyframes`
   100% { opacity: 0; scale: 1; }
 `
 
+const fade = keyframes`
+  0%, 100% { opacity: 0; }
+  14%, 80% { opacity: 1; }
+`
+
 const announcementCss = css`
   display: flex;
   align-items: center;
@@ -51,9 +56,13 @@ const announcementCss = css`
   pointer-events: none;
   animation: ${pass} ${tavernAnnouncement}s ease-out both;
 
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: ${fade};
+  }
+
   > img {
     height: 116%;
-    filter: drop-shadow(0 0.4em 0.6em #000a);
+    filter: drop-shadow(0 0.4em 0.6em ${colors.shadow});
   }
 
   > span {

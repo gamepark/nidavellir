@@ -33,6 +33,13 @@ export const crossCss = css`
     background: #0d1118;
   }
 
+  /* For a finger */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -14%;
+  }
+
   > svg {
     width: 55%;
     height: 55%;

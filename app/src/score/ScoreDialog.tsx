@@ -123,7 +123,7 @@ const contentCss = css`
 
   tfoot th,
   tfoot td {
-    border-top: 0.08em solid #a58a5c;
+    border-top: 0.08em solid ${colors.bronze};
     font-weight: bold;
     padding-top: 0.5em;
   }

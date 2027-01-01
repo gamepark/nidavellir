@@ -3,6 +3,7 @@ import { Card } from '@gamepark/nidavellir/cards/Cards'
 import { FC } from 'react'
 import { useCardTexts } from '../material/useCardTexts'
 import { useOpenCard } from './CardPages'
+import { colors } from '../theme/style'
 
 /** The name of a card in a sentence: a click opens its sheet */
 export const CardLink: FC<{ card: Card }> = ({ card }) => {
@@ -24,7 +25,7 @@ const linkCss = css`
     border-radius: 0;
     background: none;
     box-shadow: none;
-    color: #ffd15c;
+    color: ${colors.gold};
     font: inherit;
     font-weight: bold;
     text-decoration: underline;

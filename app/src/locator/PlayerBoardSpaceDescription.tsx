@@ -7,6 +7,7 @@ import { isMoveItemType, Location, MaterialMove } from '@gamepark/rules-api'
 import { signs } from '../material/signs'
 import { PlayerBoardSpaceRules } from './rules/PlayerBoardSpaceRules'
 import { getPlaces, getPouchPosition, getSelectedCoin } from './TableLayout'
+import { colors } from '../theme/style'
 
 export class PlayerBoardSpaceDescription extends DropAreaDescription {
   help = PlayerBoardSpaceRules
@@ -54,6 +55,6 @@ const pouchCss = css`
   border-radius: 50%;
   background-image: linear-gradient(#0008, #0008);
   box-shadow:
-    inset 0 0.3em 0.9em #000a,
+    inset 0 0.3em 0.9em ${colors.shadow},
     0 0 0 0.2em #7b8590;
 `

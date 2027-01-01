@@ -110,8 +110,8 @@ export class NidavellirLog implements LogDescription<MaterialMove, PlayerId, Mat
       case RuleId.Uline:
         return { Component: UlineLog, css: subLogCss, player }
       case RuleId.EndOfAge:
-        // The end of the age starts again once Ylud is placed
-        return game.memory[Memory.YludPlayed] ? undefined : { Component: AgeEndLog, css: roundLogCss }
+        // The end of the age starts again once the mercenaries and Ylud are placed, and after Brísingamens
+        return game.memory[Memory.YludPlayed] || (game.rule?.id !== undefined && endOfAgeRules.includes(game.rule.id)) ? undefined : { Component: AgeEndLog, css: roundLogCss }
       default:
         return getLostDistinctions(id, game).length ? { Component: LostDistinctionsLog } : undefined
     }
@@ -190,6 +190,8 @@ export class NidavellirLog implements LogDescription<MaterialMove, PlayerId, Mat
   }
 }
 
+/** They interrupt the end of the age */
+const endOfAgeRules: RuleId[] = [RuleId.Enrollment, RuleId.Ylud, RuleId.Brisingamens]
 const ageDecks: LocationType[] = [LocationType.Age1Deck, LocationType.Age2Deck]
 /** A card is kept among those that were drawn */
 const drawRules: (RuleId | undefined)[] = [RuleId.DrawCard, RuleId.Frigg, RuleId.Skymir]

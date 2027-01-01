@@ -55,6 +55,13 @@ const buttonCss = css`
 
 const portraitCss = css`
   padding: 0;
+
+  /* A finger needs more height than the text: up to the panels above, and the taverns below */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -0.85em -0.35em;
+  }
 `
 
 /** On a vertical screen, the longest words of some languages are written smaller to stay inside the button */

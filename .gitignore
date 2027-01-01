@@ -40,3 +40,7 @@ tmpclaude-*
 
 # Visual Studio Code
 .vscode
+
+# Local trials, never delivered
+/app/public/test-states/
+/docs/essai/

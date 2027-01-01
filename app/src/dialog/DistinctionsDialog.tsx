@@ -10,7 +10,7 @@ import crown from '../images/table/crown.jpg'
 import { getMe } from '../locator/TableLayout'
 import { armyClasses } from '../score/armyClasses'
 import { useTable } from '../table/useTable'
-import { displayFont } from '../theme/theme'
+import { colors, displayFont } from '../theme/theme'
 import { smallTitleCss, textCss } from './dialogCss'
 import { GameDialog } from './GameDialog'
 import { Piece } from './Piece'
@@ -137,7 +137,7 @@ const leftCss = css`
 const winnerCss = css`
   margin-top: auto;
   font: bold max(2.6em, 14px) / 1.05 ${displayFont};
-  color: #ffd15c;
+  color: ${colors.gold};
 `
 
 const bestCss = css`

@@ -9,6 +9,7 @@ import { coinDescription } from '../material/CoinDescription'
 import { distinctionDescription } from '../material/DistinctionCardDescription'
 import { cardDescription } from '../material/DwarfCardDescription'
 import { gemDescription } from '../material/GemDescription'
+import { colors } from '../theme/style'
 
 type LogPictureProps = { type: MaterialType; id: CardId | number }
 
@@ -86,7 +87,7 @@ const cardCss = css`
   display: block;
   height: 3em;
   border-radius: 0.2em;
-  box-shadow: 0 0.12em 0.25em #000a;
+  box-shadow: 0 0.12em 0.25em ${colors.shadow};
 `
 
 const coinCss = css`

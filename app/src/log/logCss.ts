@@ -1,6 +1,7 @@
 import { css } from '@emotion/react'
 import canvas from '../images/table/canvas.jpg'
 import wood from '../images/table/wood.jpg'
+import { colors } from '../theme/style'
 
 export const ink = '#2b1c12'
 
@@ -26,7 +27,7 @@ export const lineLogCss = css`
   > div:first-of-type:not(:last-child) > * {
     margin-right: 0.6em;
     border-radius: 50%;
-    box-shadow: 0 0 0 0.12em #c08f3a;
+    box-shadow: 0 0 0 0.12em ${colors.darkGold};
   }
 `
 
@@ -52,7 +53,7 @@ export const tavernLogCss = css`
   background: url(${wood}) center / cover;
   box-shadow:
     0 0.3em 0.7em #0008,
-    inset 0 0 0 0.12em #2b1c12,
+    inset 0 0 0 0.12em ${colors.ink},
     inset 0 0 1.5em #1a0f08b0;
   color: #fff;
   text-shadow: 0 0.06em 0.2em #000;
@@ -69,7 +70,7 @@ export const powerLogCss = css`
   background: #1a222b;
   box-shadow:
     0 0.2em 0.5em #000b,
-    inset 0 0 0 0.12em #c08f3a;
+    inset 0 0 0 0.12em ${colors.darkGold};
   color: #fff;
 
   /* Above the picture */

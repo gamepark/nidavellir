@@ -3,6 +3,11 @@ import { css } from '@emotion/react'
 export const colors = {
   text: '#f0ede5',
   gold: '#ffd15c',
+  lightGold: '#ffe3a0',
+  darkGold: '#c08f3a',
+  bronze: '#a58a5c',
+  ink: '#2b1c12',
+  shadow: '#000a',
   playable: '#f0b532'
 }
 
@@ -10,7 +15,7 @@ export const displayFont = "'Norse', serif"
 
 const goldEdge = 'linear-gradient(135deg, #ffe3a0, #c08f3a 45%, #f3cd77 70%, #8a6428)'
 /** Two rivets, at both ends */
-const rivet = (side: 'left' | 'right') => `radial-gradient(circle at ${side} 0.42em top 50%, #ffe3a0 0 0.05em, #c08f3a 0.09em, #0d1013 0.12em 0.15em, transparent 0.16em)`
+const rivet = (side: 'left' | 'right') => `radial-gradient(circle at ${side} 0.42em top 50%, ${colors.lightGold} 0 0.05em, ${colors.darkGold} 0.09em, #0d1013 0.12em 0.15em, transparent 0.16em)`
 
 /** What you can play: a plate of steel with a golden edge and rivets, like the ones above the columns (see RunePlate). Everything is in em: it goes on the element that has the size of the text */
 export const plateCss = css`
@@ -48,6 +53,6 @@ export const steelCss = css`
   background: linear-gradient(#2d343bf2, #171b20f2);
   color: ${colors.text};
   box-shadow:
-    0 0.4em 1em #000a,
+    0 0.4em 1em ${colors.shadow},
     inset 0 0 0 0.1em #a58a5c55;
 `

@@ -49,6 +49,8 @@ const play = (players: number, expansions: NidavellirOptions = {} as NidavellirO
     run(move, move, player)
   }
   expect(rules.isOver()).toBe(true)
+  // Once for each age, whatever interrupts its end
+  expect(told.AgeEndLog).toBe(2)
   return { silent, told, rounds: rules.remind(Memory.Round) }
 }
 

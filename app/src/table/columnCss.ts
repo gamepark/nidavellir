@@ -2,7 +2,7 @@ import { css } from '@emotion/react'
 import { DwarfType } from '@gamepark/nidavellir/cards/DwarfType'
 import { pennantPoint } from '../locator/TableLayout'
 import { armyClasses } from '../score/armyClasses'
-import { displayFont, steelCss } from '../theme/theme'
+import { colors, displayFont, steelCss } from '../theme/theme'
 
 /** Opaque under the header, then the map shows through */
 const getCloth = (top: string, bottom: string) =>
@@ -18,8 +18,8 @@ const neutralCss = css`
   background: ${getCloth('#2d343b', '#171b20')};
   border-radius: 0.6em;
   box-shadow:
-    0 0.4em 1em #000a,
-    inset 0 0 0 0.2em #a58a5c;
+    0 0.4em 1em ${colors.shadow},
+    inset 0 0 0 0.2em ${colors.bronze};
 `
 
 /** A column of an army, on the table or in a window */
@@ -36,7 +36,7 @@ export const columnHeaderCss = css`
   padding: 0 1em;
   color: white;
   border-bottom: 0.2em solid #fff6;
-  text-shadow: 0 0.1em 0.3em #000a;
+  text-shadow: 0 0.1em 0.3em ${colors.shadow};
   font-family: ${displayFont};
   font-weight: bold;
 

@@ -8,6 +8,7 @@ import { PlayerId } from './player/Player'
 import { ExpansionEffects } from './rules/helpers/ExpansionEffects'
 import { Score } from './rules/helpers/Score'
 import { Memory } from './rules/Memory'
+import { RuleId } from './rules/RuleId'
 
 export class NidavellirRules
   extends SecretMaterialRules<PlayerId, MaterialType, LocationType>
@@ -29,7 +30,8 @@ export class NidavellirRules
     return new Score(this.game, playerId).score
   }
 
+  /** Up to five coins to place at once, for the whole round: longer than a card to choose */
   giveTime(): number {
-    return 60
+    return this.game.rule?.id === RuleId.Bids ? 90 : 60
   }
 }

@@ -9,6 +9,7 @@ import { captureTokenDescription } from '../material/tokens/tokenDescriptions'
 import { useCardTexts } from '../material/useCardTexts'
 import { placeCss } from './placeCss'
 import { useTable } from './useTable'
+import { colors } from '../theme/style'
 
 /** A giant waits for the next card of a class: its token is also above the column of this class, and leads to the giant */
 export const GiantTokens: FC = () => {
@@ -44,5 +45,5 @@ const tokenCss = css`
   background: none;
   cursor: pointer;
   transform: translateZ(8em);
-  filter: drop-shadow(0 0.3em 0.4em #000a);
+  filter: drop-shadow(0 0.3em 0.4em ${colors.shadow});
 `

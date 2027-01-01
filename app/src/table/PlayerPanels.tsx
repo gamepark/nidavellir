@@ -10,6 +10,7 @@ import { armyClasses } from '../score/armyClasses'
 import { colors, displayFont, steelCss } from '../theme/theme'
 import { litCss, useTutorialLight } from '../tutorial/useTutorialLight'
 import { fitName } from './fitName'
+import { GainBubble } from './GainBubble'
 import { placeCss } from './placeCss'
 import { useChangeView, useCloseView, useTable } from './useTable'
 
@@ -46,7 +47,10 @@ const Panel: FC<{ player: PlayerId }> = ({ player }) => {
       <span css={nameCss} style={{ fontSize: `${isPortrait ? fitName(name, rect.width - 1, 1.9) : fitName(name, 13.5, 2.3)}em` }}>
         {name}
       </span>
-      <b>{rules.getScore(player)}</b>
+      <b>
+        {rules.getScore(player)}
+        <GainBubble value={rules.getScore(player)} narrow={isPortrait} />
+      </b>
       <PlayerTimer playerId={player} css={timerCss} />
       <Ranks player={player} />
     </button>
@@ -112,6 +116,7 @@ const panelCss = css`
 
   > b {
     grid-area: 2 / 2;
+    position: relative;
     font-size: 3.5em;
   }
 `
@@ -166,7 +171,7 @@ const portraitAvatarCss = css`
 `
 
 const shownCss = css`
-  box-shadow: inset 0 0 0 0.2em #a58a5c;
+  box-shadow: inset 0 0 0 0.2em ${colors.bronze};
 `
 
 const activeCss = css`

@@ -5,7 +5,7 @@ import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { PlayerBoardSpace } from '@gamepark/nidavellir/material/PlayerBoardSpace'
 import { CustomMoveType } from '@gamepark/nidavellir/moves/CustomMoveType'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
-import { ItemContext, RoundTokenDescription, shineEffect } from '@gamepark/react-game'
+import { ItemContext, RoundTokenDescription, shineEffect, SoundKit } from '@gamepark/react-game'
 import { isCustomMoveType, isMoveItemType, MaterialItem, MaterialMove } from '@gamepark/rules-api'
 import { getNextBid, getSelectedCoin, isLateBidding } from '../locator/tableState'
 import Images from '../images/Images'
@@ -14,6 +14,7 @@ import { CoinHelp } from './rules/CoinHelp'
 
 export class CoinDescription extends RoundTokenDescription {
   diameter = 4
+  soundKit = SoundKit.Coin
   backImage = Images.TokenBack
   images = {
     [Coin.Coin0]: Images.Bronze0,

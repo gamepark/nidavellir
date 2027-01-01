@@ -486,7 +486,7 @@ const piecesCss = css`
 
 const arrowCss = css`
   width: 1.5em;
-  color: #c08f3a;
+  color: ${colors.darkGold};
 `
 
 const pennantCss = css`
@@ -549,7 +549,7 @@ const signCss = css`
   align-self: flex-start;
   width: 4.4em;
   margin: -0.9em 0 -1em -0.2em;
-  filter: drop-shadow(0 0.25em 0.3em #000a);
+  filter: drop-shadow(0 0.25em 0.3em ${colors.shadow});
 `
 
 const tavernCardsCss = css`
@@ -562,7 +562,7 @@ const tavernCardsCss = css`
 
 const tavernNameCss = css`
   font: bold 1.4em / 1 ${displayFont};
-  color: #ffe3a0;
+  color: ${colors.lightGold};
 `
 
 /** Always on one line: the cards get narrower when there is no room for the five of them */
