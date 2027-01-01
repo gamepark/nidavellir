@@ -10,10 +10,10 @@ export const Cross: FC = () => (
 )
 
 /** The cross that closes a dialog: well inside, away from the chipped edges */
-export const DialogCloseButton: FC<{ onClick: () => void }> = ({ onClick }) => {
+export const DialogCloseButton: FC<{ onClick: () => void; isOnTable?: boolean }> = ({ onClick, isOnTable }) => {
   const { t } = useTranslation()
   return (
-    <button css={[crossCss, placeCss]} aria-label={t('view.close')} onClick={onClick}>
+    <button css={[crossCss, placeCss, !isOnTable && inDialogCss]} aria-label={t('view.close')} onClick={onClick}>
       <Cross />
     </button>
   )
@@ -46,4 +46,12 @@ const placeCss = css`
   right: 1em;
   width: max(5em, 34px);
   height: max(5em, 34px);
+`
+
+/** The dialogs of the framework have their own sizes of text: the cross is the same in all of them */
+const inDialogCss = css`
+  top: min(1dvh, 1.8dvw);
+  right: min(1dvh, 1.8dvw);
+  width: max(min(5dvh, 9dvw), 34px);
+  height: max(min(5dvh, 9dvw), 34px);
 `

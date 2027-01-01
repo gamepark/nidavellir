@@ -105,4 +105,18 @@ const style = css`
     font-weight: bold;
     src: url('/norse/NorseBold.otf') format('opentype');
   }
+
+  /* Norse has no Cyrillic letters: they come from another narrow font in capitals */
+  @font-face {
+    font-family: Norse;
+    src: url('/alumni-sans-sc/cyrillic-400.woff2') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  }
+
+  @font-face {
+    font-family: Norse;
+    font-weight: bold;
+    src: url('/alumni-sans-sc/cyrillic-700.woff2') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  }
 `

@@ -18,7 +18,7 @@ export const TablePanel: FC<PropsWithChildren<TablePanelProps>> = ({ rect, close
   const { places } = useTable()
   return (
     <div css={[placeCss(rect), panelCss, overTableCss, places.isPortrait && panelTextCss]} className={className}>
-      <DialogCloseButton onClick={close} />
+      <DialogCloseButton onClick={close} isOnTable />
       {children}
     </div>
   )

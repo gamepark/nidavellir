@@ -35,7 +35,7 @@ export const ViewButtons: FC = () => {
           aria-pressed={button === View.Treasure ? isTreasureOpen : undefined}
           onClick={() => open(button)}
         >
-          <span>{t(labels[button])}</span>
+          <span style={places.isPortrait ? { fontSize: `${getFontSize(t(labels[button]), places.getViewButton(button, context).width)}em` } : undefined}>{t(labels[button])}</span>
         </button>
       ))}
     </>
@@ -55,11 +55,10 @@ const buttonCss = css`
 
 const portraitCss = css`
   padding: 0;
-
-  > span {
-    font-size: 2.35em;
-  }
 `
+
+/** On a vertical screen, the longest words of some languages are written smaller to stay inside the button */
+const getFontSize = (label: string, width: number) => Math.min(2.35, (2.15 * width) / label.length)
 
 const openCss = css`
   color: ${colors.gold};

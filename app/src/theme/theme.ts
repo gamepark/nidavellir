@@ -167,6 +167,8 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
     header: css`
       font-family: ${displayFont};
       font-size: 1.6em;
+      /* On both sides, for a centered title to stay beside the cross */
+      padding-inline: max(min(6dvh, 11dvw), 40px);
     `,
     table: css`
       @media (orientation: landscape) {
@@ -241,6 +243,10 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
         max-height: inherit;
         font-size: 1em;
       }
+    `,
+    /* Beside the cross */
+    title: css`
+      padding-right: max(min(6dvh, 11dvw), 44px);
     `,
     navigation: PageNavigation,
     closeButton: DialogCloseButton,
