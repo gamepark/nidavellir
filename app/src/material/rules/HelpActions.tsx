@@ -24,21 +24,53 @@ export const HelpActions: FC<PropsWithChildren> = ({ children }) => {
   )
 }
 
+/** The buttons all have the size of the largest: on one line, or by pairs on a vertical screen, where the last one of an odd number is centered */
 const actionsCss = css`
   position: sticky;
   bottom: 0;
   z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 14em);
   justify-content: center;
   gap: 0.5em;
   margin-top: 0.8em;
   padding: 0.6em 0;
 
   > button {
-    flex: 1 1 8em;
     justify-content: center;
-    max-width: 14em;
+    white-space: nowrap;
+  }
+
+  /* The three taverns and the pouch: their names hold on one line by pairs */
+  &:has(> button:nth-child(4):last-child) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 14em));
+  }
+
+  @media (orientation: portrait) {
+    grid-auto-flow: row;
+    grid-auto-rows: 1fr;
+    &,
+    &:has(> button:nth-child(4):last-child) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    > button {
+      grid-column: span 2;
+      gap: 0.35em;
+      padding-inline: 0.7em;
+
+      &:last-child:nth-child(odd) {
+        grid-column: 2 / span 2;
+      }
+
+      &:only-child {
+        grid-column: 1 / -1;
+        justify-self: center;
+        min-width: 50%;
+      }
+    }
   }
 `
 

@@ -7,7 +7,8 @@ import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import Army from '@gamepark/nidavellir/rules/helpers/Army'
 import { fitTableHeight, getScreen } from '@gamepark/react-game'
 import { sumBy } from 'es-toolkit'
-import { landscapePlaces } from './landscapePlaces'
+import { getLandscapeHeight } from './landscapeHeight'
+import { getLandscapePlaces } from './landscapePlaces'
 import { cardRatio, Places, Point, Rect } from './places'
 import { getPortraitPlaces, portraitHeights, portraitWidth } from './portraitPlaces'
 import { countCoinChoices, getNeededView, getOpenTavern, getOpenView, getQueue, getSeats, getSelectedCoin, getShownPlayer, getSwappedCard, isArmyAsked, isCampOpen, isChoosingCoin, isGemShowcase, isLateBidding, isOnlyPouch, isPlacingBids, isWholeArmy, TableContext } from './tableState'
@@ -17,15 +18,16 @@ export { cardRatio, center } from './places'
 export type { Point, Rect } from './places'
 
 /** Kept: the same screen gives the same places */
-const portraitPlaces = new Map<number, Places>()
+const allPlaces = { portrait: new Map<number, Places>(), landscape: new Map<number, Places>() }
 
 /** The places for the screen as it is held now */
 export const getPlaces = (): Places => {
   const screen = getScreen()
-  if (screen.orientation === 'landscape') return landscapePlaces
-  const height = fitTableHeight(screen, portraitWidth, portraitHeights)
-  if (!portraitPlaces.has(height)) portraitPlaces.set(height, getPortraitPlaces(height))
-  return portraitPlaces.get(height)!
+  const isPortrait = screen.orientation === 'portrait'
+  const height = isPortrait ? fitTableHeight(screen, portraitWidth, portraitHeights) : getLandscapeHeight()
+  const places = allPlaces[screen.orientation]
+  if (!places.has(height)) places.set(height, isPortrait ? getPortraitPlaces(height) : getLandscapePlaces(height))
+  return places.get(height)!
 }
 
 /** On a vertical screen, the taverns give way to an army */

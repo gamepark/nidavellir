@@ -10,6 +10,7 @@ import { isCustomMoveType, isMoveItemType, MaterialItem, MaterialMove } from '@g
 import { getNextBid, getSelectedCoin, isLateBidding } from '../locator/tableState'
 import Images from '../images/Images'
 import { goldCss } from '../theme/goldCss'
+import { CoinHelpButton } from './CoinHelpButton'
 import { CoinHelp } from './rules/CoinHelp'
 
 export class CoinDescription extends RoundTokenDescription {
@@ -48,6 +49,11 @@ export class CoinDescription extends RoundTokenDescription {
 
   help = CoinHelp
 
+  /** On a phone, the picture leaves the screen to the text and to the buttons */
+  getHelpDisplayExtraCss(item: MaterialItem, context: ItemContext) {
+    return [super.getHelpDisplayExtraCss(item, context), helpPictureCss]
+  }
+
   getHighlightCss() {
     return [shineEffect, goldCss(0.13)]
   }
@@ -70,12 +76,12 @@ export class CoinDescription extends RoundTokenDescription {
     return move.itemIndex === selected && move.location.type === LocationType.PlayerBoard && move.location.id === location.id
   }
 
-  /** The framework selects an item that has a menu, one at a time, and unselects it when the menu is gone. This one has nothing to add: the places are the menu */
+  /** The framework selects an item that has a menu, one at a time, and unselects it when the menu is gone. The places are the menu: this one only brings the help */
   getItemMenu(item: MaterialItem, context: ItemContext, legalMoves: MaterialMove[]) {
     const { rules, index } = context
     const isSelectable = rules.game.rule?.id === RuleId.Bids && !isOnlyPouchLeft(context) && item.location.type === LocationType.Hand
     // While another player bids, nothing is legal for a moment: the coin stays selected
-    return isSelectable && (item.selected || legalMoves.some((move) => isMoveItemType(MaterialType.Coin)(move) && move.itemIndex === index)) ? <></> : undefined
+    return isSelectable && (item.selected || legalMoves.some((move) => isMoveItemType(MaterialType.Coin)(move) && move.itemIndex === index)) ? <CoinHelpButton item={item} context={context} /> : undefined
   }
 
   canDrag(move: MaterialMove, context: ItemContext): boolean {
@@ -102,6 +108,12 @@ export class CoinDescription extends RoundTokenDescription {
     return item.location.type === LocationType.PlayerBoard && !item.location.rotation && !isTransform && item.location.player !== player
   }
 }
+
+const helpPictureCss = css`
+  @media (orientation: portrait) {
+    font-size: min(3.2vh, 7vw);
+  }
+`
 
 const stillCss = css`
   transition: none !important;

@@ -14,7 +14,7 @@ import { displayFont, steelCss } from '../theme/theme'
 import { columnCss, columnHeaderCss, narrowHeaderCss } from './columnCss'
 import { ColumnHeader } from './ColumnHeader'
 import { litCss, unlitCss, useTutorialLight } from '../tutorial/useTutorialLight'
-import { placeCss } from './placeCss'
+import { placeCss, underScreen } from './placeCss'
 import { swipeCss, useArmySwipe } from './useArmySwipe'
 import { useChangeView, useTable } from './useTable'
 
@@ -48,6 +48,14 @@ export const ArmyColumns: FC = () => {
   const lineY = first.y + getGradesHeight(DwarfType.Blacksmith, lines, context)
   return (
     <>
+      {/* For a finger: the folded army opens from anywhere at the bottom of the screen */}
+      {isFolded && (
+        <div
+          css={[placeCss({ x: places.table.xMin, y: first.y - 0.6, width: places.table.xMax - places.table.xMin, height: places.table.yMax + underScreen - first.y + 0.6 }), swipeCss, buttonCss]}
+          {...swipe}
+          onClick={() => changeView(View.MyArmy)}
+        />
+      )}
       {armyColumns.map((type) => (
         <div
           key={type}

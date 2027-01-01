@@ -45,5 +45,12 @@ const tokenCss = css`
   background: none;
   cursor: pointer;
   transform: translateZ(8em);
+  /* For a finger: there is nothing to touch above it */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -1.2em -1.6em 0;
+  }
+
   filter: drop-shadow(0 0.3em 0.4em ${colors.shadow});
 `

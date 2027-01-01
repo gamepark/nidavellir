@@ -27,10 +27,21 @@ export class GemDescription extends TokenDescription {
     return rules.game.tutorial && slowCss
   }
 
+  /** On a phone, the picture leaves the screen to the text */
+  getHelpDisplayExtraCss(item: MaterialItem, context: ItemContext) {
+    return [super.getHelpDisplayExtraCss(item, context), helpPictureCss]
+  }
+
   getFrontExtraCss() {
     return gemShadowCss
   }
 }
+
+const helpPictureCss = css`
+  @media (orientation: portrait) {
+    font-size: min(2.2vh, 5vw);
+  }
+`
 
 const slowCss = css`
   transition: transform 0.7s ease-in-out !important;

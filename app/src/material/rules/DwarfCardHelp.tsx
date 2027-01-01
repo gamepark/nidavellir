@@ -136,7 +136,7 @@ const RoyalOfferingRules = (props: MaterialHelpProps) => {
       <HelpTitle>{t('royal-offering.name')}</HelpTitle>
       <p>{t('help.offering', { bonus })}</p>
       <FullRule>
-        <p>{t('rule.royal-offering', { additionalValue: bonus })}</p>
+        <p>{t('rule.coin.improve')}</p>
       </FullRule>
       <HelpActions>
         {discard && (

@@ -6,6 +6,7 @@ import { FC } from 'react'
 import { View } from '../locator/TableLayout'
 import { cardDescription } from '../material/DwarfCardDescription'
 import { useChangeView, useCloseModal, useTable } from '../table/useTable'
+import { portraitHelpCss } from '../theme/helpHeaderCss'
 import { useCardItem } from './CardPages'
 
 /** The sheet of a card, the same as from the table, as a page of a dialog */
@@ -64,6 +65,7 @@ const sheetCss = css`
 `
 
 const portraitSheetCss = css`
+  ${portraitHelpCss};
   flex: none;
   width: 100%;
   margin: 0;

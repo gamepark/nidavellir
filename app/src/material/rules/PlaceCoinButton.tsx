@@ -35,11 +35,8 @@ const getToColumnText = (move: MoveItem) => {
       return 'rule.coin.moves.dancing-dragon'
     case Tavern.ShiningHorse:
       return 'rule.coin.moves.shining-horde'
-    case PlayerBoardSpace.Pouch1:
-      return 'rule.coin.moves.pouch1'
-    case PlayerBoardSpace.Pouch2:
     default:
-      return 'rule.coin.moves.pouch2'
+      return 'pouch.name'
   }
 }
 

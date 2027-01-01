@@ -32,6 +32,14 @@ const linkCss = css`
     text-decoration-thickness: 0.07em;
     text-underline-offset: 0.18em;
     cursor: pointer;
+    position: relative;
+
+    /* For a finger, larger than the word */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -12px -6px;
+    }
 
     &:hover,
     &:focus-visible {

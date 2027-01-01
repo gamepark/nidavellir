@@ -8,7 +8,8 @@ import { HelpActions } from './HelpActions'
 import { FullRule, HelpTitle } from './HelpParts'
 import { PlaceCoinButton } from './PlaceCoinButton'
 import { isExchangeCoin } from '@gamepark/nidavellir/utils/coin.utils'
-import { MaterialItem, isCustomMoveType, isMoveItemType } from '@gamepark/rules-api'
+import { PlayerBoardSpace } from '@gamepark/nidavellir/material/PlayerBoardSpace'
+import { isCustomMoveType, isMoveItemType, Location, MaterialItem, MoveItem } from '@gamepark/rules-api'
 import { Coin } from '@gamepark/nidavellir/material/Coin'
 import { CustomMoveType } from '@gamepark/nidavellir/moves/CustomMoveType'
 import { TradeCoinButton } from './TradeCoinButton'
@@ -43,7 +44,7 @@ export const CoinHelp: FC<MaterialHelpProps> = (props) => {
             <p>{t('rule.pouch')}</p>
           </>
         ) : (
-          <p>{t('rule.tavern')}</p>
+          <p>{t('rule.coin.improve')}</p>
         )}
       </FullRule>
       <PlaceCoinMoves {...props} />
@@ -54,23 +55,31 @@ export const CoinHelp: FC<MaterialHelpProps> = (props) => {
 }
 
 const PlaceCoinMoves: FC<MaterialHelpProps> = (props) => {
-  const { itemIndex } = props
-  const placeCoins = useLegalMoves(
+  const { item, itemIndex } = props
+  const rules = useRules<NidavellirRules>()!
+  const placeCoins = useLegalMoves<MoveItem>(
     (move) =>
       isMoveItemType(MaterialType.Coin)(move) &&
       move.itemIndex === itemIndex &&
       (move.location.type === LocationType.PlayerBoard || move.location.type === LocationType.Hand)
   )
-  if (!placeCoins.length) return null
+  // The two places of the pouch are the same: one button, for the one that is free
+  const pouchCoins = rules.material(MaterialType.Coin).location(LocationType.PlayerBoard).player(item.location?.player)
+  const toPouch = placeCoins.filter((move) => isPouch(move.location))
+  const pouchMove = isPouch(item.location) ? undefined : (toPouch.find((move) => !pouchCoins.locationId(move.location.id).length) ?? toPouch[0])
+  const moves = placeCoins.filter((move) => !isPouch(move.location) || move === pouchMove)
+  if (!moves.length) return null
 
   return (
     <HelpActions>
-      {placeCoins.map((move) => (
+      {moves.map((move) => (
         <PlaceCoinButton key={JSON.stringify(move)} move={move} {...props} />
       ))}
     </HelpActions>
   )
 }
+
+const isPouch = (location?: Partial<Location>) => location?.type === LocationType.PlayerBoard && location.id > PlayerBoardSpace.ShiningHorse
 
 const TradeCoinsMoves: FC<MaterialHelpProps> = (props) => {
   const { itemIndex } = props

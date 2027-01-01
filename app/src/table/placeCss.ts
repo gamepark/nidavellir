@@ -17,6 +17,9 @@ export const placeCss = ({ x, y, width, height }: Rect) => css`
   transition: ${layoutTransition(['left', 'top', 'width', 'height', 'opacity'])};
 `
 
+/** On a phone, the height of the table changes by steps: what goes down to the edge of the screen goes a little under it */
+export const underScreen = 2
+
 /** All that is under the header, even on a screen longer than the table: there is a gap between the header and the table */
 export const getWholeScreen = (): Rect => {
   const { xMin, xMax, yMin, yMax } = getPlaces().table

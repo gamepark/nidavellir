@@ -35,7 +35,7 @@ export const LastBidsButton: FC = () => {
   const getButton = (): Rect => {
     if (!places.isPortrait) return isWholeArmy(context) ? { x: pouchX - pouchSize / 2, y: pouchY + pouchSize / 2 + 1.2, width: 14, height: 5 } : { x: right + 2.4, y: middle - 2.5, width: 14, height: 5 }
     const end = isBetween ? pouchX - pouchSize / 2 : places.table.xMax
-    return { x: right + 0.6, y: middle - 3, width: end - right - 1.2, height: 6 }
+    return { x: right + 0.6, y: middle - 3.3, width: end - right - 1.2, height: 6.6 }
   }
   const button = getButton()
   const label = t('bid.confirm')

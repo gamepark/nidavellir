@@ -1,7 +1,7 @@
 import { Tavern } from '@gamepark/nidavellir/material/Tavern'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { ButtonId, Modal } from './Modal'
-import { ArmyLayout, campSignRatio, CampLayout, cardRatio, getSignOnly, Places, Round, signRatio, TavernLayout } from './places'
+import { ArmyLayout, campSignRatio, CampLayout, cardRatio, getSignOnly, Places, Rect, Round, signRatio, TavernLayout } from './places'
 import {
   getFullPouchCells,
   getMe,
@@ -231,23 +231,28 @@ export const getPortraitPlaces = (height: number): Places => {
   }
 
   /** The coins of the hand, centered where the pouch leaves room */
-  const getLine = (index: number, count: number, x: number, y: number, size: number): Round => ({ x: x + (index - (count - 1) / 2) * (size + 0.5), y, size })
+  const getLine = (index: number, count: number, x: number, y: number, size: number, gap = 0.5): Round => ({ x: x + (index - (count - 1) / 2) * (size + gap), y, size })
+
+  /** The two coins of the pouch, in the middle of the screen like the hand: its name is on their left, the button on their right */
+  const getPouchLine = (index: number, y: number, size: number) => getLine(index, 2, portraitWidth / 2, y, size, 1.8)
 
   const getPouchCoin = (index: number, context: TableContext): Round => {
     switch (getMode(context)) {
       case Mode.Coins:
-        return { x: 27.6 + index * 14.4, y: coinsRow, size: 12.6 }
+        return getPouchLine(index, coinsRow, 12.6)
       case Mode.Army:
         return isOnlyPouch(getShownPlayer(context), context) ? getLine(index, 2, portraitWidth / 2, armyCoinsY, 9) : { x: edge + 5 + (3 + index) * 9.2 + 2, y: armyCoinsY, size: 8.4 }
       default:
         if (isOnlyPouch(getMe(context), context)) {
-          const size = isTall ? 13 : 9.4
-          return { x: 27.6 + index * (size + 1.8), y: handTop + handHeight / 2, size }
+          return getPouchLine(index, handTop + handHeight / 2, isTall ? 13 : 9.4)
         }
-        if (isTall) return { x: 27.6 + index * (pouchCoin + 1.6), y: handTop + handHeight - pouchCoin / 2, size: pouchCoin }
+        if (isTall) return getPouchLine(index, handTop + handHeight - pouchCoin / 2, pouchCoin)
         return { x: 45 + index * (pouchCoin + 0.4), y: handTop + handHeight - pouchCoin / 2, size: pouchCoin }
     }
   }
+
+  /** In the middle of what is left between the edge of the screen and the first coin */
+  const getLabelBeside = ({ x, y, size }: Round): Rect => ({ x: (edge + x - size / 2 - 12) / 2, y: y - 1.8, width: 12, height: 3.6 })
 
   const getArmy = (context: TableContext): ArmyLayout => {
     const mode = getMode(context)
@@ -314,12 +319,9 @@ export const getPortraitPlaces = (height: number): Places => {
     getPouchLabel(context) {
       switch (getMode(context)) {
         case Mode.Coins:
-          return getFullPouchCells(getMe(context), context).length ? { x: 5, y: coinsRow - 2, width: 12, height: 4 } : undefined
+          return getFullPouchCells(getMe(context), context).length ? getLabelBeside(getPouchCoin(0, context)) : undefined
         case Mode.Bids:
-          if (isTall || isOnlyPouch(getMe(context), context)) {
-            const { y } = getPouchCoin(0, context)
-            return { x: 7, y: y - 1.8, width: 12, height: 3.6 }
-          }
+          if (isTall || isOnlyPouch(getMe(context), context)) return getLabelBeside(getPouchCoin(0, context))
           return { x: 41.8, y: handTop, width: 13.4, height: 2.6 }
         default:
           return undefined

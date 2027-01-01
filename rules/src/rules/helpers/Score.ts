@@ -7,6 +7,7 @@ import { DwarfType, dwarfTypes } from '../../cards/DwarfType'
 import { MythologyDescription } from '../../cards/MythologyCards'
 import { Coins } from '../../coins/Coins'
 import { Coin } from '../../material/Coin'
+import { Gem } from '../../material/Gem'
 import { LocationType } from '../../material/LocationType'
 import { MaterialType } from '../../material/MaterialType'
 import { PlayerId } from '../../player/Player'
@@ -95,8 +96,13 @@ export class Score extends MaterialRulesPart {
     return 0
   }
 
+  /** With the special gem, which counts with the gold coins */
   get coinsTotal() {
-    return this.remind(Memory.TotalCoinValue, this.player)
+    return this.remind(Memory.TotalCoinValue, this.player) + this.specialGem
+  }
+
+  get specialGem() {
+    return this.material(MaterialType.Gem).player(this.player).id(Gem.Gem6).length ? 3 : 0
   }
 
   get maximumCoinValue() {

@@ -84,6 +84,11 @@ const ruleCss = css`
     padding: 0.6em 0;
     color: ${colors.gold};
     cursor: pointer;
+
+    /* For a finger */
+    @media (orientation: portrait) {
+      padding-block: max(0.6em, 13px);
+    }
   }
 
   > p {

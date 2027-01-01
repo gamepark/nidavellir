@@ -154,7 +154,7 @@ export class ArmyValue extends MaterialRulesPart {
   /** Better coins win the next bids, and make the next exchanges better */
   private get coinsPotential() {
     const score = new Score(this.game, this.player)
-    return this.remainingTime * (0.6 * (score.coinsTotal - 14) + 0.3 * score.maximumCoinValue)
+    return this.remainingTime * (0.6 * (score.coinsTotal - score.specialGem - 14) + 0.3 * score.maximumCoinValue)
   }
 
   private get cardsPotential() {

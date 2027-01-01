@@ -78,11 +78,14 @@ export const classButtonCss = css`
   }
 `
 
+/** The buttons under a question: they all have the size of the largest */
 export const actionsCss = css`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
   gap: 1.4em;
 `
 

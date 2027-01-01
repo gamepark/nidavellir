@@ -6,6 +6,7 @@ import { ArmyTitle } from './table/ArmyTitle'
 import { BackToChoice } from './table/BackToChoice'
 import { BackToMyArmy } from './table/BackToMyArmy'
 import { TakeCardButtons } from './table/TakeCardButtons'
+import { ArmyDropBands } from './table/ArmyDropBands'
 import { DiscardZone } from './table/DiscardZone'
 import { FlightShield } from './table/FlightShield'
 import { GemShowcase } from './table/GemShowcase'
@@ -16,6 +17,7 @@ import { PowerButtons } from './table/PowerButtons'
 import { PlayerPanels } from './table/PlayerPanels'
 import { Candlelight } from './table/Candlelight'
 import { PouchLabel } from './table/PouchLabel'
+import { getLandscapeHeight } from './locator/landscapeHeight'
 import { isTableCovered } from './locator/TableLayout'
 import { LiveLog } from './log/LiveLog'
 import { NoveltiesDialog } from './dialog/NoveltiesDialog'
@@ -47,7 +49,8 @@ const Table = () => {
   useNoNativeZoom()
   return (
     <>
-      <GameTable {...places.table} collisionAlgorithm={pointerWithin} margin={margin} zoom maxZoom={maxZoom} tableFontSize={tableFontSize}>
+      {/* The framework keeps the places of the pieces until the screen is turned: another height of the horizontal table makes it again */}
+      <GameTable key={getLandscapeHeight()} {...places.table} collisionAlgorithm={pointerWithin} margin={margin} zoom maxZoom={maxZoom} tableFontSize={tableFontSize}>
         <Candlelight />
         <Taverns />
         <TutorialVeil />
@@ -58,6 +61,7 @@ const Table = () => {
         <LiveLog />
         <FlightShield />
         <DiscardZone />
+        <ArmyDropBands />
         <div css={isTableCovered(context) ? coveredCss : tableCss}>
           <PouchLabel />
           <LastBidsButton />

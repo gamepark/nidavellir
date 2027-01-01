@@ -6,6 +6,7 @@ import map from '../images/table/map.jpg'
 import { DialogBackButton } from './DialogBackButton'
 import { DialogCloseButton } from './DialogCloseButton'
 import { PageNavigation } from './PageNavigation'
+import { portraitHelpCss } from './helpHeaderCss'
 import { colors, displayFont, plateCss, steelCss } from './style'
 
 export * from './style'
@@ -201,6 +202,12 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       box-shadow: inset 0 0 0 0.1em #ffffff1f;
       border-radius: 0;
       clip-path: polygon(0 0, 7em 0, 7.7em 1.3em, 8em 0, 100% 0, 100% calc(100% - 3em), calc(100% - 1em) 100%, 0 100%, 0 42%, 1.6em 41.4%, 0 40.6%);
+
+      /* On a phone, a panel that comes up from the bottom: nothing is chipped, and its two upper corners are round, like the framework makes them */
+      @media (orientation: portrait) {
+        clip-path: none;
+        overflow: hidden;
+      }
     `,
     // The same width whether the complete rule is open or not, and narrower without a picture. The picture leaves room for the bar below it, even more on a phone held sideways
     helpLayout: css`
@@ -219,7 +226,10 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       @media (orientation: portrait) {
         &,
         &:has(> :only-child) {
-          width: 90dvw;
+          /* The panel is as wide as the screen: the same margin on both sides */
+          width: auto;
+          /* The title comes first, from side to side (see portraitHelpCss) */
+          padding-top: 0;
         }
       }
 
@@ -236,6 +246,8 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
       }
     `,
     content: css`
+      ${portraitHelpCss};
+
       &&:has(> [data-window]) {
         margin: 0;
         padding: 0;
@@ -267,7 +279,35 @@ export const theme: ComponentProps<typeof GameProvider>['theme'] = {
     closeButton: DialogCloseButton,
     backButton: DialogBackButton
   },
+  tutorial: {
+    // For a finger: the buttons are touched beyond their edges, and the two at the bottom have the same size
+    content: css`
+      @media (orientation: portrait) {
+        button::after {
+          content: '';
+          position: absolute;
+          inset: -14px -8px;
+        }
+
+        > p button {
+          position: relative;
+          justify-content: center;
+          min-width: 42%;
+        }
+      }
+    `
+  },
   header: {
+    // There is only one button at a time: on a phone, the whole bar plays it, except under the buttons of the journal and of the menu
+    buttons: css`
+      @media (orientation: portrait) {
+        &:not(:disabled)::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+        }
+      }
+    `,
     bar: css`
       background: linear-gradient(#2c3342, #141821);
       box-shadow: 0 0.3em 1em #0009;

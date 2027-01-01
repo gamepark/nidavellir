@@ -4,6 +4,7 @@ import { getEnumValues } from '@gamepark/rules-api'
 import { orderBy } from 'es-toolkit'
 import { FC, Fragment, ReactNode } from 'react'
 import { getCardFamily, useCardTexts } from '../material/useCardTexts'
+import { ClassIcon } from '../score/ClassIcon'
 import { CardLink } from './CardLink'
 
 /** The cards that have a name of their own */
@@ -12,7 +13,7 @@ const namedCards = getEnumValues(Card).filter((card) => isHero(card) || isAnyCla
 const isLetter = (char = '') => /[\p{L}\p{N}]/u.test(char)
 
 type CardTextProps = {
-  /** A translation. The words between <0> and </0> are in bold */
+  /** A translation. The words between <0> and </0> are in bold, and those between <1> and </1> have the icon of the class 1 */
   children: string
   /** The card this text is about: it is already in sight */
   card?: Card
@@ -25,9 +26,18 @@ export const CardText: FC<CardTextProps> = ({ children, card }) => {
   const names = orderBy(namedCards.map((card) => ({ card, name: getName(card) })), [({ name }) => name.length], ['desc'])
   return (
     <>
-      {children.split(/<\/?0>/).map((part, index) => {
-        const linked = linkCards(part, names, card)
-        return <Fragment key={index}>{index % 2 ? <strong>{linked}</strong> : linked}</Fragment>
+      {children.split(/(<(\d)>.*?<\/\2>)/s).map((part, index) => {
+        // The split also gives the number of each tag
+        if (index % 3 === 2) return null
+        const tagged = /^<(\d)>(.*)<\/\1>$/s.exec(part)
+        if (!tagged) return <Fragment key={index}>{linkCards(part, names, card)}</Fragment>
+        const type = +tagged[1]
+        if (!type) return <strong key={index}>{linkCards(tagged[2], names, card)}</strong>
+        return (
+          <strong key={index} css={classCss}>
+            <ClassIcon type={type} /> {tagged[2]}
+          </strong>
+        )
       })}
     </>
   )
@@ -59,6 +69,15 @@ const linkCards = (text: string, names: NamedCard[], self?: Card): ReactNode[] =
   }
   return [...nodes, text.slice(start)]
 }
+
+const classCss = css`
+  white-space: nowrap;
+
+  > span {
+    vertical-align: middle;
+    font-size: 0.85em;
+  }
+`
 
 const noWrapCss = css`
   white-space: nowrap;

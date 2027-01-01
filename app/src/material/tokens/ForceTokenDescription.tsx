@@ -1,8 +1,8 @@
 import { css } from '@emotion/react'
 import { CardId } from '@gamepark/nidavellir/cards/Cards'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
-import { MaterialContentProps, MaterialDescription, useRules } from '@gamepark/react-game'
-import { MaterialRules } from '@gamepark/rules-api'
+import { ItemContext, MaterialContentProps, MaterialDescription, useRules } from '@gamepark/react-game'
+import { MaterialMoveBuilder, MaterialRules } from '@gamepark/rules-api'
 import { FC } from 'react'
 import { colors, displayFont } from '../../theme/theme'
 import { getNotch } from './tracks'
@@ -14,6 +14,17 @@ export class ForceTokenDescription extends MaterialDescription {
   borderRadius = 0.2
   getImages() {
     return []
+  }
+
+  /** It is a part of the card, like the other tokens */
+  getShortClickLocalMove({ rules, type, index }: ItemContext) {
+    const parent = rules.material(type).getItem(index).location.parent!
+    return MaterialMoveBuilder.displayMaterialHelp(MaterialType.Card, rules.material(MaterialType.Card).getItem(parent), parent)
+  }
+
+  /** It can be clicked, but there is nothing to play */
+  highlight() {
+    return false
   }
 
   content = ({ itemIndex }: MaterialContentProps) => <ForceValue index={itemIndex} />
