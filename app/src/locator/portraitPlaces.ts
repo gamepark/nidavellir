@@ -211,8 +211,8 @@ export const getPortraitPlaces = (height: number): Places => {
   /** The two other taverns, side by side, in the order of the taverns */
   const getWaiting = (tavern: Tavern, open: Tavern, context: TableContext): TavernLayout => {
     const seats = getSeats(context)
-    // The folded sign of the camp comes third: its place is kept while the camp is open
-    const half = hasCamp(context) && !isCampFixed ? 17.6 : (width - 0.8) / 2
+    // The folded camp comes third: until then, the two taverns share the whole line
+    const half = hasCamp(context) && !isCampUnfolded(context) ? 17.6 : (width - 0.8) / 2
     const x = edge + (tavern - (tavern > open ? 2 : 1)) * (half + 0.8)
     const signWidth = 6.6
     const cardWidth = Math.min(5.2, (half - signWidth - 0.6 - (seats - 1) * 0.3) / seats)

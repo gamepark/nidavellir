@@ -17,6 +17,7 @@ import { signs } from '../../material/signs'
 import { HelpActions } from '../../material/rules/HelpActions'
 import { FullRule, HelpTitle } from '../../material/rules/HelpParts'
 import { moveButtonCss } from '../../theme/moveButtonCss'
+import { TavernCards } from './TavernCards'
 
 export const PlayerBoardSpaceRules: FC<LocationHelpProps> = (props) => {
   const { location } = props
@@ -25,6 +26,7 @@ export const PlayerBoardSpaceRules: FC<LocationHelpProps> = (props) => {
   return (
     <>
       <HelpTitle picture={isTavern ? signs[location.id as Tavern] : Images.Pouch}>{t(getSpaceTitleKey(location.id))}</HelpTitle>
+      {isTavern && <TavernCards tavern={location.id} />}
       <p>{t(isTavern ? 'help.tavern' : 'help.pouch')}</p>
       <FullRule>
         <p>{t(isTavern ? 'rule.tavern' : 'rule.pouch')}</p>

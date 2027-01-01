@@ -28,6 +28,7 @@ import { useNoNativeZoom } from './table/useNoNativeZoom'
 import { useTable } from './table/useTable'
 import { TutorialVeil } from './tutorial/TutorialVeil'
 import { ViewButtons } from './table/ViewButtons'
+import { WaitingTaverns } from './table/WaitingTaverns'
 
 const margin = { top: 7, left: 0, right: 0, bottom: 0 }
 const maxZoom = 2.5
@@ -53,6 +54,7 @@ const Table = () => {
       <GameTable key={getLandscapeHeight()} {...places.table} collisionAlgorithm={pointerWithin} margin={margin} zoom maxZoom={maxZoom} tableFontSize={tableFontSize}>
         <Candlelight />
         <Taverns />
+        <WaitingTaverns />
         <TutorialVeil />
         <TavernAnnouncement />
         <GemShowcase />
