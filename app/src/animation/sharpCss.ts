@@ -5,7 +5,7 @@ const growth = 2.5
 
 /**
  * Safari draws a piece once, at its size on the table, then only stretches this image while the piece grows: it is blurred.
- * Its front is drawn larger from the start, and shown at the same size as before. The same goes for a card that lies large on the table
+ * Its front is drawn larger from the start, and shown at the same size as before
  */
 export const sharpCss = css`
   > * > * > div:first-of-type {

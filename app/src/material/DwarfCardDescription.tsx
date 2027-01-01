@@ -9,7 +9,6 @@ import { CustomMoveType } from '@gamepark/nidavellir/moves/CustomMoveType'
 import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { CardDescription, ItemContext } from '@gamepark/react-game'
 import { isCustomMoveType, isMoveItemType, MaterialGame, MaterialItem, MaterialMove } from '@gamepark/rules-api'
-import { sharpCss } from '../animation/sharpCss'
 import { getOpenTavern, getPlaces, getSwappedCard, isCampOpen } from '../locator/TableLayout'
 import { expansionBacks, expansionImages, getUnusedImages } from './expansionImages'
 import { getCaptured } from './captured'
@@ -230,7 +229,7 @@ export class DwarfCardDescription extends CardDescription {
     if (item.location.type === LocationType.Camp) return getOpenTavern(context) !== undefined && !isCampOpen(context) && dimCss
     if (item.location.type !== LocationType.Tavern) return undefined
     if (item.selected) return selectedCss
-    return getPlaces().getTavern(item.location.id, context).isBehind ? dimCss : getOpenTavern(context) === item.location.id && sharpCss
+    return getPlaces().getTavern(item.location.id, context).isBehind && dimCss
   }
 }
 

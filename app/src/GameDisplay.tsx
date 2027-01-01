@@ -33,10 +33,11 @@ import { WaitingTaverns } from './table/WaitingTaverns'
 const margin = { top: 7, left: 0, right: 0, bottom: 0 }
 const maxZoom = 2.5
 /**
- * How much larger than it is first seen the table is drawn. An iPhone only stretches this drawing when the table is zoomed: it is blurred
- * without it. But it takes the memory of the larger size all the time, and the other browsers draw again what is zoomed
+ * How much larger than it is first seen the table is drawn. Safari and Firefox only stretch this drawing when the table is zoomed, and for the
+ * pieces their locator enlarges, like the cards of the taverns: they are blurred without it. But it takes the memory of the larger size all the
+ * time, which a phone does not have
  */
-const drawnScale = window.matchMedia('(pointer: coarse)').matches ? 1.5 : 1
+const drawnScale = window.matchMedia('(pointer: coarse)').matches ? 1.5 : maxZoom
 
 export const GameDisplay = () => {
   const players = usePlayers()
