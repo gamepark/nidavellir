@@ -262,7 +262,7 @@
   "log.do.transform": "trasforma una moneta",
   "log.do.trade": "scambia le sue monete",
   "log.do.lost-coin": "perde la sua moneta di scambio",
-  "log.do.gem.trade": "riceve questa gemma, dopo la parità",
+  "log.do.gem.trade": "scambia la sua gemma con {player}, dopo la parità",
   "log.do.gem": "riceve questa gemma",
   "log.do.recover": "riprende {card} dagli scarti",
   "log.do.camp.discard": "scarta {card} dalla taverna",

@@ -262,7 +262,7 @@
   "log.do.transform": "transforms a coin",
   "log.do.trade": "trades their coins",
   "log.do.lost-coin": "loses their exchange coin",
-  "log.do.gem.trade": "receives this gem, after the tie",
+  "log.do.gem.trade": "trades gems with {player}, after the tie",
   "log.do.gem": "receives this gem",
   "log.do.recover": "takes back {card} from the discard pile",
   "log.do.camp.discard": "discards {card} from the tavern",

@@ -2,6 +2,7 @@ import { Distinction } from '@gamepark/nidavellir/material/Distinction'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { CustomMoveType } from '@gamepark/nidavellir/moves/CustomMoveType'
+import { NidavellirRules } from '@gamepark/nidavellir/NidavellirRules'
 import { PlayerId } from '@gamepark/nidavellir/player/Player'
 import { Memory } from '@gamepark/nidavellir/rules/Memory'
 import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
@@ -32,6 +33,7 @@ import {
   FreyaLog,
   FriggLog,
   GemLog,
+  GemTradeLog,
   HuntingMasterLog,
   ImproveLog,
   KeepLog,
@@ -184,9 +186,12 @@ export class NidavellirLog implements LogDescription<MaterialMove, PlayerId, Mat
   }
 
   getGemEntry({ itemIndex, location }: MoveItem, { game }: Context): Entry {
+    if (game.rule?.id !== RuleId.GemTrade) return { Component: GemLog, css: subLogCss }
     // In a tie between three players, the one in the middle keeps their gem
     const from = game.items[MaterialType.Gem]![itemIndex].location
-    return from.player === location.player ? undefined : { Component: GemLog, css: subLogCss }
+    if (from.player === location.player) return undefined
+    // The first of the two gems tells the whole trade: when the second one moves, the player it goes to has already given theirs
+    return getGemOf(location.player, game) === undefined ? undefined : { Component: GemTradeLog, css: subLogCss }
   }
 }
 
@@ -199,6 +204,10 @@ const improveRules: (RuleId | undefined)[] = [RuleId.Vidofnir, RuleId.Khrad, Rul
 /** Here, a coin that leaves is told with the one that replaces it */
 const coinRules: (RuleId | undefined)[] = [RuleId.TransformCoin, RuleId.Grid, RuleId.TradeCoin, RuleId.HuntingMaster]
 const thorRules: (RuleId | undefined)[] = [RuleId.Bonfur, RuleId.Dagda, RuleId.HofudDiscard, RuleId.Brisingamens]
+
+/** The gem on the board of a player */
+export const getGemOf = (player: PlayerId | undefined, game: MaterialGame): number | undefined =>
+  new NidavellirRules(game).material(MaterialType.Gem).location(LocationType.PlayerBoard).player(player).getItem<number>()?.id
 
 /** Between two distinctions, the ones that nobody won are skipped without a move */
 export const getLostDistinctions = (nextRule: RuleId, game: MaterialGame): Distinction[] => {

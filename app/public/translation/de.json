@@ -262,7 +262,7 @@
   "log.do.transform": "wandelt eine Münze um",
   "log.do.trade": "tauscht Münzen",
   "log.do.lost-coin": "verliert die eigene Tauschmünze",
-  "log.do.gem.trade": "erhält diesen Edelstein nach dem Gleichstand",
+  "log.do.gem.trade": "tauscht nach dem Gleichstand den Edelstein mit {player}",
   "log.do.gem": "erhält diesen Edelstein",
   "log.do.recover": "nimmt {card} vom Ablagestapel zurück",
   "log.do.camp.discard": "wirft {card} aus der Taverne ab",

@@ -5,6 +5,7 @@ import { NidavellirSetup } from '@gamepark/nidavellir/NidavellirSetup'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
 import { Memory } from '@gamepark/nidavellir/rules/Memory'
+import { RuleId } from '@gamepark/nidavellir/rules/RuleId'
 import { isMoveItem, isMoveItemType, isRoll, isShuffle, MaterialGame, MaterialMove } from '@gamepark/rules-api'
 import { expect, it, vi } from 'vitest'
 import { NidavellirLog } from './NidavellirLog'
@@ -85,7 +86,7 @@ it('tells everything that changes the game of a player', () => {
     expect(game.told.RoundLog).toBe(game.rounds - 1)
     expect(game.told.FinalCoinsLog).toBe(1)
   }
-  expect(Object.keys(told)).toHaveLength(20)
+  expect(Object.keys(told)).toHaveLength(21)
   // Dealing, bidding in secret, and what the entry of another move already tells
   expect([...silent].sort()).toEqual(silentMoves)
 }, 50000)
@@ -100,6 +101,20 @@ const silentExpansionMoves = [
   'Card MythologyDeck>Tavern',
   'Card Age1Deck>Hand'
 ]
+
+it('tells each trade of gems once, and not the gem that stays', () => {
+  const rules = new NidavellirRules(new NidavellirSetup().setup({ players: 5 } as never) as MaterialGame)
+  rules.game.rule = { id: RuleId.GemTrade }
+  const gems = rules.material(MaterialType.Gem).location(LocationType.PlayerBoard)
+  const owners = [1, 2, 3, 4, 5].map((gem) => gems.id(gem).getItem()!.location.player!)
+  const names = [1, 2, 3, 4, 5].map((gem, index) => {
+    const move = gems.id(gem).moveItem((item) => ({ ...item.location, player: owners[4 - index] }))
+    const entry = log.getMovePlayedLogDescription(move, { game: structuredClone(rules.game), action: { move, consequences: [] } as never })
+    rules.game.items[MaterialType.Gem]![move.itemIndex].location.player = move.location.player
+    return entry && (entry.Component as { name: string }).name
+  })
+  expect(names).toEqual(['GemTradeLog', 'GemTradeLog', undefined, undefined, undefined])
+})
 
 it('tells what the expansions change', () => {
   const silent = new Set<string>()

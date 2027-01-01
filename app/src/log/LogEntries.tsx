@@ -27,7 +27,7 @@ import { armyClasses } from '../score/armyClasses'
 import { getGain } from '../score/getGain'
 import { colors, displayFont } from '../theme/theme'
 import { LogArt, LogPicture } from './LogPicture'
-import { getLostDistinctions } from './NidavellirLog'
+import { getGemOf, getLostDistinctions } from './NidavellirLog'
 
 type MoveLog = FC<MaterialLogProps<MoveItem>>
 
@@ -102,6 +102,12 @@ const Pieces: FC<{ children: ReactNode }> = ({ children }) => <span css={piecesC
 const Arrow = () => (
   <svg viewBox="0 0 26 18" css={arrowCss} aria-hidden>
     <path d="M1 9H22M15 2 23 9 15 16" fill="none" stroke="currentColor" strokeWidth="3.4" />
+  </svg>
+)
+
+const TradeArrow = () => (
+  <svg viewBox="0 0 30 18" css={arrowCss} aria-hidden>
+    <path d="M4 9H26M10 2 3 9 10 16M20 2 27 9 20 16" fill="none" stroke="currentColor" strokeWidth="3.4" />
   </svg>
 )
 
@@ -332,10 +338,24 @@ export const LostCoinLog: MoveLog = ({ move, context: { game } }) => {
 }
 
 export const GemLog: MoveLog = ({ move, context: { game } }) => (
-  <PlayerLine i18nKey={game.rule?.id === RuleId.GemTrade ? 'log.do.gem.trade' : 'log.do.gem'} player={move.location.player}>
+  <PlayerLine i18nKey="log.do.gem" player={move.location.player}>
     <LogPicture type={MaterialType.Gem} id={game.items[MaterialType.Gem]![move.itemIndex].id as number} />
   </PlayerLine>
 )
+
+/** After a tie, two players trade their gems. Each gem is beside the player who had it */
+export const GemTradeLog: MoveLog = ({ move, context: { game } }) => {
+  const from: PlayerId | undefined = game.items[MaterialType.Gem]![move.itemIndex].location.player
+  const to: PlayerId | undefined = move.location.player
+  const [high, low] = orderBy([from, to], [(player) => getGemOf(player, game)], ['desc'])
+  return (
+    <PlayerLine i18nKey="log.do.gem.trade" player={high} values={{ player: usePlayerName(low) }}>
+      <LogPicture type={MaterialType.Gem} id={getGemOf(high, game)!} />
+      <TradeArrow />
+      <LogPicture type={MaterialType.Gem} id={getGemOf(low, game)!} />
+    </PlayerLine>
+  )
+}
 
 const getCard = (index: number, game: MaterialGame) => game.items[MaterialType.Card]![index].id as CardId
 

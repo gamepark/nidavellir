@@ -238,7 +238,7 @@
   "log.do.transform": "change une pièce",
   "log.do.trade": "échange ses pièces",
   "log.do.lost-coin": "perd sa pièce d’échange",
-  "log.do.gem.trade": "reçoit cette gemme, après l’égalité",
+  "log.do.gem.trade": "échange sa gemme avec {player}, après l’égalité",
   "log.do.gem": "reçoit cette gemme",
   "log.do.recover": "reprend {card} dans la défausse",
   "log.do.camp.discard": "défausse {card} de la taverne",
