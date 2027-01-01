@@ -443,7 +443,7 @@ __metadata:
     "@fortawesome/free-regular-svg-icons": "npm:^7.3.1"
     "@fortawesome/free-solid-svg-icons": "npm:^7.3.1"
     "@fortawesome/react-fontawesome": "npm:^3.5.0"
-    "@gamepark/react-game": "npm:~7.11.5"
+    "@gamepark/react-game": "npm:~7.11.6"
     "@gamepark/rules-api": "npm:~7.11.0"
     "@types/node": "npm:^26.6.6"
     "@types/react": "npm:^19.3.0"
@@ -501,9 +501,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@gamepark/react-game@npm:~7.11.5":
-  version: 7.11.5
-  resolution: "@gamepark/react-game@npm:7.11.5"
+"@gamepark/react-game@npm:~7.11.6":
+  version: 7.11.6
+  resolution: "@gamepark/react-game@npm:7.11.6"
   dependencies:
     "@datadog/browser-logs": "npm:^7.22.0"
     "@dnd-kit/modifiers": "npm:^9.0.0"
@@ -537,7 +537,7 @@ __metadata:
     react-i18next: 18.x
     react-redux: 9.x
     typescript: ">=5.7.2"
-  checksum: 10c0/3a19b41552f62ff4228553533991c4f21d7331fb4b476b2cbd8c87ab361f214c358ed7185095087a26e422a032c3bdb39fd8378747a29ce20fb38f82cdf7a109
+  checksum: 10c0/72e711ee4a5457049c8d33813d679730a7cdb5db3f7901f61f4f73c34b2a890eacb909e862b4bccf844f7a802ba4d4d3900c66814f622362d02c5d2b6da81c86
   languageName: node
   linkType: hard
 
