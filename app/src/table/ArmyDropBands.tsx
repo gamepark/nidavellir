@@ -17,7 +17,7 @@ export const ArmyDropBands: FC = () => {
   const bands = useDropBands()
   const location = over?.data.current as Location | undefined
   return bands.map(({ type, rect }) => (
-    <div key={type} css={[placeCss(rect), bandCss(armyClasses[type].color), location && getColumnOf(location) === type && overCss]}>
+    <div key={type} css={[placeCss(rect), bandCss(armyClasses[type].color), bands.length > 1 && narrowCss, location && getColumnOf(location) === type && overCss]}>
       <b>
         <ClassIcon type={type} />
         {t(type === DwarfType.Neutral ? 'rule.card.moves.command-zone' : `dwarf-card.class.${type}`)}
@@ -53,6 +53,13 @@ const bandCss = (color: string) => css`
     text-shadow: 0 0.05em 0.2em #000;
     white-space: nowrap;
     transition: scale 0.15s;
+  }
+`
+
+/** Two bands side by side: the longest names hold in theirs */
+const narrowCss = css`
+  > b {
+    font-size: 3.1em;
   }
 `
 

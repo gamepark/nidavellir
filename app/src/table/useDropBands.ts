@@ -1,8 +1,10 @@
 import { DwarfType } from '@gamepark/nidavellir/cards/DwarfType'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
+import { useDndMonitor } from '@dnd-kit/core'
 import { useDraggedItem, useLegalMoves } from '@gamepark/react-game'
 import { isMoveItemType, Location, MoveItem } from '@gamepark/rules-api'
+import { useState } from 'react'
 import { armyColumns, getColumnRect, Rect } from '../locator/TableLayout'
 import { underScreen } from './placeCss'
 import { useTable } from './useTable'
@@ -13,6 +15,23 @@ export type DropBand = { type: DwarfType; rect: Rect }
 const bandHeight = 16
 
 const destinations = [LocationType.Army, LocationType.CommandZone]
+
+/** In parts of the width of the screen */
+const awayDistance = 0.1
+
+/**
+ * Whether the card you drag is away from its place. A mercenary leaves the command zone from inside a band:
+ * a slight move, or bringing it back, must not enroll it
+ */
+export const useIsDraggedAway = () => {
+  const [isAway, setAway] = useState(false)
+  useDndMonitor({
+    onDragMove: ({ delta }) => setAway(Math.hypot(delta.x, delta.y) > window.innerWidth * awayDistance),
+    onDragEnd: () => setAway(false),
+    onDragCancel: () => setAway(false)
+  })
+  return isAway
+}
 
 /** The neutral column is the command zone */
 export const getColumnOf = (location: Partial<Location>): DwarfType => (location.type === LocationType.CommandZone ? DwarfType.Neutral : location.id)
