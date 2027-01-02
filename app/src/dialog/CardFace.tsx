@@ -1,0 +1,123 @@
+import { css } from '@emotion/react'
+import { Card } from '@gamepark/nidavellir/cards/Cards'
+import { MoveItem } from '@gamepark/rules-api'
+import { FC, PropsWithChildren } from 'react'
+import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
+import { keepInside, readableWidth } from '../locator/readableCard'
+import { useCardTexts } from '../material/useCardTexts'
+import { useOpenCard } from './CardPages'
+import { useChoose } from './ChoiceButton'
+import { Piece } from './Piece'
+import { useLongPress } from './useLongPress'
+import { colors } from '../theme/style'
+
+type CardFaceProps = {
+  card: Card
+  /** In em of the dialog */
+  width: number
+  isSelected?: boolean
+  /** It can be chosen, and it is not yet */
+  isPlayable?: boolean
+  /** By default, a click opens its sheet */
+  onClick?: () => void
+  /** By default, a long press opens its sheet too. On the table, it plays the move of the card: the same here when there is only one */
+  move?: MoveItem
+  className?: string
+}
+
+/** A card in a dialog. What is given as children lies on it */
+export const CardFace: FC<PropsWithChildren<CardFaceProps>> = ({ card, width, isSelected, isPlayable, onClick, move, className, children }) => {
+  const { getName } = useCardTexts()
+  const openCard = useOpenCard()
+  const choose = useChoose()
+  const { isLongPress, ...longPress } = useLongPress(() => (move ? choose(move) : openCard(card)))
+  return (
+    <button
+      css={[cardCss, isSelected && selectedCss]}
+      style={{ width: `${width}em` }}
+      className={className}
+      aria-label={getName(card)}
+      aria-pressed={onClick && isSelected}
+      onClick={() => {
+        if (!onClick) openCard(card)
+        else if (!isLongPress()) onClick()
+      }}
+      {...(onClick && longPress)}
+      onContextMenu={(event) => event.preventDefault()}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && width < readableWidth && growReadable(event.currentTarget, width)}
+      onPointerLeave={(event) => (event.currentTarget.firstElementChild as HTMLElement).hidePopover?.()}
+    >
+      <div popover="manual" css={faceCss}>
+        <Piece type={MaterialType.Card} itemId={{ front: card }} width={width} isPlayable={isPlayable && !isSelected} />
+        {children}
+      </div>
+    </button>
+  )
+}
+
+/**
+ * The hover of the cards on the table: only what is drawn grows, the neighbours are still under the mouse.
+ * As a popover, it goes above the window, that would cut it: only the edges of the screen stop it
+ */
+const faceCss = css`
+  position: relative;
+  inset: auto;
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+
+  &:popover-open {
+    position: fixed;
+    left: var(--left);
+    top: var(--top);
+    transform: var(--hover);
+    pointer-events: none;
+  }
+`
+
+const cardCss = css`
+  && {
+    position: relative;
+    flex: none;
+    display: block;
+    min-height: 0;
+    aspect-ratio: 5.4 / 8;
+    padding: 0;
+    border: 0;
+    border-radius: 5% / 3.4%;
+    background: none;
+    box-shadow: 0 0.3em 0.9em #0009;
+    cursor: pointer;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+`
+
+/** The card reaches the same size as on the table. It is only measured once, when the mouse arrives: the rest is the CSS above */
+const growReadable = (element: HTMLElement, width: number) => {
+  const { x, y, width: pixels, height } = element.getBoundingClientRect()
+  const growth = Math.min(readableWidth / width, window.innerHeight / height)
+  const center = { x: x + pixels / 2, y: y + height / 2 }
+  const left = keepInside(center.x, pixels * growth, 0, window.innerWidth) - center.x
+  const top = keepInside(center.y, height * growth, 0, window.innerHeight) - center.y
+  const face = element.firstElementChild as HTMLElement
+  face.style.setProperty('--left', `${x}px`)
+  face.style.setProperty('--top', `${y}px`)
+  face.style.setProperty('--hover', `translate(${left}px, ${top}px) scale(${growth})`)
+  face.showPopover?.()
+}
+
+/** It rises from the others */
+const selectedCss = css`
+  && {
+    z-index: 1;
+    outline: 0.7em solid ${colors.gold};
+    box-shadow: 0 0 3em #ffd15c80;
+  }
+`

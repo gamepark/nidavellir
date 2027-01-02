@@ -29,7 +29,6 @@ import ClearCoin from './coins/clear-coin.jpg'
 import GreenCoin from './coins/green.jpg'
 import TokenBack from './coins/back.jpg'
 
-import PlayerBoard from './board/player-board.png'
 
 import Age1Back from './cards/age-card/age1-back.jpg'
 import Age2Back from './cards/age-card/age2-back.jpg'
@@ -130,6 +129,7 @@ import LaughingGoblinIcon from './icons/launghing-goblin-icon.png'
 import DancingDragonIcon from './icons/dancing-dragon-icon.png'
 import ShiningHorseIcon from './icons/shining-horse-icon.png'
 import PouchIcon from './icons/pouch-icon.png'
+import Pouch from './board/pouch.png'
 import CommandIcon from './icons/command-icon.png'
 import DiscardIcon from './icons/discard.png'
 import TavernIcon from './icons/tavern-icon.png'
@@ -175,7 +175,6 @@ const Images = {
   Gold25,
   ClearCoin,
   TokenBack,
-  PlayerBoard,
   Age1Back,
   Age2Back,
   LaughingGoblin,
@@ -268,6 +267,7 @@ const Images = {
   DancingDragonIcon,
   ShiningHorseIcon,
   PouchIcon,
+  Pouch,
   CommandIcon,
   DiscardIcon,
   DwergScoring,

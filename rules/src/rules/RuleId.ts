@@ -23,5 +23,27 @@ export enum RuleId {
   Uline,
   Ylud,
   EndOfAge,
-  DrawCard
+  DrawCard,
+
+  // Thingvellir
+  CampDiscard,
+  PickDiscard,
+  PickCamp,
+  PlaceSpecialCard,
+  Vidofnir,
+  Khrad,
+  Hofud,
+  HofudDiscard,
+  EnrollmentOrder,
+  Enrollment,
+  Brisingamens,
+
+  // Idavoll
+  Loki,
+  Freya,
+  Frigg,
+  Odin,
+  Skymir,
+  Hrungnir,
+  Olrun
 }

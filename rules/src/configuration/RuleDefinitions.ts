@@ -23,6 +23,21 @@ import { YludRules } from '../rules/heroes/YludRules'
 import { EndOfTurnRules } from '../rules/EndOfTurnRules'
 import { EndOfAgeRules } from '../rules/EndOfAgeRules'
 import { DrawCardsRules } from '../rules/DrawCardsRules'
+import { CampDiscardRules } from '../rules/thingvellir/CampDiscardRules'
+import { PickDiscardRules } from '../rules/thingvellir/PickDiscardRules'
+import { PickCampRules } from '../rules/thingvellir/PickCampRules'
+import { PlaceSpecialCardRules } from '../rules/thingvellir/PlaceSpecialCardRules'
+import { VidofnirRules } from '../rules/thingvellir/VidofnirRules'
+import { KhradRules } from '../rules/thingvellir/KhradRules'
+import { HofudRules, HofudDiscardRules } from '../rules/thingvellir/HofudRules'
+import { EnrollmentOrderRules, EnrollmentRules } from '../rules/thingvellir/EnrollmentRules'
+import { BrisingamensRules } from '../rules/thingvellir/BrisingamensRules'
+import { LokiRules, FreyaRules } from '../rules/idavoll/GodsRules'
+import { FriggRules } from '../rules/idavoll/FriggRules'
+import { OdinRules } from '../rules/idavoll/OdinRules'
+import { SkymirRules } from '../rules/idavoll/SkymirRules'
+import { HrungnirRules } from '../rules/idavoll/HrungnirRules'
+import { OlrunRules } from '../rules/idavoll/OlrunRules'
 
 export const rules: Record<RuleId, MaterialRulesPartCreator> = {
   [RuleId.EnterDwarves]: EnterTheDwarvesRules,
@@ -47,5 +62,23 @@ export const rules: Record<RuleId, MaterialRulesPartCreator> = {
   [RuleId.Ylud]: YludRules,
   [RuleId.EndOfTurn]: EndOfTurnRules,
   [RuleId.EndOfAge]: EndOfAgeRules,
-  [RuleId.DrawCard]: DrawCardsRules
+  [RuleId.DrawCard]: DrawCardsRules,
+  [RuleId.CampDiscard]: CampDiscardRules,
+  [RuleId.PickDiscard]: PickDiscardRules,
+  [RuleId.PickCamp]: PickCampRules,
+  [RuleId.PlaceSpecialCard]: PlaceSpecialCardRules,
+  [RuleId.Vidofnir]: VidofnirRules,
+  [RuleId.Khrad]: KhradRules,
+  [RuleId.Hofud]: HofudRules,
+  [RuleId.HofudDiscard]: HofudDiscardRules,
+  [RuleId.EnrollmentOrder]: EnrollmentOrderRules,
+  [RuleId.Enrollment]: EnrollmentRules,
+  [RuleId.Brisingamens]: BrisingamensRules,
+  [RuleId.Loki]: LokiRules,
+  [RuleId.Freya]: FreyaRules,
+  [RuleId.Frigg]: FriggRules,
+  [RuleId.Odin]: OdinRules,
+  [RuleId.Skymir]: SkymirRules,
+  [RuleId.Hrungnir]: HrungnirRules,
+  [RuleId.Olrun]: OlrunRules
 }

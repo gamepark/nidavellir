@@ -139,3 +139,19 @@ export const Grid: HeroDescription = {
     [DwarfType.Neutral]: [7]
   }
 }
+
+// Thingvellir
+
+const neutralHero = (points: number): HeroDescription => ({
+  types: DwarfType.Neutral,
+  grades: {
+    [DwarfType.Neutral]: [points]
+  }
+})
+
+export const Andumia = neutralHero(12)
+export const Holda = neutralHero(12)
+export const Khrad = neutralHero(4)
+export const Jarika = neutralHero(8)
+export const Olwyn = neutralHero(9)
+export const Zolkur = neutralHero(10)

@@ -1,5 +1,5 @@
 import { isMoveItemType, ItemMove, MaterialItem, MaterialMove, MaterialRulesPart } from '@gamepark/rules-api'
-import { keyBy } from 'es-toolkit/compat'
+import { keyBy, orderBy } from 'es-toolkit/compat'
 import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
 import { PlayerBoardSpace } from '../material/PlayerBoardSpace'
@@ -33,20 +33,17 @@ class GemTradeRules extends MaterialRulesPart {
     )
   }
 
+  /** The highest gem is traded with the lowest, the second highest with the second lowest... The one of the middle stays with its owner */
   getGemExchangesMoves(coins: number[], gemByPlayer: Record<number, MaterialItem>): MaterialMove[] {
-    // Create a reverses array (to prepare move computing)
-    const reversed = coins.slice().reverse()
-    // Get all players ordered by coin value (before reverse)
-    const players = coins.map((c) => this.material(MaterialType.Coin).getItem(c).location.player!)
+    const players = coins.map((coin) => this.material(MaterialType.Coin).getItem(coin).location.player!)
+    const byGem = orderBy(players, (player) => gemByPlayer[player].id)
+    const getNewOwner = (player: number) => byGem[byGem.length - 1 - byGem.indexOf(player)]
 
-    // For each item in reversed item we get the same index in the non-reversed array to switch gems
-    return reversed.flatMap((coin, index) => {
-      const item = this.material(MaterialType.Coin).getItem(coin)
-      const newPlayer = item.location.player!
-      return this.material(MaterialType.Gem)
-        .id(gemByPlayer[players[index]].id)
-        .moveItems({ type: LocationType.PlayerBoard, id: PlayerBoardSpace.Gem, player: newPlayer })
-    })
+    return players.flatMap((player) =>
+      this.material(MaterialType.Gem)
+        .id(gemByPlayer[player].id)
+        .moveItems({ type: LocationType.PlayerBoard, id: PlayerBoardSpace.Gem, player: getNewOwner(player) })
+    )
   }
 
   afterItemMove(move: ItemMove) {

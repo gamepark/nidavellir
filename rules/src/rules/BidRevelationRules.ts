@@ -2,6 +2,7 @@ import { isMoveItemType, ItemMove, MaterialMove, MaterialRulesPart, RuleMove, Ru
 import { Card, CardId } from '../cards/Cards'
 import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
+import { Mythology } from './helpers/Mythology'
 import { TurnOrder } from './helpers/TurnOrder'
 import { Memory } from './Memory'
 import { RuleId } from './RuleId'
@@ -12,6 +13,7 @@ class BidRevelationRules extends MaterialRulesPart {
       this.nextTavern()
     }
 
+    if (this.hasExpansion && !this.coinsToReveal.length) return this.afterRevelation
     return this.coinsToReveal.rotateItems(true)
   }
 
@@ -19,6 +21,7 @@ class BidRevelationRules extends MaterialRulesPart {
     if (isMoveItemType(MaterialType.Coin)(move)) {
       const remainingCoins = this.coinsToReveal
       if (remainingCoins.length) return []
+      if (this.hasExpansion) return this.afterRevelation
       const playerWithUline = this.material(MaterialType.Card)
         .location(LocationType.CommandZone)
         .id((id: CardId) => id.front === Card.Uline)
@@ -36,6 +39,21 @@ class BidRevelationRules extends MaterialRulesPart {
     }
 
     return []
+  }
+
+  get hasExpansion() {
+    return !!this.remind(Memory.Thingvellir) || !!this.remind(Memory.Idavoll)
+  }
+
+  /** Whoever still has coins in hand bids now: Uline, or someone who gave her back to Odin during this round */
+  get afterRevelation(): MaterialMove[] {
+    const coins = this.material(MaterialType.Coin)
+    const lateBidder = this.game.players.find(
+      (player) => coins.location(LocationType.Hand).player(player).length > 0 && !coins.location(LocationType.PlayerBoard).locationId(this.tavern).player(player).length
+    )
+    if (lateBidder !== undefined) return [this.startPlayerTurn(RuleId.UlineBid, lateBidder)]
+    const first = new TurnOrder(this.game).turnOrder[0]
+    return [...new Mythology(this.game).advance(first, Card.Brynhildr), this.startPlayerTurn(RuleId.ElvalandTurn, first)]
   }
 
   get tavern() {

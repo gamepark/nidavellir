@@ -2,7 +2,10 @@ import { MaterialMove, RuleMove } from '@gamepark/rules-api'
 import { PioneerOfTheKingdom } from '../../cards/Distinctions'
 import { LocationType } from '../../material/LocationType'
 import { DistinctionRules } from './DistinctionRules'
+import { Card } from '../../cards/Cards'
 import { MaterialType } from '../../material/MaterialType'
+import { PlayerId } from '../../player/Player'
+import { Mythology } from '../helpers/Mythology'
 import PlayerTurn from '../helpers/PlayerTurn'
 import { DrawCard, Memory } from '../Memory'
 import { RuleId } from '../RuleId'
@@ -20,7 +23,7 @@ class PioneerOfTheKingdomRules extends DistinctionRules {
     const player = this.player
     if (player) {
       this.memorizeRule(player)
-      this.memorize<DrawCard>(Memory.DrawCard, { draw: 3, keep: 1, age: 2 })
+      this.memorize<DrawCard>(Memory.DrawCard, { draw: this.hasGarm(player) ? 6 : 3, keep: 1, age: 2 })
       moves.push(this.startPlayerTurn(RuleId.DrawCard, player))
       return moves
     }
@@ -29,6 +32,10 @@ class PioneerOfTheKingdomRules extends DistinctionRules {
     moves.push(...this.endDistinction)
 
     return moves
+  }
+
+  hasGarm(player: PlayerId) {
+    return new Mythology(this.game).getCard(player, Card.Garm).length > 0
   }
 
   get player() {

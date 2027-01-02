@@ -1,37 +1,42 @@
 import { dwarfTypes } from '@gamepark/nidavellir/cards/DwarfType'
 import { LocationType } from '@gamepark/nidavellir/material/LocationType'
 import Army from '@gamepark/nidavellir/rules/helpers/Army'
-import { ItemContext, ListLocator, MaterialContext } from '@gamepark/react-game'
+import { ItemContext, MaterialContext } from '@gamepark/react-game'
 import { Location, MaterialItem } from '@gamepark/rules-api'
 import { cardDescription } from '../material/DwarfCardDescription'
-import { playerBoardDescription } from '../material/PlayerBoardDescription'
 import { ArmyLocatorDescription } from './ArmyLocatorDescription'
-import { tableLocator } from './TableLocator'
+import { getPanelPlace, growReadable, PlacedLocator } from './PlacedLocator'
+import { center, getArmyCardPlace, getColumnRect, getShownPlayer, isArmyFolded, isShown } from './TableLayout'
 
-export class ArmyLocator extends ListLocator {
+export class ArmyLocator extends PlacedLocator {
   locationDescription = new ArmyLocatorDescription()
 
-  getLocations({ rules: { players } }: MaterialContext): Location[] {
-    return players.flatMap((player) => dwarfTypes.map((type) => ({ type: LocationType.Army, id: type, player })))
+  getLocations(context: MaterialContext): Location[] {
+    const player = getShownPlayer(context)
+    return dwarfTypes.map((id) => ({ type: LocationType.Army, id, player }))
   }
 
-  getAreaCoordinates(location: Location, context: MaterialContext) {
-    const { x, y } = tableLocator.getCoordinates(location, context)
-    const boardLeft = playerBoardDescription.width / 2 + this.locationDescription.width / 2
-    const locationLeft = boardLeft + (location.id! - 1) * this.locationDescription.width
-    return { x: x + locationLeft, y: y + 1.77 }
+  getLocationCoordinates(location: Location, context: MaterialContext) {
+    return { ...center(getColumnRect(location.id, context)), z: 0.1 }
   }
 
-  getCoordinates(location: Location, context: MaterialContext) {
-    const { x, y } = this.getAreaCoordinates(location, context)
-    const locationTop = this.locationDescription.height / 2
-    const cardTop = cardDescription.height / 2
-    return { x, y: y - locationTop + cardTop + 0.2 }
+  getPlace(item: MaterialItem, context: ItemContext) {
+    const { id, player } = item.location
+    if (!isShown(player, context)) return getPanelPlace(player!, context)
+    const army = new Army(context.rules.game, player!)
+    const cards = army.getCardOfType(id).getItems()
+    const grade = army.getGradeIndex(item)
+    const last = Math.max(...cards.map((card) => army.getGradeIndex(card)), grade)
+    const { x, y, width } = getArmyCardPlace(id, grade, last + 1, context)
+    return { x, y, z: 1 + item.location.x! * 0.05, scale: width / cardDescription.width }
   }
 
-  gap = { y: 1.2, z: cardDescription.thickness }
+  /** Most cards of a column are under the next ones */
+  getHoverTransform(item: MaterialItem, context: ItemContext) {
+    return growReadable(this.getPlace(item, context), cardDescription)
+  }
 
-  getItemIndex(item: MaterialItem, context: ItemContext) {
-    return new Army(context.rules.game, item.location.player!).getGradeIndex(item)
+  hide(item: MaterialItem, context: ItemContext) {
+    return isArmyFolded(context) || !isShown(item.location.player, context)
   }
 }

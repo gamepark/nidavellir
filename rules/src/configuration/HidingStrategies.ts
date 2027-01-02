@@ -15,7 +15,9 @@ export const hidingStrategies = {
   [MaterialType.Card]: {
     [LocationType.Age1Deck]: hideCardFront,
     [LocationType.Age2Deck]: hideCardFront,
-    [LocationType.Hand]: hideCardFrontToOthers
+    [LocationType.Hand]: hideCardFrontToOthers,
+    [LocationType.CampDeck]: hideCardFront,
+    [LocationType.MythologyDeck]: hideCardFront
   },
   [MaterialType.Coin]: {
     [LocationType.PlayerBoard]: hideCoinWhenNotRotated,

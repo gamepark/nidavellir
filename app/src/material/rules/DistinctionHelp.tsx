@@ -1,65 +1,66 @@
 import { css } from '@emotion/react'
+import { Distinctions } from '@gamepark/nidavellir/cards/Distinctions'
 import { Distinction } from '@gamepark/nidavellir/material/Distinction'
-import { MaterialHelpProps } from '@gamepark/react-game'
+import { PlayerId } from '@gamepark/nidavellir/player/Player'
+import { MaterialHelpProps, usePlayerId, usePlayerName } from '@gamepark/react-game'
 import { FC } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
-import Images from '../../images/Images'
+import { useTranslation } from 'react-i18next'
+import { DistinctionWinner, useDistinction } from '../../dialog/useDistinction'
+import { colors } from '../../theme/theme'
+import { FullRule, HelpTitle, panelCss } from './HelpParts'
 
-export const DistinctionHelp: FC<MaterialHelpProps> = (props) => {
+export const DistinctionHelp: FC<MaterialHelpProps> = ({ item }) => {
   const { t } = useTranslation()
-  const { item } = props
-
+  const me = usePlayerId()
+  const distinction: Distinction = item.id
+  const { counts, majority, winner, isOver } = useDistinction(distinction)
   return (
     <>
-      <h2 css={[title, norse, normal]}>
-        <Trans i18nKey={`distinction.name.${item.id}`}>
-          <strong />
-          <div css={iconStyle(getIcon(item.id))} />
-        </Trans>
-      </h2>
-      <p>{t('rule.end-age-1')}</p>
-      <hr />
-      <p>{t(`rule.distinction.${item.id}`)}</p>
+      <HelpTitle type={Distinctions[distinction].majorityOf}>{t(`distinction.title.${distinction}`)}</HelpTitle>
+      <p>{t(`distinction.effect.${distinction}`)}</p>
+      <div css={panelCss}>
+        {!isOver && (
+          <>
+            <p css={conditionCss}>{t('help.majority')}</p>
+            {counts.map(({ player, count }) => (
+              <Rank key={player} player={player} count={count} isBest={count > 0 && majority.includes(player)} />
+            ))}
+          </>
+        )}
+        <p css={winnerCss}>
+          <DistinctionWinner player={winner} isOver={isOver} isMe={winner !== undefined && winner === me} />
+        </p>
+      </div>
+      <FullRule>
+        <p>{t(`rule.distinction.${distinction}`)}</p>
+        <p>{t('rule.end-age-1')}</p>
+      </FullRule>
     </>
   )
 }
 
-const getIcon = (distinction: Distinction) => {
-  switch (distinction) {
-    case Distinction.KingsHand:
-      return Images.WarriorIcon
-    case Distinction.HuntingMaster:
-      return Images.HunterIcon
-    case Distinction.CrownJeweler:
-      return Images.MinerIcon
-    case Distinction.KingsGreatArmorer:
-      return Images.BlacksmithIcon
-    case Distinction.PioneerOfTheKingdom:
-    default:
-      return Images.ExplorerIcon
-  }
-}
+const Rank: FC<{ player: PlayerId; count: number; isBest: boolean }> = ({ player, count, isBest }) => (
+  <div css={[rankCss, isBest && bestCss]}>
+    <span>{usePlayerName(player)}</span>
+    <span>{count}</span>
+  </div>
+)
 
-const title = css`
+const conditionCss = css`
+  margin: 0 0 0.4em;
+`
+
+const rankCss = css`
   display: flex;
-  justify-content: center;
-  align-items: center;
-  padding-top: 0.1em;
+  justify-content: space-between;
+  padding: 0.1em 0;
 `
 
-const normal = css`
-  font-weight: normal;
+const bestCss = css`
+  color: ${colors.gold};
+  font-weight: bold;
 `
 
-const iconStyle = (icon: string) => css`
-  width: 1.3em;
-  height: 1.3em;
-  //margin-right: 2em;
-  background-image: url(${icon});
-  background-size: cover;
-  margin-left: 0.2em;
-`
-
-const norse = css`
-  font-family: Norse, Arial, Serif;
+const winnerCss = css`
+  margin: 0.3em 0 0;
 `

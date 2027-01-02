@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nidavellir, refonte de l’interface</title>
+<meta name="claude:search" content="Maquette jouable de la refonte de l’interface du jeu de société Nidavellir sur Game Park. On y change de moment de jeu, et de nombre de joueurs, sur un écran d’ordinateur et un téléphone vertical côte à côte. Table large, ambiance de nuit aux lanternes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Changa:wght@400;500;600;700&display=swap"><style>/*CSS*/</style></head><body><div class="hero"><i></i></div><main>
+<h1>Nidavellir, la table la nuit</h1>
+<p class="lead">La table large, éclairée par ses tavernes. L’écran ne montre que ce qui sert à la décision du moment.</p>
+<div class="ctl"><div><span>Moment</span><button data-k="moment" data-v="mise">Miser</button><button data-k="moment" data-v="choix">Prendre une carte</button><button data-k="moment" data-v="heros">Recruter un héros</button><button data-k="moment" data-v="piece">Améliorer une pièce</button><button data-k="moment" data-v="moi">Votre armée</button><button data-k="moment" data-v="voir">Regarder un joueur</button><button data-k="moment" data-v="bareme">Barème</button><button data-k="moment" data-v="dist">Distinctions</button><button data-k="moment" data-v="fin">Décompte</button></div>
+<div><span>Joueurs</span><button data-k="n" data-v="2">2</button><button data-k="n" data-v="3">3</button><button data-k="n" data-v="4">4</button><button data-k="n" data-v="5">5</button></div>
+<div><span>Partie</span><button data-k="late" data-v="false">En cours</button><button data-k="late" data-v="true">Très chargée</button></div>
+<div><span>Ambiance</span><button data-k="mood" data-v="dark">Nuit</button><button data-k="mood" data-v="">Jour</button></div></div>
+<p class="now"></p>
+<div class="stage"><div class="box"></div><div class="box p"></div></div>
+<h2>Où est passé le reste ?</h2>
+<div class="cols"><div><h3>Le plateau joueur</h3><p>Il quitte la table. Ses enseignes portent vos mises, vos points sont calculés, et son barème s’ouvre depuis votre armée.</p></div>
+<div><h3>Les héros, le Trésor, les distinctions</h3><p>Trois boutons. Ils s’ouvrent d’eux-mêmes quand vous devez choisir.</p></div>
+<div><h3>Les armées adverses</h3><p>Un nom, une gemme, un score. Touchez un joueur pour voir son armée en grand.</p></div></div>
+<h2>Le jeu actuel</h2>
+<div class="before"><img src="{{before}}" alt="Le jeu actuel à 5 joueurs sur ordinateur"><img src="{{before-phone}}" alt="Le jeu actuel sur un téléphone vertical"></div>
+<p class="lead" style="font-size:15px;margin-top:24px">Partie inventée pour la maquette. Les points sont calculés avec les règles du jeu. Le décor vient de l’illustration du livret, titre effacé.</p>
+</main><script>window.IMAGES=/*IMAGES*/{}</script><script>/*JS*/</script></body></html>

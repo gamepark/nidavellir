@@ -1,5 +1,18 @@
 import { Card, CardDeck } from '@gamepark/nidavellir/cards/Cards'
-import { CardDescription } from '@gamepark/react-game'
+import { isOnPanel, panelLocator } from '../locator/PanelLocator'
+import { Modal, openModal } from '../locator/Modal'
+import { interfaceImages } from '../images/interfaceImages'
+import { css } from '@emotion/react'
+import { LocationType } from '@gamepark/nidavellir/material/LocationType'
+import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
+import { CustomMoveType } from '@gamepark/nidavellir/moves/CustomMoveType'
+import { Memory } from '@gamepark/nidavellir/rules/Memory'
+import { CardDescription, ItemContext } from '@gamepark/react-game'
+import { isCustomMoveType, isMoveItemType, MaterialGame, MaterialItem, MaterialMove } from '@gamepark/rules-api'
+import { getOpenTavern, getPlaces, getSwappedCard, isCampOpen } from '../locator/TableLayout'
+import { expansionBacks, expansionImages, getUnusedImages } from './expansionImages'
+import { getCaptured } from './captured'
+import { CardHelpDisplay } from './rules/CardHelpDisplay'
 import { DwarfCardHelp } from './rules/DwarfCardHelp'
 import Blacksmith1 from '../images/cards/age-card/blacksmith/Blacksmith1.jpg'
 import Blacksmith2 from '../images/cards/age-card/blacksmith/Blacksmith2.jpg'
@@ -72,16 +85,32 @@ import Thrud from '../images/cards/heroes/Thrud.jpg'
 import Uline from '../images/cards/heroes/Uline.jpg'
 import Ylud from '../images/cards/heroes/Ylud.jpg'
 import Zoral from '../images/cards/heroes/Zoral.jpg'
+import { colors } from '../theme/style'
 
 export class DwarfCardDescription extends CardDescription {
   width = 5.4
   height = 8
   borderRadius = 0.3
 
+  /** The first pieces to load also bring the pictures that belong to no piece. The cards of an expansion only come with it */
+  getImages(game?: MaterialGame) {
+    const unused = getUnusedImages(game)
+    return [...interfaceImages, ...super.getImages()].filter((image) => !unused.includes(image))
+  }
+
+  helpDisplay = CardHelpDisplay
+
+  /** A giant leaves some room for the card under him */
+  getHelpDisplayExtraCss(item: MaterialItem, context: ItemContext) {
+    // The usual css turns over a card that is face down
+    return [super.getHelpDisplayExtraCss(item, context), getCaptured(context.index, context.rules) && (getPlaces().isPortrait ? smallerCss : besideCss)]
+  }
+
   backImages = {
     [CardDeck.Age1]: Age1Back,
     [CardDeck.Age2]: Age2Back,
-    [CardDeck.Hero]: HeroBack
+    [CardDeck.Hero]: HeroBack,
+    ...expansionBacks
   }
 
   images = {
@@ -151,10 +180,81 @@ export class DwarfCardDescription extends CardDescription {
     [Card.Ylud]: Ylud,
     [Card.Skaa]: Skaa,
     [Card.Uline]: Uline,
-    [Card.Grid]: Grid
+    [Card.Grid]: Grid,
+    ...expansionImages
   }
 
   help = DwarfCardHelp
+
+  /** A card you must lose or place comes on the panel that asks for it, and is dragged from there */
+  getLocator(item: MaterialItem, context: ItemContext) {
+    return isOnPanel(item, context) ? panelLocator : super.getLocator(item, context)
+  }
+
+  /** Before the bids, Loki reserves the card you touch, and Freya swaps it with the one you touched before */
+  canShortClick(move: MaterialMove, context: ItemContext) {
+    const { index } = context
+    if (isMoveItemType(MaterialType.PowerToken)(move)) return move.location.type === LocationType.OnCard && move.location.parent === index
+    if (isCustomMoveType(CustomMoveType.SwapCards)(move)) {
+      const first = getSwappedCard(context)
+      return first !== undefined && first !== index && move.data.includes(first) && move.data.includes(index)
+    }
+    return super.canShortClick(move, context)
+  }
+
+  /** With Freya, the first card you touch stays selected (see the menu of the coins) */
+  getItemMenu(item: MaterialItem, { index }: ItemContext, legalMoves: MaterialMove[]) {
+    if (item.location.type !== LocationType.Tavern) return undefined
+    return legalMoves.some((move) => isCustomMoveType(CustomMoveType.SwapCards)(move) && move.data.includes(index)) ? <></> : undefined
+  }
+
+  /** The discard pile can be opened, but there is nothing to play there */
+  highlight(item: MaterialItem) {
+    return item.location.type === LocationType.Discard ? false : undefined
+  }
+
+  /** The discard pile opens as a whole */
+  getShortClickLocalMove(context: ItemContext) {
+    const isDiscarded = context.rules.material(MaterialType.Card).getItem(context.index)?.location.type === LocationType.Discard
+    return isDiscarded ? openModal(Modal.Discard) : super.getShortClickLocalMove(context)
+  }
+
+  /** When a giant waits for this card, the player must see both choices */
+  canDrag(move: MaterialMove, context: ItemContext) {
+    return super.canDrag(move, context) && !isAwaitedByGiant(context)
+  }
+
+  getItemExtraCss(item: MaterialItem, context: ItemContext) {
+    // The camp steps back once it is closed, like the taverns that are not being played
+    if (item.location.type === LocationType.Camp) return getOpenTavern(context) !== undefined && !isCampOpen(context) && dimCss
+    if (item.location.type !== LocationType.Tavern) return undefined
+    if (item.selected) return selectedCss
+    return getPlaces().getTavern(item.location.id, context).isBehind && dimCss
+  }
 }
+
+const besideCss = css`
+  font-size: 6.2em;
+`
+
+const smallerCss = css`
+  font-size: min(3.4vh, 8vw);
+`
+
+const isAwaitedByGiant = ({ rules, player, index }: ItemContext) =>
+  player !== undefined && !!rules.remind(Memory.Idavoll) && rules.getLegalMoves(player).some((move) => isMoveItemType(MaterialType.Card)(move) && move.itemIndex === index && move.location.type === LocationType.Captured)
+
+const selectedCss = css`
+  outline: 0.3em solid ${colors.gold};
+`
+
+const dimCss = css`
+  opacity: 0.85;
+
+  /* The pointer is over the item, not over what is displayed. As long as it is translucent, it cannot come in front of the other cards */
+  *:hover > & {
+    opacity: 1;
+  }
+`
 
 export const cardDescription = new DwarfCardDescription()

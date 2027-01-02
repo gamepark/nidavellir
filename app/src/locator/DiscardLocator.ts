@@ -1,17 +1,22 @@
 import { MaterialType } from '@gamepark/nidavellir/material/MaterialType'
-import { ItemContext, LocationContext, PileLocator } from '@gamepark/react-game'
-import { Location } from '@gamepark/rules-api'
+import { ItemContext, LocationContext, MaterialContext, PileLocator } from '@gamepark/react-game'
+import { Location, MaterialItem } from '@gamepark/rules-api'
+import { cardDescription } from '../material/DwarfCardDescription'
 import { DiscardLocationDescription } from './DiscardLocationDescription'
+import { growReadable } from './PlacedLocator'
+import { center, getLayoutKey, getPlaces } from './TableLayout'
 
+/** The cards discarded, next to the deck */
 export class DiscardLocator extends PileLocator {
   locationDescription = new DiscardLocationDescription()
-  limit = 10
+  limit = 3
 
-  getCoordinates(location: Location, { rules }: ItemContext) {
-    if (location.id === MaterialType.Coin) {
-      return { x: -74, y: rules.players.length > 3 ? 4 : 0 }
-    }
-    return { x: -74, y: rules.players.length > 3 ? -5 : -11 }
+  getCoordinates() {
+    return { ...getPlaces().piles.discard, z: 0.5 }
+  }
+
+  getLocationCoordinates(_location: Location, context: MaterialContext) {
+    return { ...center(getPlaces().getDiscardArea(context)), z: 0.5 }
   }
 
   placeLocation(location: Location, context: LocationContext) {
@@ -20,11 +25,25 @@ export class DiscardLocator extends PileLocator {
     return transform
   }
 
-  getRadius(_location: Location, { type }: ItemContext) {
-    return type === MaterialType.Coin ? 1.7 : 0
+  placeItem(item: MaterialItem, context: ItemContext) {
+    return [...super.placeItem(item, context), `scale(${getPlaces().piles.cardWidth / cardDescription.width})`]
   }
 
-  getMaxAngle(_location: Location, { type }: ItemContext) {
-    return type === MaterialType.Card ? 15 : 0
+  getHoverTransform(_item: MaterialItem, context: ItemContext) {
+    if (context.type !== MaterialType.Card) return []
+    const { discard, cardWidth } = getPlaces().piles
+    return growReadable({ ...discard, scale: cardWidth / cardDescription.width }, cardDescription)
   }
+
+  /** Tidy: the coins disappear, and the cards make a straight pile */
+  hide(item: MaterialItem, context: ItemContext) {
+    return context.type === MaterialType.Coin || super.hide(item, context)
+  }
+
+  getPositionDependencies(location: Location, context: ItemContext) {
+    return [super.getPositionDependencies(location, context), getLayoutKey(context)]
+  }
+
+  radius = 0
+  maxAngle = 0
 }

@@ -1,5 +1,5 @@
 import { CustomMove, isCustomMoveType, Location, MaterialItem } from '@gamepark/rules-api'
-import { maxBy } from 'es-toolkit/compat'
+import { maxBy, minBy } from 'es-toolkit/compat'
 import { Card, CardId } from '../../cards/Cards'
 import { CoinColor } from '../../coins/CoinDescription'
 import { Coins } from '../../coins/Coins'
@@ -8,6 +8,7 @@ import { LocationType } from '../../material/LocationType'
 import { MaterialType } from '../../material/MaterialType'
 import { PlayerBoardSpace } from '../../material/PlayerBoardSpace'
 import { CustomMoveType } from '../../moves/CustomMoveType'
+import { CoinGains } from '../helpers/CoinGains'
 import { ExchangeCoin } from '../helpers/ExchangeCoin'
 import PlayerTurn from '../helpers/PlayerTurn'
 import { Memory } from '../Memory'
@@ -52,7 +53,10 @@ export class TradeCoinRules extends EffectRule {
     }
     const tradedCoinsIndexes: number[] = move.data
     const tradedCoins = this.material(MaterialType.Coin).index(tradedCoinsIndexes)
-    const maximumCoin = maxBy(tradedCoinsIndexes, (c) => Coins[tradedCoins.getItem<Coin>(c).id].value)!
+    // Zolkur gives back the lowest coin instead, once
+    const hasZolkur = !!this.remind(Memory.Zolkur, this.player)
+    if (hasZolkur) this.forget(Memory.Zolkur, this.player)
+    const maximumCoin = (hasZolkur ? minBy : maxBy)(tradedCoinsIndexes, (c) => Coins[tradedCoins.getItem<Coin>(c).id].value)!
     const maximumCoinItem = tradedCoins.getItem<Coin>(maximumCoin)
     const coin = Coins[maximumCoinItem.id]
 
@@ -78,6 +82,7 @@ export class TradeCoinRules extends EffectRule {
     moves.push(treasureCoin.moveItem({ ...maximumCoinItem.location, rotation: false }))
     moves.push(notTradedCoin.rotateItem(false))
     moves.push(newCoins.shuffle())
+    moves.push(...new CoinGains(this.game, this.player).save(treasureCoin.getItem()!, exchangedCoin.getItem()!, new ExchangeCoin(this.game, tradedCoins).value))
     moves.push(...this.end)
     this.saveCoins(treasureCoin.getItem()!, exchangedCoin.getItem()!)
     return moves
@@ -100,8 +105,9 @@ export class TradeCoinRules extends EffectRule {
       .location((location) => location.type === LocationType.PlayerBoard && location.id >= PlayerBoardSpace.Pouch1)
   }
 
+  /** Someone who gave Uline back to Odin keeps their coins in hand until the end of the round */
   get hasUline(): boolean {
-    return !!this.material(MaterialType.Card)
+    return this.handCoins.length > 0 || !!this.material(MaterialType.Card)
       .player(this.player)
       .id(({ front }: CardId) => front === Card.Uline).length
   }

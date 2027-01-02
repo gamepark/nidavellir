@@ -74,6 +74,14 @@ export default class Army extends MaterialRulesPart {
     )
   }
 
+  countGradesWorthNothing(type: DwarfType) {
+    return this.army
+      .filter<CardId>((item) => item.location.id === type && item.id?.front !== Card.Thrud)
+      .getItems<CardId>()
+      .flatMap((item) => (Cards[item.id.front!] as DwarfDescription).grades?.[type] ?? [])
+      .filter((points) => points === 0).length
+  }
+
   getPlayersWithMajority(type: DwarfType) {
     let majority: number = 0
     let playersWithMajority: PlayerId[] = []

@@ -1,0 +1,71 @@
+import { css } from '@emotion/react'
+import { RulesDialog } from '@gamepark/react-game'
+import { FC, PropsWithChildren, useEffect, useRef, useState } from 'react'
+import { Rect } from '../locator/TableLayout'
+import { placeCss } from '../table/placeCss'
+import { useTable } from '../table/useTable'
+import { panelCss, panelTextCss } from './panelCss'
+
+type PanelDialogProps = {
+  /** In the coordinates of the table */
+  rect: Rect
+  close?: () => void
+  className?: string
+}
+
+/** The same dialog, on a part of the table only, and without a veil: the rest of the table can still be played */
+export const PanelDialog: FC<PropsWithChildren<PanelDialogProps>> = ({ rect, close, className, children }) => {
+  const { places } = useTable()
+  const place = useRef<HTMLDivElement>(null)
+  const [box, setBox] = useState<{ left: number; top: number; width: number; height: number }>()
+  // It lies on the table: it is zoomed and moved with it, unlike the windows that cover the table with a veil
+  useEffect(() => {
+    let frame = 0
+    const follow = () => {
+      const { left, top, width, height } = place.current!.getBoundingClientRect()
+      setBox((box) => (box && Math.abs(box.left - left) + Math.abs(box.top - top) + Math.abs(box.width - width) + Math.abs(box.height - height) < 0.5 ? box : { left, top, width, height }))
+      frame = requestAnimationFrame(follow)
+    }
+    follow()
+    return () => cancelAnimationFrame(frame)
+  }, [])
+  return (
+    <>
+      <div ref={place} css={[placeCss(rect), hiddenCss]} />
+      {box && (
+        <RulesDialog open close={close} backdropCss={noVeilCss} css={[panelCss, fixedCss]} style={{ ...box, fontSize: `${box.width / rect.width}px` }}>
+          <div css={[contentCss, places.isPortrait && panelTextCss]} className={className}>
+            {children}
+          </div>
+        </RulesDialog>
+      )}
+    </>
+  )
+}
+
+const hiddenCss = css`
+  visibility: hidden;
+  pointer-events: none;
+`
+
+const noVeilCss = css`
+  background: none;
+  pointer-events: none;
+  /* Under the sheet of a card, the menu and the tutorial */
+  z-index: 800;
+`
+
+const fixedCss = css`
+  position: fixed;
+  max-width: none;
+  max-height: none;
+  clip-path: none;
+  pointer-events: auto;
+`
+
+const contentCss = css`
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+`
